@@ -1,0 +1,5437 @@
+[
+  {
+    "id": "067",
+    "name": "ASGARD",
+    "raw_name": "ASGARD",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": 1,
+    "power": 1,
+    "skill": "While in play, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ASGARD.png?v=1793608510",
+    "rd_code": "RD: 067",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "020",
+    "name": "FIRE CRYSTAL",
+    "raw_name": "FIRE_CRYSTAL",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "While in play, all cards in target slots gain buff: -1. Bless the affected cards.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FIRE_CRYSTAL.png?v=1793608513",
+    "rd_code": "RD: 020",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "108",
+    "name": "SOUL TYRANT",
+    "raw_name": "SOUL_TYRANT",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "SSR",
+    "rank": 1,
+    "power": 3,
+    "skill": "When destroyed, debuff all cards on affected card slots by 3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SOUL_TYRANT.png?v=1793608518",
+    "rd_code": "RD: 108",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "016",
+    "name": "BLACK CRYSTAL",
+    "raw_name": "BLACK CRYSTAL",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "Deal 1 damage to allied cards on affected slots and add the damage to the crystal's life. Bless the affected cards.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BLACK_CRYSTAL.png?v=1793608519",
+    "rd_code": "RD: 016",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "089",
+    "name": "ENCHANTED BEAST",
+    "raw_name": "ENCHANTED BEAST",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 3,
+    "skill": "When played, enemies in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ENCHANTED_BEAST.png?v=1793608520",
+    "rd_code": "RD: 089",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "008",
+    "name": "TYR",
+    "raw_name": "TYR",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "Increase score by 1 for each enhanced opponent card.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/TYR.png?v=1793608531",
+    "rd_code": "RD: 008",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "090",
+    "name": "EITHYRNIR",
+    "raw_name": "EITHYRNIR",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, allies in target slots gain buff: 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/EITHYRNIR.png?v=1793608538",
+    "rd_code": "RD: 090",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "050",
+    "name": "THALVIN",
+    "raw_name": "THALVIN",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/THALVIN.png?v=1793608542",
+    "rd_code": "RD: 050",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "062",
+    "name": "MUSPELLHEIM",
+    "raw_name": "MUSPELLHEIM",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/MUSPELLHEIM.png?v=1793608542",
+    "rd_code": "RD: 062",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "033",
+    "name": "BJOIN",
+    "raw_name": "BJOIN",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 3,
+    "skill": "When played, all cards in target slots gain buff: -1. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BJOIN.png?v=1793608543",
+    "rd_code": "RD: 033",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "051",
+    "name": "UNDEAD WARRIOR",
+    "raw_name": "UNDEAD WARRIOR",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When first time destroyed, add Undead Warrior to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/UNDEAD_WARRIOR.png?v=1793608547",
+    "rd_code": "RD: 051",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "053",
+    "name": "UNDEAD ARCHER",
+    "raw_name": "UNDEAD ARCHER",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, enemies in target slots gain buff: -2. When first destroyed, add Undead Archer to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/UNDEAD_ARCHER.png?v=1793608564",
+    "rd_code": "RD: 053",
+    "zone": [
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "032",
+    "name": "LEIF",
+    "raw_name": "LEIF",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LEIF.png?v=1793608566",
+    "rd_code": "RD: 032",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "032.1"
+    ]
+  },
+  {
+    "id": "070",
+    "name": "MIMIR'S WELL",
+    "raw_name": "MIMIR'S WELL",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "While in play, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/MIMIR_S_WELL.png?v=1793608570",
+    "rd_code": "RD: 070",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "054",
+    "name": "BRYN",
+    "raw_name": "BRYN",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, enemies in target slots gain buff: -2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BRYN.png?v=1793608572",
+    "rd_code": "RD: 054",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "037",
+    "name": "ARNE",
+    "raw_name": "ARNE",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 1,
+    "skill": "While in play, all cards in target slots gain buff: -1. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ARNE.png?v=1793608579",
+    "rd_code": "RD: 037",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": [
+      "037.1"
+    ]
+  },
+  {
+    "id": "019",
+    "name": "LIFE CRYSTAL",
+    "raw_name": "LIFE CRYSTAL",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, allies in target slots gain buff: 1. Bless the affected cards.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LIFE_CRYSTAL.png?v=1793608580",
+    "rd_code": "RD: 019",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "063",
+    "name": "HELHEIM",
+    "raw_name": "HELHEIM",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": 1,
+    "power": 2,
+    "skill": "When opponent cards are destroyed, buff this card by 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HELHEIM.png?v=1793608580",
+    "rd_code": "RD: 063",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "095",
+    "name": "VEXIA",
+    "raw_name": "VEXIA",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VEXIA.png?v=1793608597",
+    "rd_code": "RD: 095",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "034",
+    "name": "ULF",
+    "raw_name": "ULF",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, the card in target slot gains buff: -2. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ULF_c8d52e99-231c-409a-919c-c16e6c36c459.png?v=1793608602",
+    "rd_code": "RD: 034",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": [
+      "034.1"
+    ]
+  },
+  {
+    "id": "086",
+    "name": "SIGYN",
+    "raw_name": "SIGYN",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, allies in target slots gain shield: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SIGYN.png?v=1793608608",
+    "rd_code": "RD: 086",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "080",
+    "name": "HEALING CIRCLE",
+    "raw_name": "HEALING CIRCLE",
+    "type": "1 summon",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": "1 summon",
+    "power": 0,
+    "skill": "When played, all cards in target slots gain buff: 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HEALING_CIRCLE.png?v=1793608612",
+    "rd_code": "RD: 080",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "009",
+    "name": "SKADI",
+    "raw_name": "SKADI",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, add Skalm to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SKADI_4456f1dc-9460-43c3-8deb-797c2a1e1e15.png?v=1793608614",
+    "rd_code": "RD: 009",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "009.1"
+    ]
+  },
+  {
+    "id": "092",
+    "name": "HILDR",
+    "raw_name": "HILDR",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HILDR.png?v=1793608624",
+    "rd_code": "RD: 092",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "061",
+    "name": "NIFLHEIM",
+    "raw_name": "NIFLHEIM",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, enemies in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/NIFLHEIM.png?v=1793608626",
+    "rd_code": "RD: 061",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "072",
+    "name": "JAVELIN",
+    "raw_name": "JAVELIN",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 0,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/JAVELIN.png?v=1793608629",
+    "rd_code": "RD: 072",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "031",
+    "name": "KYLE",
+    "raw_name": "KYLE",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/KYLE_3a036ed2-3f86-440e-b77c-6fb028f06a0f.png?v=1793608637",
+    "rd_code": "RD: 031",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "031.1"
+    ]
+  },
+  {
+    "id": "083",
+    "name": "SIF",
+    "raw_name": "SIF",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "When you win this card battlefront, receive a score bonus of 5. Add Healing Circle to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SIF.png?v=1793608637",
+    "rd_code": "RD: 083",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "080"
+    ]
+  },
+  {
+    "id": "087",
+    "name": "FROST WORM",
+    "raw_name": "FROST WORM",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, this card gains shield: 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FROST_WORM.png?v=1793608658",
+    "rd_code": "RD: 087",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "064",
+    "name": "VALHALLA",
+    "raw_name": "VALHALLA",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When allied cards are destroyed, buff this card by 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VALHALLA.png?v=1793608655",
+    "rd_code": "RD: 064",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "039",
+    "name": "GUNNHILD",
+    "raw_name": "GUNNHILD",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, increase position ranks by 2. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GUNNHILD.png?v=1793608664",
+    "rd_code": "RD: 039",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "039.1"
+    ]
+  },
+  {
+    "id": "097",
+    "name": "SYLWEN",
+    "raw_name": "SYLWEN",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, add Aldric to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SYLWEN.png?v=1793608667",
+    "rd_code": "RD: 097",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "098"
+    ]
+  },
+  {
+    "id": "099",
+    "name": "FAERIE TRICKSTER",
+    "raw_name": "FAERIE TRICKSTER",
+    "type": "1",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 1,
+    "power": 2,
+    "skill": "While in play, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FAERIE_TRICKSTER.png?v=1793608670",
+    "rd_code": "RD: 099",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "100",
+    "name": "GOBLIN ASSASSIN",
+    "raw_name": "GOBLIN ASSASSIN",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GOBLIN_ASSASSIN.png?v=1793608672",
+    "rd_code": "RD: 100",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "058",
+    "name": "DIREWOLF",
+    "raw_name": "DIREWOLF",
+    "type": "1",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 1,
+    "power": 1,
+    "skill": "When played, increase position ranks by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/DIREWOLF.png?v=1793608701",
+    "rd_code": "RD: 058",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "079",
+    "name": "SKIDBLADNIR",
+    "raw_name": "SKIDBLADNIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 0,
+    "skill": "When played, increase position ranks by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SKIDBLADNIR.png?v=1793608699",
+    "rd_code": "RD: 079",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -2,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -2,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "043.1",
+    "name": "VALEN BEARFORM",
+    "raw_name": "VALEN BEARFORM",
+    "type": "2 summon",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": "2 summon",
+    "power": 4,
+    "skill": "This card has no abilities.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VALEN_BEARFORM.png?v=1793608699",
+    "rd_code": "RD: 043.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "056",
+    "name": "VETRFOLNIR",
+    "raw_name": "VETRFOLNIR",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, eliminate the card in the target slot.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VETRFOLNIR.png?v=1793608698",
+    "rd_code": "RD: 056",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "106",
+    "name": "EIR",
+    "raw_name": "EIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, she returns any 1 slain card from your graveyard to fight again, once per battle.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/EIR.png?v=1793608697",
+    "rd_code": "RD: 106",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "030",
+    "name": "GARMR",
+    "raw_name": "GARMR",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, enemies in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GARMR.png?v=1793608697",
+    "rd_code": "RD: 030",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "038",
+    "name": "ISSERA",
+    "raw_name": "ISSERA",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 1,
+    "skill": "While in play, allies in target slots gain buff: 3. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ISSERA.png?v=1793608695",
+    "rd_code": "RD: 038",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "038.1"
+    ]
+  },
+  {
+    "id": "107",
+    "name": "VAR",
+    "raw_name": "VAR",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 5,
+    "skill": "When an enemy attacks, it deals a return damage equal to the attack value.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VAR.png?v=1793608691",
+    "rd_code": "RD: 107",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "040",
+    "name": "REYNOA",
+    "raw_name": "REYNOA",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 2,
+    "skill": "While in play, enemies in target slots gain buff: -3. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/REYNOA.png?v=1793608690",
+    "rd_code": "RD: 040",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "040.1"
+    ]
+  },
+  {
+    "id": "005",
+    "name": "HODER",
+    "raw_name": "HODER",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 1,
+    "skill": "When played, eliminate the card in the target slot.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HODER.png?v=1793608688",
+    "rd_code": "RD: 005",
+    "zone": [
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "104",
+    "name": "MIMIR",
+    "raw_name": "MIMIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, draw two cards from your main deck.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/MIMIR.png?v=1793608688",
+    "rd_code": "RD: 104",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "098",
+    "name": "ALDRIC",
+    "raw_name": "ALDRIC",
+    "type": "2 summon",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": "2 summon",
+    "power": 2,
+    "skill": "Fated Friends: If Sylwen is on the battlefield, both this card and Sylwen gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ALDRIC.png?v=1793608684",
+    "rd_code": "RD: 098",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "035",
+    "name": "SIGURD",
+    "raw_name": "SIGURD",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 2,
+    "skill": "When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SIGURD.png?v=1793608683",
+    "rd_code": "RD: 035",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "035.1"
+    ]
+  },
+  {
+    "id": "044",
+    "name": "ELSA",
+    "raw_name": "ELSA",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 1,
+    "skill": "When played, enemies in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ELSA.png?v=1793608668",
+    "rd_code": "RD: 044",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "047",
+    "name": "KAELEN",
+    "raw_name": "KAELEN",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/KAELEN.png?v=1793608666",
+    "rd_code": "RD: 047",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "094",
+    "name": "SHOUL LEECH",
+    "raw_name": "SHOUL LEECH",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 1,
+    "skill": "Deal 2 damage to all cards on affected card slots, add the damage caused to his life.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SHOUL_LEECH.png?v=1793608665",
+    "rd_code": "RD: 094",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "078",
+    "name": "CRYSTALLIZED BULWARK",
+    "raw_name": "CRYSTALLIZED BULWARK",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "SP",
+    "rank": 2,
+    "power": 4,
+    "skill": "When an enemy attacks, it deals a return damage equal to the attack value.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/CRYSTALLIZED_BULWARK.png?v=1793608662",
+    "rd_code": "RD: 078",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "046",
+    "name": "LYA",
+    "raw_name": "LYA",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 1,
+    "skill": "When played, enemies in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LYA_404d42a5-efce-4851-8700-c41bbcab74c2.png?v=1793608662",
+    "rd_code": "RD: 046",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "023",
+    "name": "YMIR",
+    "raw_name": "YMIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 3,
+    "skill": "Increase score by 2 for each enhanced opponent card.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/YMIR.png?v=1793608659",
+    "rd_code": "RD: 023",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "082",
+    "name": "FRIGG",
+    "raw_name": "FRIGG",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 1,
+    "skill": "While in play, allies in target slots gain buff: 4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FRIGG.png?v=1793608659",
+    "rd_code": "RD: 082",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "049",
+    "name": "MOLIN",
+    "raw_name": "MOLIN",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 1,
+    "skill": "While in play, allies in target slots gain buff: 3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/MOLIN.png?v=1793608655",
+    "rd_code": "RD: 049",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "009.1",
+    "name": "SKALM",
+    "raw_name": "SKALM",
+    "type": "2 summon",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": "2 summon",
+    "power": 2,
+    "skill": "When played, increase position ranks by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SKALM.png?v=1793608655",
+    "rd_code": "RD: 009.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "006",
+    "name": "HELA",
+    "raw_name": "HELA",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 2,
+    "skill": "When allied and opponent cards are destroyed, buff this card by 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HELA.png?v=1793608653",
+    "rd_code": "RD: 006",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "073",
+    "name": "GJALLARHORN",
+    "raw_name": "GJALLARHORN",
+    "type": "2 summon",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": "2 summon",
+    "power": 1,
+    "skill": "While in play, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GJALLARHORN.png?v=1793608648",
+    "rd_code": "RD: 073",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "105",
+    "name": "SLEIPNIR",
+    "raw_name": "SLEIPNIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 4,
+    "skill": "This card has no abilities.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SLEIPNIR.png?v=1793608644",
+    "rd_code": "RD: 105",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "096",
+    "name": "RATATOSKR",
+    "raw_name": "RATATOSKR",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 3,
+    "skill": "This card has no abilities.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/RATATOSKR.png?v=1793608643",
+    "rd_code": "RD: 096",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "065",
+    "name": "TSUNAMI",
+    "raw_name": "TSUNAMI",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/TSUNAMI.png?v=1793608639",
+    "rd_code": "RD: 065",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "036",
+    "name": "FREYDIS",
+    "raw_name": "FREYDIS",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 1,
+    "skill": "When played, increase position ranks by 2. When blessed, dragonform can be summoned.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FREYDIS.png?v=1793608637.png",
+    "rd_code": "RD: 036",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "036.1"
+    ]
+  },
+  {
+    "id": "025",
+    "name": "SURTR",
+    "raw_name": "SURTR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 2,
+    "power": 3,
+    "skill": "When this card's score first reaches 7, debuff opponent cards on affected card slots by 4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SURTR.png?v=1793608635",
+    "rd_code": "RD: 025",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "077",
+    "name": "GUNGNIR",
+    "raw_name": "GUNGNIR",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 0,
+    "skill": "When played, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GUNGNIR.png?v=1793608620",
+    "rd_code": "RD: 077",
+    "zone": [
+      {
+        "dx": -2,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -2,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "001",
+    "name": "ODIN",
+    "raw_name": "ODIN",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 3,
+    "skill": "When allied cards are destroyed, buff this card by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ODIN.png?v=1793608619",
+    "rd_code": "RD: 001",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "055",
+    "name": "GARR",
+    "raw_name": "GARR",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 2,
+    "skill": "When played, enemies in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GARR.png?v=1793608610",
+    "rd_code": "RD: 055",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "007",
+    "name": "HEIMDALL",
+    "raw_name": "HEIMDALL",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, add Gjallarhorn to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HEIMDALL.png?v=1793608609",
+    "rd_code": "RD: 007",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "073"
+    ]
+  },
+  {
+    "id": "018",
+    "name": "ICE BARRIER",
+    "raw_name": "ICE BARRIER",
+    "type": "2",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 2,
+    "skill": "When played, allies in target slots gain shield: 2. Bless the affected cards.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ICE_BARRIER.png?v=1793608601",
+    "rd_code": "RD: 018",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": true,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "068",
+    "name": "YGGDRASIL",
+    "raw_name": "YGGDRASIL",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 2,
+    "power": 3,
+    "skill": "When played, spawn Yggdrasil Branches of score 2, 4, or 6 in empty positions.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/YGGDRASIL.png?v=1793608593",
+    "rd_code": "RD: 068",
+    "zone": [],
+    "linked_summons": []
+  },
+  {
+    "id": "043",
+    "name": "VALEN",
+    "raw_name": "VALEN",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 2,
+    "power": 2,
+    "skill": "When played, add Valen Bearform to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VALEN.png?v=1793608575",
+    "rd_code": "RD: 043",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "043.1"
+    ]
+  },
+  {
+    "id": "076",
+    "name": "FREY'S SWORD",
+    "raw_name": "FREY'S SWORD",
+    "type": "2",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 2,
+    "power": 0,
+    "skill": "When played, enemies in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FREY_S_SWORD.png?v=1793608543",
+    "rd_code": "RD: 076",
+    "zone": [
+      {
+        "dx": -2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "026",
+    "name": "MODR",
+    "raw_name": "MODR",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 5,
+    "skill": "When you win this card battlefront, receive a score bonus of 10.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/MODR.png?v=1793608718",
+    "rd_code": "RD: 026",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "059",
+    "name": "CORRUPTED TREANT",
+    "raw_name": "CORRUPTED TREANT",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 2,
+    "skill": "While in play, all cards in target slots gain buff: -1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/CORRUPTED_TREANT.png?v=1793608703",
+    "rd_code": "RD: 059",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "060",
+    "name": "EMPUSA",
+    "raw_name": "EMPUSA",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 1,
+    "skill": "Siphons life from an opponent in the affected slots and restores it to herself, equal to the damage dealt.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/EMPUSA.png?v=1793608703",
+    "rd_code": "RD: 060",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "013",
+    "name": "ICE GUARDIAN",
+    "raw_name": "ICE GUARDIAN",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 3,
+    "skill": "When played, allies in target slots gain shield: 4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ICE_GUARDIAN.png?v=1793608699",
+    "rd_code": "RD: 013",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "010",
+    "name": "VIDAR",
+    "raw_name": "VIDAR",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "When played, eliminate enemy units in target slots.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VIDAR.png?v=1793608698",
+    "rd_code": "RD: 010",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "014",
+    "name": "FOREST WYVERN",
+    "raw_name": "FOREST WYVERN",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 3,
+    "skill": "When played, all cards in target slots gain buff: 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FOREST_WYVERN.png?v=1793608694",
+    "rd_code": "RD: 014",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -2,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -2,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "088",
+    "name": "FAFNIR",
+    "raw_name": "FAFNIR",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 5,
+    "skill": "When played, enemies in target slots gain buff: -4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FAFNIR.png?v=1793608692",
+    "rd_code": "RD: 088",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "091",
+    "name": "ULLR",
+    "raw_name": "ULLR",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 5,
+    "skill": "When opponent cards are destroyed, buff this card by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ULLR.png?v=1793608687",
+    "rd_code": "RD: 091",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "029",
+    "name": "HYDRA",
+    "raw_name": "HYDRA",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "When played, increase position ranks by 3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/HYDRA.png?v=1793608686",
+    "rd_code": "RD: 029",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "004",
+    "name": "BALDER",
+    "raw_name": "BALDER",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "When destroyed, buff all cards on affected card slots by 5.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BALDER.png?v=1793608683",
+    "rd_code": "RD: 004",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "085",
+    "name": "FREY",
+    "raw_name": "FREY",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 4,
+    "skill": "Raise score by 1 for each enhanced allied and opponent card.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FREY.png?v=1793608683",
+    "rd_code": "RD: 085",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "011",
+    "name": "NIDHOGG",
+    "raw_name": "NIDHOGG",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 5,
+    "skill": "Deal 3 damage to opponents on affected card slots, add the damage caused to Nidhogg's life.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/NIDHOGG.png?v=1793608682",
+    "rd_code": "RD: 011",
+    "zone": [
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "093",
+    "name": "EIRIKR",
+    "raw_name": "EIRIKR",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/EIRIKR.png?v=1793608681",
+    "rd_code": "RD: 093",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "015",
+    "name": "FIRE DRAKE",
+    "raw_name": "FIRE DRAKE",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 6,
+    "skill": "When played, all cards in target slots gain buff: -4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FIRE_DRAKE_d5ef3822-a082-44f9-bb49-f117fe9cdd73.png?v=1793608675",
+    "rd_code": "RD: 015",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "022",
+    "name": "JORMUNGANDER",
+    "raw_name": "JORMUNGANDER",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 8,
+    "skill": "This card has no abilities.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/JORMUNGANDER.png?v=1793608656",
+    "rd_code": "RD: 022",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "052",
+    "name": "UNDEAD KNIGHT",
+    "raw_name": "UNDEAD KNIGHT",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 3,
+    "skill": "When played, all cards in target slots gain buff: -6.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/UNDEAD_KNIGHT.png?v=1793608656",
+    "rd_code": "RD: 052",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "027",
+    "name": "BRYNHILD",
+    "raw_name": "BRYNHILD",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 5,
+    "skill": "When played, enemies in target slots gain buff: -5.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BRYNHILD.png?v=1793608655",
+    "rd_code": "RD: 027",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "002",
+    "name": "LOKI",
+    "raw_name": "LOKI",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "Raise score by 2 for each weakened allied and enemy card. Add Ragnarok to your hand.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LOKI_f4561376-d569-4d5e-9cac-b0d0b8f7a450.png?v=1793608653",
+    "rd_code": "RD: 002",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": [
+      "066"
+    ]
+  },
+  {
+    "id": "075",
+    "name": "DRAUPNIR",
+    "raw_name": "DRAUPNIR",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 4,
+    "skill": "When played, summon rings to all empty slots you control. Destroyed rings buff every surrounding card.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/DRAUPNIR.png?v=1793608642",
+    "rd_code": "RD: 075",
+    "zone": [],
+    "linked_summons": []
+  },
+  {
+    "id": "041",
+    "name": "LORD OF THE LIGHT ELVES",
+    "raw_name": "LORD OF THE LIGHT ELVES",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 3,
+    "skill": "While in play, all cards in target slots gain buff: 3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LORD_OF_THE_LIGHT_ELVES.png?v=1793608633",
+    "rd_code": "RD: 041",
+    "zone": [
+      {
+        "dx": -2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "081",
+    "name": "FREYA",
+    "raw_name": "FREYA",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 3,
+    "skill": "Gain +3 score for each weakened ally and opponent card.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FREYA.png?v=1793608632",
+    "rd_code": "RD: 081",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "003",
+    "name": "THOR",
+    "raw_name": "THOR",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "When played, eliminate enemy units in target slots.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/THOR_090d3b8c-bb16-429e-83ee-47187319826d.png?v=1793608618",
+    "rd_code": "RD: 003",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "071",
+    "name": "METEOR STORM",
+    "raw_name": "METEOR STORM",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": 3,
+    "power": 0,
+    "skill": "When played, enemies in target slots gain buff: -2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/METEOR_STORM.png?v=1793608616",
+    "rd_code": "RD: 071",
+    "zone": [
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "102",
+    "name": "DVALIN'S FORGE",
+    "raw_name": "DVALIN'S FORGE",
+    "type": "3",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": 3,
+    "power": 5,
+    "skill": "When played, apply a random buff to all cards, range from -3 to +5.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/DVALIN_S_FORGE.png?v=1793608605",
+    "rd_code": "RD: 102",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "038.1",
+    "name": "ISSERA DRAGONFORM",
+    "raw_name": "ISSERA DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": "replace summon",
+    "power": 3,
+    "skill": "When played, allies in target slots gain buff: 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ISSERA_DRAGONFORM.png?v=1793608732",
+    "rd_code": "RD: 038.1",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "103",
+    "name": "NATTMARA",
+    "raw_name": "NATTMARA",
+    "type": "replace",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": "replace",
+    "power": 2,
+    "skill": "Replace an ally and debuff all cards on affected card slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/NATTMARA.png?v=1793608732",
+    "rd_code": "RD: 103",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "035.1",
+    "name": "SIGURD DRAGONFORM",
+    "raw_name": "SIGURD DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "N",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, all cards in target slots gain buff: -2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/SIGURD_DRAGONFORM.png?v=1793608732",
+    "rd_code": "RD: 035.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "034.1",
+    "name": "ULE DRAGONFORM",
+    "raw_name": "ULE DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, increase position ranks by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ULE_DRAGONFORM.png?v=1793608732",
+    "rd_code": "RD: 034.1",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "101",
+    "name": "CHAOS TIDE",
+    "raw_name": "CHAOS TIDE",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "SSR",
+    "rank": "replace",
+    "power": 3,
+    "skill": "Replace an ally and debuff the card on the target slot by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/CHAOS_TIDE.png?v=1793608731",
+    "rd_code": "RD: 101",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "031.1",
+    "name": "KYLE DRAGONFORM",
+    "raw_name": "KYLE_DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, all cards in target slots gain buff: -4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/KYLE_DRAGONFORM.png?v=1793608728",
+    "rd_code": "RD: 031.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "042",
+    "name": "TORVIN",
+    "raw_name": "TORVIN",
+    "type": "replace",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": "replace",
+    "power": 1,
+    "skill": "Replace an ally. Boost allied cards in affected slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/TORVIN.png?v=1793608727",
+    "rd_code": "RD: 042",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "039.1",
+    "name": "GUNNHILD DRAGONFORM",
+    "raw_name": "GUNNHILD DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SP",
+    "rank": "replace summon",
+    "power": 3,
+    "skill": "When played, all cards in target slots gain buff: -5.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/GUNNHILD_DRAGONFORM.png?v=1793608727",
+    "rd_code": "RD: 039.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "040.1",
+    "name": "REYNOA DRAGONFORM",
+    "raw_name": "REYNOA DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SP",
+    "rank": "replace summon",
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/REYNOA_DRAGONFORM.png?v=1793608727",
+    "rd_code": "RD: 040.1",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "045",
+    "name": "VOLVA",
+    "raw_name": "VOLVA",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": "replace",
+    "power": 1,
+    "skill": "Replace an ally. Boost ally card in target slot by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VOLVA.png?v=1793608726",
+    "rd_code": "RD: 045",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "057",
+    "name": "VOID STALKER",
+    "raw_name": "VOID STALKER",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": "replace",
+    "power": 2,
+    "skill": "Replace an ally and debuff all cards on affected card slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VOID_STALKER.png?v=1793608728",
+    "rd_code": "RD: 057",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "066",
+    "name": "RAGNAROK",
+    "raw_name": "RAGNAROK",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": "replace summon",
+    "power": 2,
+    "skill": "When played, all cards in target slots gain buff: -5.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/RAGNAROK.png?v=1793608723",
+    "rd_code": "RD: 066",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "021",
+    "name": "KRAKEN",
+    "raw_name": "KRAKEN",
+    "type": "replace",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": "replace summon",
+    "power": 3,
+    "skill": "Replace an ally and debuff all cards on affected card slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/KRAKEN.png?v=1793608722",
+    "rd_code": "RD: 021",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "048",
+    "name": "ELENA",
+    "raw_name": "ELENA",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": "replace",
+    "power": 2,
+    "skill": "Replace an ally and debuff the card on the target slot by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ELENA.png?v=1793608720",
+    "rd_code": "RD: 048",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "074",
+    "name": "VALSHAMR",
+    "raw_name": "VALSHAMR",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "SSR",
+    "rank": "replace",
+    "power": 2,
+    "skill": "Replace an ally. Boost allied cards in affected slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VALSHAMR.png?v=1793608720",
+    "rd_code": "RD: 074",
+    "zone": [
+      {
+        "dx": -2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "032.1",
+    "name": "LEIF DRAGONFORM",
+    "raw_name": "LEIF DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, all cards in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LEIF_DRAGONFORM.png?v=1793608718",
+    "rd_code": "RD: 032.1",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "036.1",
+    "name": "FREYDIS DRAGONFORM",
+    "raw_name": "FREYDIS DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, all cards in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FREYDIS_DRAGONFORM.png?v=1793608715",
+    "rd_code": "RD: 036.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "028",
+    "name": "VALKYRIES",
+    "raw_name": "VALKYRIES",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "N",
+    "rank": "replace",
+    "power": 3,
+    "skill": "Destroy an allied card and replace it.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/VALKYRIES.png?v=1793608714",
+    "rd_code": "RD: 028",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "017",
+    "name": "LIGHTNING CRYSTAL",
+    "raw_name": "LIGHTNING CRYSTAL",
+    "type": "replace",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": "replace",
+    "power": 2,
+    "skill": "When played, drain all life from affected friendly units. Bless the affected cards.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/LIGHTNING_CRYSTAL.png?v=1793608712",
+    "rd_code": "RD: 017",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": false,
+        "crystal": true,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "084",
+    "name": "NAFARI",
+    "raw_name": "NAFARI",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "SR",
+    "rank": "replace",
+    "power": 3,
+    "skill": "Replace an ally. Boost allied cards in affected slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/NAFARI.png?v=1793608710",
+    "rd_code": "RD: 084",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "069",
+    "name": "BIFROST FRAGMENT",
+    "raw_name": "BIFROST FRAGMENT",
+    "type": "replace",
+    "rarity": "common",
+    "site_rarity": "R",
+    "rank": "replace",
+    "power": 3,
+    "skill": "Replace an ally. Boost allied cards in affected slots by the replaced ally's score.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BIFROST_FRAGMENT.png?v=1793608698",
+    "rd_code": "RD: 069",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      },
+      {
+        "dx": -1,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "buff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "037.1",
+    "name": "ARNE DRAGONFORM",
+    "raw_name": "ARNE DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "R",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, increase position ranks by 2.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/ARNE_DRAGONFORM.png?v=1793608649",
+    "rd_code": "RD: 037.1",
+    "zone": [
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  }
+]

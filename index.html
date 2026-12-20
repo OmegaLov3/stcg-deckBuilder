@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-badge">STCG</span>
+      <div>
+        <h1>Ragnarok &mdash; Deck Builder</h1>
+        <p class="subtitle">Catalogue complet (117 cartes) &bull; Standard &amp; Compétition BO3</p>
+      </div>
+    </div>
+
+    <div class="header-controls">
+      <div class="format-switch" role="group" aria-label="Format de jeu">
+        <button type="button" class="fmt-btn is-active" data-format="standard">Standard (1 Deck)</button>
+        <button type="button" class="fmt-btn" data-format="bo3">Compétition BO3 (3 Decks)</button>
+      </div>
+
+      <button type="button" id="btn-rules" class="btn-ghost" command="show-modal" commandfor="rules-dialog">
+        Règles &amp; Mots-clés
+      </button>
+      <button type="button" id="btn-share" class="btn-secondary">
+        Partager le lien
+      </button>
+      <button type="button" id="btn-io" class="btn-secondary" command="show-modal" commandfor="io-dialog">
+        Import / Export
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Colonne gauche : Filtres + Catalogue -->
+    <section class="catalog-panel" aria-label="Catalogue des cartes">
+      <div class="toolbar">
+        <div class="search-wrap">
+          <label for="search-input" class="sr-only">Rechercher une carte ou une compétence</label>
+          <input id="search-input" type="search" placeholder="Rechercher par nom, code RD (ex: 067, 036.1) ou compétence..." autocomplete="off">
+        </div>
+
+        <div class="filters-row">
+          <label class="filter-field">
+            <span>Rang / Type</span>
+            <select id="filter-type">
+              <option value="all">Tous</option>
+              <option value="1">Rang 1 (1 sphère)</option>
+              <option value="2">Rang 2 (2 sphères)</option>
+              <option value="3">Rang 3 (3 sphères)</option>
+              <option value="replace">Replace</option>
+              <option value="summon">Summon (tous)</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Rareté</span>
+            <select id="filter-rarity">
+              <option value="all">Toutes</option>
+              <option value="common">Commune (max 2)</option>
+              <option value="legend">Légendaire (max 1)</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Puissance</span>
+            <select id="filter-power">
+              <option value="all">Toutes</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5+">5 et +</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Mot-clé</span>
+            <select id="filter-keyword">
+              <option value="all">Tous</option>
+              <option value="buff">Buff (+)</option>
+              <option value="debuff">Debuff (-)</option>
+              <option value="shield">Shield</option>
+              <option value="bless">Bless / Dragonform</option>
+              <option value="eliminate">Eliminate / Destroy</option>
+              <option value="replace">Replace</option>
+              <option value="ranks">Increase Ranks</option>
+              <option value="drain">Siphon / Drain</option>
+              <option value="return">Return Damage</option>
+              <option value="while">While in play (Continu)</option>
+            </select>
+          </label>
+
+          <label class="filter-field">
+            <span>Trier par</span>
+            <select id="sort-by">
+              <option value="id-asc">RD (croissant)</option>
+              <option value="name-asc">Nom (A &rarr; Z)</option>
+              <option value="name-desc">Nom (Z &rarr; A)</option>
+              <option value="power-desc">Puissance (décroissante)</option>
+              <option value="power-asc">Puissance (croissante)</option>
+              <option value="rarity-desc">Rareté (Légendaire &rarr; Commune)</option>
+              <option value="type-asc">Rang / Type</option>
+            </select>
+          </label>
+
+          <button type="button" id="btn-reset-filters" class="btn-ghost">Réinitialiser</button>
+        </div>
+
+        <div class="catalog-meta">
+          <span id="results-count">Chargement des cartes...</span>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggle-hide-summon" checked>
+            <span>Masquer les cartes Summon (ajout auto)</span>
+          </label>
+          <span class="rules-hint">
+            Commune : max 2/deck (4 en BO3) &bull;
+            Légendaire : max 1/deck (2 en BO3)
+          </span>
+        </div>
+      </div>
+
+      <div id="cards-grid" class="cards-grid" aria-live="polite"></div>
+    </section>
+
+    <!-- Colonne droite : Constructeur de Deck -->
+    <aside class="deck-panel" aria-label="Constructeur de deck">
+      <div id="bo3-tabs" class="bo3-tabs" hidden>
+        <button type="button" class="bo3-tab is-active" data-deck-idx="0">
+          Deck 1 <span class="tab-count" data-tab-count="0">0/16</span>
+        </button>
+        <button type="button" class="bo3-tab" data-deck-idx="1">
+          Deck 2 <span class="tab-count" data-tab-count="1">0/16</span>
+        </button>
+        <button type="button" class="bo3-tab" data-deck-idx="2">
+          Deck 3 <span class="tab-count" data-tab-count="2">0/16</span>
+        </button>
+      </div>
+
+      <div class="deck-header">
+        <div class="deck-title-wrap">
+          <label for="deck-name-input" class="sr-only">Nom du deck</label>
+          <input id="deck-name-input" class="deck-name-input" type="text" maxlength="40" placeholder="Nom du deck..." value="Mon Deck Ragnarok">
+          <p id="deck-format-desc" class="deck-subtitle">Main Deck : 16 cartes exactes + Summon Deck illimité</p>
+        </div>
+        <button type="button" id="btn-clear-deck" class="btn-danger-ghost">Vider</button>
+      </div>
+
+      <div class="deck-stats">
+        <div class="stat-box">
+          <span class="stat-label">Main Deck</span>
+          <span id="main-count" class="stat-value">0 / 16</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Summon</span>
+          <span id="summon-count" class="stat-value">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Puissance tot.</span>
+          <span id="total-power" class="stat-value">0</span>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="progress-track" aria-hidden="true">
+          <div id="main-progress-bar" class="progress-fill" style="width: 0%"></div>
+        </div>
+        <span id="deck-status-badge" class="status-badge is-invalid">Incomplet</span>
+      </div>
+
+      <!-- Courbe de Rangs -->
+      <div class="curve-box" aria-label="Répartition par rang et type">
+        <div class="curve-col">
+          <div class="curve-bar-wrap"><div id="curve-r1" class="curve-bar"></div></div>
+          <span class="curve-val" id="curve-v-r1">0</span>
+          <span class="curve-lbl">R1</span>
+        </div>
+        <div class="curve-col">
+          <div class="curve-bar-wrap"><div id="curve-r2" class="curve-bar"></div></div>
+          <span class="curve-val" id="curve-v-r2">0</span>
+          <span class="curve-lbl">R2</span>
+        </div>
+        <div class="curve-col">
+          <div class="curve-bar-wrap"><div id="curve-r3" class="curve-bar"></div></div>
+          <span class="curve-val" id="curve-v-r3">0</span>
+          <span class="curve-lbl">R3</span>
+        </div>
+        <div class="curve-col">
+          <div class="curve-bar-wrap"><div id="curve-rep" class="curve-bar"></div></div>
+          <span class="curve-val" id="curve-v-rep">0</span>
+          <span class="curve-lbl">Rep</span>
+        </div>
+        <div class="curve-col">
+          <div class="curve-bar-wrap"><div id="curve-sum" class="curve-bar is-summon"></div></div>
+          <span class="curve-val" id="curve-v-sum">0</span>
+          <span class="curve-lbl">Sum</span>
+        </div>
+      </div>
+
+      <ul id="validation-messages" class="validation-list" aria-live="polite"></ul>
+
+      <div class="deck-lists">
+        <div class="deck-section">
+          <h3>Main Deck <span id="main-section-count">(0)</span></h3>
+          <ul id="main-deck-list" class="deck-card-list"></ul>
+        </div>
+        <div class="deck-section">
+          <h3>Summon Deck <span id="summon-section-count">(0)</span></h3>
+          <ul id="summon-deck-list" class="deck-card-list"></ul>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="app-footer">
+    <span>STCG: Ragnarok Community Tool (Non-officiel) &bull; Données issues de <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a></span>
+    <span><a href="https://discord.gg/DMY739WWPH" target="_blank" rel="noopener noreferrer">Discord officiel STCG</a></span>
+  </footer>
+
+  <!-- Modale Aperçu Carte -->
+  <dialog id="card-dialog" closedby="any" aria-labelledby="modal-card-title">
+    <div class="dialog-content card-modal">
+      <button type="button" class="dialog-close" command="close" commandfor="card-dialog" aria-label="Fermer">&times;</button>
+      <div class="card-modal-body">
+        <img id="modal-card-img" src="" alt="">
+        <div class="card-modal-info">
+          <h1 id="modal-card-title">Nom de la carte</h1>
+          <div id="modal-card-badges" class="card-badges"></div>
+          <div class="modal-skill-box">
+            <h2>Compétence</h2>
+            <p id="modal-card-skill"></p>
+          </div>
+          <div class="modal-skill-box">
+            <h2>Zone d'effet (coordonnées relatives -2..+2)</h2>
+            <p id="modal-card-zone" class="modal-zone-coords"></p>
+          </div>
+          <p id="modal-card-rule-note" class="modal-note"></p>
+          <div class="modal-actions">
+            <button type="button" id="modal-btn-remove" class="btn-secondary">&minus; Retirer</button>
+            <button type="button" id="modal-btn-add" class="btn-primary">+ Ajouter au deck</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modale Import / Export -->
+  <dialog id="io-dialog" closedby="any" aria-labelledby="io-dialog-title">
+    <div class="dialog-content io-modal">
+      <div class="io-header">
+        <h1 id="io-dialog-title">Partager / Importer / Exporter</h1>
+        <button type="button" class="dialog-close" command="close" commandfor="io-dialog" aria-label="Fermer">&times;</button>
+      </div>
+      <p class="modal-note">Exportez au format texte pour Discord, partagez via lien URL ou sauvegardez le JSON brut.</p>
+      <textarea id="io-textarea" rows="10" spellcheck="false" aria-label="JSON des decks"></textarea>
+      <p id="io-feedback" class="io-feedback" aria-live="polite"></p>
+      <div class="modal-actions">
+        <button type="button" id="btn-copy-discord" class="btn-secondary">Copier pour Discord</button>
+        <button type="button" id="btn-copy-json" class="btn-secondary">Copier le JSON</button>
+        <button type="button" id="btn-import-json" class="btn-primary">Importer JSON</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Modale Règles & Mots-clés -->
+  <dialog id="rules-dialog" closedby="any" aria-labelledby="rules-dialog-title">
+    <div class="dialog-content">
+      <div class="io-header">
+        <h1 id="rules-dialog-title">Règles de construction &amp; Mots-clés</h1>
+        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Fermer">&times;</button>
+      </div>
+      <h2 class="rules-subhead">Construction de deck</h2>
+      <ul class="rules-bullets">
+        <li><strong>Main Deck (16 cartes)</strong> : exactement 16 cartes (hors <em>Summon</em>).</li>
+        <li><strong>Summon Deck</strong> : toutes les cartes <em>Summon</em> vont dans un deck séparé (sans limite de main).</li>
+        <li><strong>Commune</strong> : max <strong>2 exemplaires</strong> par deck (<strong>4</strong> au total en BO3).</li>
+        <li><strong>Légendaire</strong> : max <strong>1 exemplaire</strong> par deck (<strong>2</strong> au total en BO3).</li>
+        <li><strong>Compétition BO3</strong> : 3 decks pré-construits <strong>distincts</strong> (aucun doublon autorisé).</li>
+        <li><strong>Tour 1</strong> : seules les cartes de <strong>Rang 1</strong> (1 sphère verte) peuvent être jouées au premier tour.</li>
+      </ul>
+
+      <h2 class="rules-subhead">Glossaire des mots-clés</h2>
+      <ul class="rules-bullets">
+        <li><strong>When played / While in play / When destroyed</strong> : déclencheur immédiat à la pose, continu tant que la carte est en jeu, ou à la destruction.</li>
+        <li><strong>Buff (+X) / Debuff (-X)</strong> : augmente ou réduit la puissance des cartes ciblées (détruite si puissance &le; 0).</li>
+        <li><strong>Shield (X)</strong> : absorbe jusqu'à <em>X</em> points de dégâts ou d'affaiblissement.</li>
+        <li><strong>Eliminate / Destroy</strong> : détruit immédiatement les unités ciblées.</li>
+        <li><strong>Replace</strong> : remplace une carte alliée existante quel que soit le rang du slot, déclenchant ses effets de destruction et/ou transférant son score.</li>
+        <li><strong>Increase position ranks (+X)</strong> : augmente le rang des emplacements ciblés (jusqu'au Rang 3).</li>
+        <li><strong>Bless / Dragonform</strong> : bénit les unités ciblées ; permet aux humains éveillés d'invoquer leur forme Dragon depuis le <em>Summon Deck</em>.</li>
+        <li><strong>Siphon / Drain</strong> : vole des points de vie aux cibles et les ajoute à sa propre puissance.</li>
+        <li><strong>Return damage</strong> : renvoie à l'attaquant des dégâts égaux à l'attaque subie.</li>
+        <li><strong>Graveyard / Spawn / Score bonus</strong> : réanime depuis le cimetière, invoque sur des slots vides, ou accorde un bonus de score en fin de front.</li>
+      </ul>
+    </div>
+  </dialog>
+
+  <script src="./app.js" type="module"></script>
+</body>
+</html>
