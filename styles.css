@@ -189,6 +189,23 @@ button {
   border-color: color-mix(in srgb, var(--danger) 40%, transparent);
 }
 
+.btn-danger {
+  border-radius: 8px;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid transparent;
+  background-color: var(--danger);
+  color: #fff;
+}
+
+.btn-secondary.is-active-view {
+  background-color: var(--accent);
+  color: var(--accent-contrast);
+  border-color: transparent;
+}
+
 button:disabled {
   opacity: 0.4;
   cursor: not-allowed;
@@ -271,6 +288,10 @@ button:disabled {
   font-size: 0.75rem;
   color: var(--text-muted);
   flex: 1 1 140px;
+}
+
+.filter-field[hidden] {
+  display: none;
 }
 
 .filter-field select {
@@ -575,6 +596,60 @@ button:disabled {
   justify-content: space-between;
   align-items: start;
   gap: 0.5rem;
+}
+
+.deck-header-actions {
+  display: flex;
+  gap: 0.35rem;
+  flex-shrink: 0;
+}
+
+.deck-qty-pill {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  padding: 0.2rem 0.5rem;
+  border-radius: 7px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+
+.surplus-pill {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  background: color-mix(in srgb, var(--warn) 92%, #000);
+  color: #111;
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 0.14rem 0.42rem;
+  border-radius: 6px;
+}
+
+.confirm-modal {
+  max-width: 440px;
+}
+
+.confirm-modal h1 {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+.confirm-actions {
+  justify-content: flex-end;
+}
+
+.deck-view-empty {
+  grid-column: 1 / -1;
+  padding: 2.5rem 1rem;
+  text-align: center;
+  color: var(--text-muted);
+  background-color: var(--bg-surface);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
 }
 
 .deck-title-wrap {

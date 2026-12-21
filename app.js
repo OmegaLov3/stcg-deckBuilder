@@ -1,4 +1,4 @@
-const CARDS_URL = './data/cards.json';
+const CARDS_URL = './data/cards.json?v=1.3.0';
 const STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
 
@@ -31,7 +31,31 @@ const I18N = {
     subtitle: 'Complete Catalog (120 cards) • Standard & BO3 Competition',
     fmtStandard: 'Standard (1 Deck)',
     fmtBo3: 'BO3 Competition (3 Decks)',
+    fmtCollection: 'Collection',
     btnFilters: 'Filters & Sort',
+    lblCollectionFilter: 'Collection',
+    colAll: 'All',
+    colOwned: 'Owned (≥ 1)',
+    colMissing: 'Missing (0)',
+    colStdReady: 'Standard Ready (≥2 C / ≥1 L)',
+    colBo3Ready: 'BO3 Ready (≥4 C / ≥2 L)',
+    colSurplusBo3: 'Surplus (> BO3: >4 C / >2 L)',
+    colSurplus6: 'Surplus (> BO3+Std: >6 C / >3 L)',
+    btnDeckView: 'Deck View',
+    btnCatalogView: 'Catalog',
+    deckViewEmpty: 'Your active deck is empty. Switch back to Catalog to add cards.',
+    descCollection: 'Unlimited physical inventory • Track copies & surplus',
+    lblUnique: 'Unique',
+    lblTotalCards: 'Total',
+    lblSurplus: 'Surplus',
+    colStatusOk: 'Tracked',
+    surplusTag: (n) => `Surplus +${n}`,
+    confirmClearTitle: 'Clear this deck?',
+    confirmClearTitleCol: 'Clear your entire collection?',
+    confirmClearDesc: 'This action will remove all cards from the active deck. Unsaved changes cannot be recovered.',
+    confirmClearDescCol: 'This action will reset all owned card quantities in your collection to 0.',
+    btnCancel: 'Cancel',
+    btnConfirmClear: 'Yes, clear all',
     btnRules: 'Rules & Keywords',
     btnShare: 'Share Link',
     linkCopied: 'Link copied!',
@@ -148,7 +172,31 @@ const I18N = {
     subtitle: 'Catalogue complet (120 cartes) • Standard & Compétition BO3',
     fmtStandard: 'Standard (1 Deck)',
     fmtBo3: 'Compétition BO3 (3 Decks)',
+    fmtCollection: 'Collection',
     btnFilters: 'Filtres & Tri',
+    lblCollectionFilter: 'Collection',
+    colAll: 'Toutes',
+    colOwned: 'Possédées (≥ 1)',
+    colMissing: 'Manquantes (0)',
+    colStdReady: 'Prêt Standard (≥2 C / ≥1 L)',
+    colBo3Ready: 'Prêt BO3 (≥4 C / ≥2 L)',
+    colSurplusBo3: 'Surplus (> BO3 : >4 C / >2 L)',
+    colSurplus6: 'Surplus (> BO3+Std : >6 C / >3 L)',
+    btnDeckView: 'Vue Deck',
+    btnCatalogView: 'Catalogue',
+    deckViewEmpty: 'Votre deck actif est vide. Revenez au Catalogue pour ajouter des cartes.',
+    descCollection: 'Inventaire physique illimité • Suivi des exemplaires & surplus',
+    lblUnique: 'Uniques',
+    lblTotalCards: 'Total',
+    lblSurplus: 'Surplus',
+    colStatusOk: 'Suivi actif',
+    surplusTag: (n) => `Surplus +${n}`,
+    confirmClearTitle: 'Vider ce deck ?',
+    confirmClearTitleCol: 'Vider toute votre collection ?',
+    confirmClearDesc: 'Cette action va retirer toutes les cartes du deck actif. Sans export, elles seront perdues.',
+    confirmClearDescCol: 'Cette action va remettre à 0 toutes les quantités de votre collection.',
+    btnCancel: 'Annuler',
+    btnConfirmClear: 'Oui, tout vider',
     btnRules: 'Règles & Mots-clés',
     btnShare: 'Partager le lien',
     linkCopied: 'Lien copié !',
@@ -273,14 +321,17 @@ const state = {
   cards: [],
   cardsById: new Map(),
   format: 'standard',
+  deckView: false,
   activeBo3Index: 0,
   deckNames: {
     standard: 'My Ragnarok Deck',
     bo3: ['Deck 1 — Aggro', 'Deck 2 — Control', 'Deck 3 — Combo'],
+    collection: 'My Collection',
   },
   decks: {
     standard: {},
     bo3: [{}, {}, {}],
+    collection: {},
   },
   filters: {
     search: '',
@@ -288,6 +339,7 @@ const state = {
     rarity: 'all',
     power: 'all',
     keyword: 'all',
+    collection: 'all',
     hideSummon: true,
     sort: 'id-asc',
   },
@@ -307,6 +359,8 @@ const dom = {
   filterRarity: document.getElementById('filter-rarity'),
   filterPower: document.getElementById('filter-power'),
   filterKeyword: document.getElementById('filter-keyword'),
+  collectionFilterField: document.getElementById('collection-filter-field'),
+  filterCollection: document.getElementById('filter-collection'),
   toggleHideSummon: document.getElementById('toggle-hide-summon'),
   sortBy: document.getElementById('sort-by'),
   btnResetFilters: document.getElementById('btn-reset-filters'),
@@ -326,7 +380,11 @@ const dom = {
   summonSectionCount: document.getElementById('summon-section-count'),
   mainDeckList: document.getElementById('main-deck-list'),
   summonDeckList: document.getElementById('summon-deck-list'),
+  btnDeckView: document.getElementById('btn-deck-view'),
   btnClearDeck: document.getElementById('btn-clear-deck'),
+  confirmClearDialog: document.getElementById('confirm-clear-dialog'),
+  confirmClearTitle: document.getElementById('confirm-clear-title'),
+  confirmClearDesc: document.getElementById('confirm-clear-desc'),
   btnShare: document.getElementById('btn-share'),
   btnToggleFilters: document.getElementById('btn-toggle-filters'),
   filtersDrawer: document.getElementById('filters-drawer'),
@@ -405,6 +463,9 @@ function loadState() {
     if (Array.isArray(decksObj.bo3) && decksObj.bo3.length === 3) {
       state.decks.bo3 = decksObj.bo3;
     }
+    if (decksObj.collection && typeof decksObj.collection === 'object') {
+      state.decks.collection = decksObj.collection;
+    }
     if (parsed.deckNames) {
       state.deckNames = { ...state.deckNames, ...parsed.deckNames };
     }
@@ -421,6 +482,7 @@ function saveState() {
 }
 
 function getActiveDeckMap() {
+  if (state.format === 'collection') return state.decks.collection;
   return state.format === 'standard'
     ? state.decks.standard
     : state.decks.bo3[state.activeBo3Index];
@@ -431,6 +493,9 @@ function getBo3TotalCount(cardId) {
 }
 
 function canAddCard(card) {
+  if (state.format === 'collection') {
+    return { ok: true, reason: '' };
+  }
   const deck = getActiveDeckMap();
   const currentInDeck = deck[card.id] || 0;
   const perDeckMax = deckCopyLimit(card);
@@ -503,7 +568,7 @@ function addCard(cardId) {
   const deck = getActiveDeckMap();
   deck[card.id] = (deck[card.id] || 0) + 1;
 
-  if (Array.isArray(card.linked_summons)) {
+  if (state.format !== 'collection' && Array.isArray(card.linked_summons)) {
     for (const sumId of card.linked_summons) {
       const sumCard = state.cardsById.get(String(sumId));
       if (sumCard && !deck[sumCard.id] && canAddCard(sumCard).ok) {
@@ -524,7 +589,7 @@ function removeCard(cardId) {
   if (deck[key] <= 0) {
     delete deck[key];
     const card = state.cardsById.get(key);
-    if (card && Array.isArray(card.linked_summons)) {
+    if (state.format !== 'collection' && card && Array.isArray(card.linked_summons)) {
       for (const sumId of card.linked_summons) {
         const stillLinked = Object.keys(deck).some((otherId) => {
           const other = state.cardsById.get(String(otherId));
@@ -540,7 +605,11 @@ function removeCard(cardId) {
 
 function getFilteredSortedCards() {
   const q = state.filters.search.trim().toLowerCase();
+  const activeDeck = getActiveDeckMap();
   const filtered = state.cards.filter((c) => {
+    if (state.deckView) {
+      return (activeDeck[c.id] || 0) > 0;
+    }
     if (state.filters.hideSummon && isSummon(c)) return false;
     if (q) {
       const inName = c.name.toLowerCase().includes(q);
@@ -569,10 +638,27 @@ function getFilteredSortedCards() {
       const fn = KEYWORD_MATCHERS[state.filters.keyword];
       if (fn && !fn(c.skill || '')) return false;
     }
+    if (state.format === 'collection' && state.filters.collection !== 'all') {
+      const qty = activeDeck[c.id] || 0;
+      const leg = isLegend(c);
+      switch (state.filters.collection) {
+        case 'owned': if (qty < 1) return false; break;
+        case 'missing': if (qty !== 0) return false; break;
+        case 'std-ready': if (qty < (leg ? 1 : 2)) return false; break;
+        case 'bo3-ready': if (qty < (leg ? 2 : 4)) return false; break;
+        case 'surplus-bo3': if (qty <= (leg ? 2 : 4)) return false; break;
+        case 'surplus-6': if (qty <= (leg ? 3 : 6)) return false; break;
+      }
+    }
     return true;
   });
 
   filtered.sort((a, b) => {
+    if (state.deckView) {
+      const sa = isSummon(a) ? 1 : 0;
+      const sb = isSummon(b) ? 1 : 0;
+      if (sa !== sb) return sa - sb;
+    }
     switch (state.filters.sort) {
       case 'name-asc':
         return a.name.localeCompare(b.name);
@@ -624,6 +710,14 @@ function renderCatalog() {
   const activeDeck = getActiveDeckMap();
   dom.resultsCount.textContent = t('resultsCount', list.length, state.cards.length);
 
+  if (state.deckView && list.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'deck-view-empty';
+    empty.textContent = t('deckViewEmpty');
+    dom.grid.replaceChildren(empty);
+    return;
+  }
+
   const fragment = document.createDocumentFragment();
   for (const card of list) {
     const inDeck = activeDeck[card.id] || 0;
@@ -651,6 +745,23 @@ function renderCatalog() {
     idPill.textContent = card.rd_code || `RD: ${card.id}`;
 
     thumbBtn.append(img, idPill);
+
+    if (state.deckView && inDeck > 0) {
+      const qtyPill = document.createElement('span');
+      qtyPill.className = 'deck-qty-pill';
+      qtyPill.textContent = `${inDeck}×`;
+      thumbBtn.append(qtyPill);
+    }
+
+    if (state.format === 'collection') {
+      const bo3Max = bo3GlobalLimit(card);
+      if (inDeck > bo3Max) {
+        const surPill = document.createElement('span');
+        surPill.className = 'surplus-pill';
+        surPill.textContent = t('surplusTag', inDeck - bo3Max);
+        thumbBtn.append(surPill);
+      }
+    }
 
     const body = document.createElement('div');
     body.className = 'card-body';
@@ -700,9 +811,13 @@ function renderCatalog() {
 
     const readout = document.createElement('span');
     readout.className = 'qty-readout';
-    readout.textContent = state.format === 'bo3'
-      ? `${inDeck}/${perDeckMax} (BO3: ${getBo3TotalCount(card.id)}/${bo3GlobalLimit(card)})`
-      : `${inDeck} / ${perDeckMax}`;
+    if (state.format === 'collection') {
+      readout.textContent = `${inDeck}×`;
+    } else {
+      readout.textContent = state.format === 'bo3'
+        ? `${inDeck}/${perDeckMax} (BO3: ${getBo3TotalCount(card.id)}/${bo3GlobalLimit(card)})`
+        : `${inDeck} / ${perDeckMax}`;
+    }
 
     const btnAdd = document.createElement('button');
     btnAdd.type = 'button';
@@ -724,11 +839,20 @@ function renderCatalog() {
 
 function renderDeckPanel() {
   const isBo3 = state.format === 'bo3';
+  const isCol = state.format === 'collection';
   dom.bo3Tabs.hidden = !isBo3;
+  dom.collectionFilterField.hidden = !isCol;
+
+  dom.btnDeckView.textContent = state.deckView ? t('btnCatalogView') : t('btnDeckView');
+  dom.btnDeckView.classList.toggle('is-active-view', state.deckView);
+  dom.btnDeckView.setAttribute('aria-pressed', String(state.deckView));
 
   dom.fmtButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.format === state.format));
 
-  if (isBo3) {
+  if (isCol) {
+    dom.deckNameInput.value = state.deckNames.collection || 'My Collection';
+    dom.deckFormatDesc.textContent = t('descCollection');
+  } else if (isBo3) {
     dom.deckNameInput.value = state.deckNames.bo3[state.activeBo3Index] || `Deck ${state.activeBo3Index + 1}`;
     dom.deckFormatDesc.textContent = t('descBo3');
     dom.bo3TabButtons.forEach((btn, idx) => {
@@ -745,17 +869,40 @@ function renderDeckPanel() {
 
   const activeDeck = getActiveDeckMap();
   const { mainCount, summonCount, totalPower, curve } = getDeckCounts(activeDeck);
+  const uniqueOwned = Object.values(activeDeck).filter((q) => q > 0).length;
+  const totalCopies = mainCount + summonCount;
 
-  dom.mainCount.textContent = `${mainCount} / 16`;
-  dom.summonCount.textContent = `${summonCount}`;
-  dom.totalPower.textContent = `${totalPower}`;
+  const statLabels = document.querySelectorAll('.deck-stats .stat-label');
+  if (isCol) {
+    statLabels[0].textContent = t('lblUnique');
+    statLabels[1].textContent = t('lblTotalCards');
+    statLabels[2].textContent = t('lblSurplus');
+    const surplusCount = Object.entries(activeDeck).reduce((acc, [id, q]) => {
+      const c = state.cardsById.get(String(id));
+      if (!c) return acc;
+      return acc + Math.max(0, q - bo3GlobalLimit(c));
+    }, 0);
+    dom.mainCount.textContent = `${uniqueOwned} / ${state.cards.length}`;
+    dom.summonCount.textContent = `${totalCopies}`;
+    dom.totalPower.textContent = `${surplusCount}`;
+  } else {
+    statLabels[0].textContent = 'Main Deck';
+    statLabels[1].textContent = 'Summon';
+    statLabels[2].textContent = t('lblTotalPower');
+    dom.mainCount.textContent = `${mainCount} / 16`;
+    dom.summonCount.textContent = `${summonCount}`;
+    dom.totalPower.textContent = `${totalPower}`;
+  }
+
   dom.mainSectionCount.textContent = `(${mainCount})`;
   dom.summonSectionCount.textContent = `(${summonCount})`;
 
-  const pct = Math.min(100, Math.round((mainCount / 16) * 100));
+  const pct = isCol
+    ? Math.min(100, Math.round((uniqueOwned / Math.max(1, state.cards.length)) * 100))
+    : Math.min(100, Math.round((mainCount / 16) * 100));
   dom.mainProgressBar.style.width = `${pct}%`;
-  dom.mainProgressBar.classList.toggle('is-complete', mainCount === 16);
-  dom.mainProgressBar.classList.toggle('is-over', mainCount > 16);
+  dom.mainProgressBar.classList.toggle('is-complete', isCol ? uniqueOwned === state.cards.length : mainCount === 16);
+  dom.mainProgressBar.classList.toggle('is-over', !isCol && mainCount > 16);
 
   const maxCurve = Math.max(4, curve.r1, curve.r2, curve.r3, curve.rep, curve.sum);
   const setBar = (barId, valId, val) => {
@@ -771,39 +918,45 @@ function renderDeckPanel() {
   const messages = [];
   let allValid = true;
 
-  if (mainCount < 16) {
-    allValid = false;
-    messages.push({ type: 'warn', text: t('valMissing', 16 - mainCount) });
-  } else if (mainCount > 16) {
-    allValid = false;
-    messages.push({ type: 'error', text: t('valOver', mainCount) });
+  if (isCol) {
+    messages.push({ type: 'ok', text: `${uniqueOwned} / ${state.cards.length} (${totalCopies})` });
+    dom.deckStatusBadge.textContent = t('colStatusOk');
+    dom.deckStatusBadge.className = 'status-badge is-valid';
   } else {
-    messages.push({ type: 'ok', text: t('valComplete') });
-  }
-
-  if (mainCount > 0 && curve.r1 === 0) {
-    messages.push({ type: 'warn', text: t('valNoR1') });
-  }
-
-  if (isBo3) {
-    const fps = state.decks.bo3.map((d) => mainDeckFingerprint(d));
-    const nonEmptyFps = fps.filter((fp) => fp.length > 0);
-    const hasDuplicates = new Set(nonEmptyFps).size !== nonEmptyFps.length;
-    if (hasDuplicates) {
+    if (mainCount < 16) {
       allValid = false;
-      messages.push({ type: 'error', text: t('valBo3Dup') });
-    }
-    const incompleteCount = state.decks.bo3.filter((d) => getDeckCounts(d).mainCount !== 16).length;
-    if (incompleteCount > 0) {
+      messages.push({ type: 'warn', text: t('valMissing', 16 - mainCount) });
+    } else if (mainCount > 16) {
       allValid = false;
-      messages.push({ type: 'warn', text: t('valBo3Inc', incompleteCount) });
-    } else if (!hasDuplicates) {
-      messages.push({ type: 'ok', text: t('valBo3Ok') });
+      messages.push({ type: 'error', text: t('valOver', mainCount) });
+    } else {
+      messages.push({ type: 'ok', text: t('valComplete') });
     }
-  }
 
-  dom.deckStatusBadge.textContent = allValid ? t('statusValid') : t('statusInvalid');
-  dom.deckStatusBadge.className = `status-badge ${allValid ? 'is-valid' : 'is-invalid'}`;
+    if (mainCount > 0 && curve.r1 === 0) {
+      messages.push({ type: 'warn', text: t('valNoR1') });
+    }
+
+    if (isBo3) {
+      const fps = state.decks.bo3.map((d) => mainDeckFingerprint(d));
+      const nonEmptyFps = fps.filter((fp) => fp.length > 0);
+      const hasDuplicates = new Set(nonEmptyFps).size !== nonEmptyFps.length;
+      if (hasDuplicates) {
+        allValid = false;
+        messages.push({ type: 'error', text: t('valBo3Dup') });
+      }
+      const incompleteCount = state.decks.bo3.filter((d) => getDeckCounts(d).mainCount !== 16).length;
+      if (incompleteCount > 0) {
+        allValid = false;
+        messages.push({ type: 'warn', text: t('valBo3Inc', incompleteCount) });
+      } else if (!hasDuplicates) {
+        messages.push({ type: 'ok', text: t('valBo3Ok') });
+      }
+    }
+
+    dom.deckStatusBadge.textContent = allValid ? t('statusValid') : t('statusInvalid');
+    dom.deckStatusBadge.className = `status-badge ${allValid ? 'is-valid' : 'is-invalid'}`;
+  }
 
   dom.validationList.replaceChildren(
     ...messages.map((m) => {
@@ -992,17 +1145,22 @@ function bindEvents() {
     state.filters.keyword = e.target.value;
     renderCatalog();
   });
+  dom.filterCollection.addEventListener('change', (e) => {
+    state.filters.collection = e.target.value;
+    renderCatalog();
+  });
   dom.sortBy.addEventListener('change', (e) => {
     state.filters.sort = e.target.value;
     renderCatalog();
   });
   dom.btnResetFilters.addEventListener('click', () => {
-    state.filters = { search: '', type: 'all', rarity: 'all', power: 'all', keyword: 'all', hideSummon: true, sort: 'id-asc' };
+    state.filters = { search: '', type: 'all', rarity: 'all', power: 'all', keyword: 'all', collection: 'all', hideSummon: true, sort: 'id-asc' };
     dom.searchInput.value = '';
     dom.filterType.value = 'all';
     dom.filterRarity.value = 'all';
     dom.filterPower.value = 'all';
     dom.filterKeyword.value = 'all';
+    dom.filterCollection.value = 'all';
     dom.toggleHideSummon.checked = true;
     dom.sortBy.value = 'id-asc';
     renderCatalog();
@@ -1011,8 +1169,14 @@ function bindEvents() {
   dom.fmtButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.format = btn.dataset.format;
+      if (state.format === 'collection') state.deckView = false;
       renderAll();
     });
+  });
+
+  dom.btnDeckView.addEventListener('click', () => {
+    state.deckView = !state.deckView;
+    renderAll();
   });
 
   dom.bo3TabButtons.forEach((btn) => {
@@ -1024,13 +1188,28 @@ function bindEvents() {
 
   dom.deckNameInput.addEventListener('input', (e) => {
     const val = e.target.value;
-    if (state.format === 'standard') state.deckNames.standard = val;
+    if (state.format === 'collection') state.deckNames.collection = val;
+    else if (state.format === 'standard') state.deckNames.standard = val;
     else state.deckNames.bo3[state.activeBo3Index] = val;
     saveState();
   });
 
   dom.btnClearDeck.addEventListener('click', () => {
-    if (state.format === 'standard') state.decks.standard = {};
+    const active = getActiveDeckMap();
+    if (Object.keys(active).length === 0) return;
+    const isCol = state.format === 'collection';
+    dom.confirmClearTitle.textContent = isCol ? t('confirmClearTitleCol') : t('confirmClearTitle');
+    dom.confirmClearDesc.textContent = isCol ? t('confirmClearDescCol') : t('confirmClearDesc');
+    dom.confirmClearDialog.returnValue = '';
+    dom.confirmClearDialog.showModal();
+  });
+
+  dom.confirmClearDialog.addEventListener('close', () => {
+    const choice = dom.confirmClearDialog.returnValue;
+    dom.confirmClearDialog.returnValue = '';
+    if (choice !== 'confirm') return;
+    if (state.format === 'collection') state.decks.collection = {};
+    else if (state.format === 'standard') state.decks.standard = {};
     else state.decks.bo3[state.activeBo3Index] = {};
     saveState();
     renderAll();
