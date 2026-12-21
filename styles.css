@@ -118,7 +118,8 @@ body {
   gap: 0.6rem;
 }
 
-.format-switch {
+.format-switch,
+.lang-switch {
   display: inline-flex;
   padding: 0.2rem;
   border-radius: 10px;
@@ -126,7 +127,8 @@ body {
   border: 1px solid var(--border-subtle);
 }
 
-.fmt-btn {
+.fmt-btn,
+.lang-btn {
   border: 0;
   background: transparent;
   color: var(--text-muted);
@@ -137,7 +139,12 @@ body {
   cursor: pointer;
 }
 
-.fmt-btn.is-active {
+.lang-btn {
+  padding: 0.45rem 0.65rem;
+}
+
+.fmt-btn.is-active,
+.lang-btn.is-active {
   background-color: var(--accent);
   color: var(--accent-contrast);
 }

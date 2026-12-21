@@ -1,5 +1,6 @@
 const CARDS_URL = './data/cards.json';
 const STORAGE_KEY = 'stcg_ragnarok_decks_v4';
+const LANG_KEY = 'stcg_ragnarok_lang';
 
 const TYPE_ORDER = {
   '1': 1,
@@ -24,6 +25,237 @@ const KEYWORD_MATCHERS = {
   while: (s) => /while in play/i.test(s),
 };
 
+const I18N = {
+  en: {
+    pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
+    subtitle: 'Complete Catalog (117 cards) • Standard & BO3 Competition',
+    fmtStandard: 'Standard (1 Deck)',
+    fmtBo3: 'BO3 Competition (3 Decks)',
+    btnRules: 'Rules & Keywords',
+    btnShare: 'Share Link',
+    linkCopied: 'Link copied!',
+    btnIo: 'Import / Export',
+    searchLabel: 'Search a card or skill',
+    searchPlaceholder: 'Search by name, RD code (e.g. 067, 036.1) or skill...',
+    lblType: 'Rank / Type',
+    optAll: 'All',
+    optAllFem: 'All',
+    optR1: 'Rank 1 (1 sphere)',
+    optR2: 'Rank 2 (2 spheres)',
+    optR3: 'Rank 3 (3 spheres)',
+    optRep: 'Replace',
+    optSum: 'Summon (all)',
+    lblRarity: 'Rarity',
+    optCommon: 'Common (max 2)',
+    optLegend: 'Legend (max 1)',
+    lblPower: 'Power',
+    opt5plus: '5+',
+    lblKeyword: 'Keyword',
+    optWhile: 'While in play (Continuous)',
+    lblSort: 'Sort by',
+    sortRd: 'RD (asc)',
+    sortNameAsc: 'Name (A → Z)',
+    sortNameDesc: 'Name (Z → A)',
+    sortPowDesc: 'Power (high → low)',
+    sortPowAsc: 'Power (low → high)',
+    sortRarDesc: 'Rarity (Legend → Common)',
+    sortType: 'Rank / Type',
+    btnReset: 'Reset',
+    toggleHideSummon: 'Hide Summon cards (auto-add)',
+    rulesHint: 'Common: max 2/deck (4 in BO3) • Legend: max 1/deck (2 in BO3)',
+    resultsCount: (shown, total) => `${shown} / ${total} cards shown`,
+    deckNameLabel: 'Deck name',
+    deckNamePlaceholder: 'Deck name...',
+    defaultDeckName: 'My Ragnarok Deck',
+    btnClear: 'Clear',
+    lblTotalPower: 'Total Power',
+    statusValid: 'Valid',
+    statusInvalid: 'Incomplete',
+    descStandard: 'Main Deck: 16 cards exact + unlimited Summon Deck',
+    descBo3: '3 distinct decks (16 cards each) • Max 4 Common / 2 Legend total',
+    valMissing: (n) => `${n} card(s) missing in this Main Deck.`,
+    valOver: (n) => `Main Deck too large (${n}/16).`,
+    valComplete: 'Main Deck complete (16/16).',
+    valNoR1: 'No Rank 1 cards: unable to play on Turn 1.',
+    valBo3Dup: 'BO3: Duplicate decks are not allowed.',
+    valBo3Inc: (n) => `BO3: ${n} of 3 decks are not at 16/16.`,
+    valBo3Ok: 'BO3 valid: 3 distinct 16/16 decks.',
+    limitDeck: (max, rar) => `Per-deck limit reached (${max} max for ${rar})`,
+    limitMain16: 'Main Deck full (16/16)',
+    limitBo3: (max) => `BO3 global limit reached (${max} max across 3 decks)`,
+    rankLabel: (n) => `Rank ${n}`,
+    legendLabel: 'Legend',
+    commonLabel: 'Common',
+    initPowerTip: (p) => `Initial power: ${p}`,
+    inspectAria: (name) => `Inspect ${name}`,
+    addAria: (name) => `Add ${name}`,
+    remAria: (name) => `Remove ${name}`,
+    noZone: 'No target slots (card without relative zone).',
+    modalSkillTitle: 'Skill',
+    modalZoneTitle: 'Effect Zone (relative coords -2..+2)',
+    modalBtnRemove: '− Remove',
+    modalBtnAdd: '+ Add to deck',
+    modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
+      `In active deck: ${inDeck} / ${max} copy(ies).` +
+      (linked ? ` Linked Summon (auto-add): ${linked}.` : '') +
+      (bo3Total != null ? ` BO3 total: ${bo3Total} / ${bo3Max}.` : ''),
+    ioTitle: 'Share / Import / Export',
+    ioNote: 'Export as Discord text, share via URL link, or back up raw JSON.',
+    btnCopyDiscord: 'Copy for Discord',
+    btnCopyJson: 'Copy JSON',
+    btnImportJson: 'Import JSON',
+    fbDiscord: 'Discord summary copied to clipboard.',
+    fbJson: 'JSON copied to clipboard.',
+    fbImportOk: 'Decks imported successfully.',
+    fbImportBadSchema: 'Invalid JSON format (standard & bo3[3] keys required).',
+    fbImportSyntax: 'Invalid JSON: syntax error.',
+    footerCredit: 'STCG: Ragnarok Community Tool (Unofficial) &bull; Data from <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a>',
+    footerDiscord: 'Official STCG Discord',
+    rulesModalHtml: `
+      <div class="io-header">
+        <h1 id="rules-dialog-title">Deckbuilding Rules &amp; Keywords</h1>
+        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Close">&times;</button>
+      </div>
+      <h2 class="rules-subhead">Deck Construction</h2>
+      <ul class="rules-bullets">
+        <li><strong>Main Deck (16 cards)</strong>: exactly 16 cards (excluding <em>Summon</em> cards).</li>
+        <li><strong>Summon Deck</strong>: all <em>Summon</em> cards (gold pentagram) go to a separate deck (no hand limit).</li>
+        <li><strong>Common</strong>: max <strong>2 copies</strong> per deck (<strong>4</strong> total in BO3).</li>
+        <li><strong>Legend</strong>: max <strong>1 copy</strong> per deck (<strong>2</strong> total in BO3).</li>
+        <li><strong>BO3 Competition</strong>: 3 <strong>distinct</strong> pre-constructed decks (no duplicates allowed).</li>
+        <li><strong>Turn 1</strong>: only <strong>Rank 1</strong> cards (1 green sphere) can be played on the first turn.</li>
+      </ul>
+      <h2 class="rules-subhead">Skill Keywords Glossary</h2>
+      <ul class="rules-bullets">
+        <li><strong>When played / While in play / When destroyed</strong>: triggers immediately on play, continuously while on board, or upon destruction.</li>
+        <li><strong>Buff (+X) / Debuff (-X)</strong>: increases or decreases target cards' power (destroyed if power &le; 0).</li>
+        <li><strong>Shield (X)</strong>: absorbs up to <em>X</em> points of damage or debuff.</li>
+        <li><strong>Eliminate / Destroy</strong>: immediately destroys target units.</li>
+        <li><strong>Replace</strong>: plays over an existing allied card regardless of slot rank, triggering destruction effects and/or transferring its score.</li>
+        <li><strong>Increase position ranks (+X)</strong>: raises target slot ranks (up to Rank 3).</li>
+        <li><strong>Bless / Dragonform</strong>: blesses target units; allows Awakened humans to summon their Dragonform from the <em>Summon Deck</em>.</li>
+        <li><strong>Siphon / Drain</strong>: steals life from targets and adds it to this card's power.</li>
+        <li><strong>Return damage</strong>: deals back damage equal to the incoming attack value.</li>
+        <li><strong>Graveyard / Spawn / Score bonus</strong>: revives from graveyard, spawns tokens on empty slots, or grants a lane victory score bonus.</li>
+      </ul>
+    `,
+  },
+  fr: {
+    pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
+    subtitle: 'Catalogue complet (117 cartes) • Standard & Compétition BO3',
+    fmtStandard: 'Standard (1 Deck)',
+    fmtBo3: 'Compétition BO3 (3 Decks)',
+    btnRules: 'Règles & Mots-clés',
+    btnShare: 'Partager le lien',
+    linkCopied: 'Lien copié !',
+    btnIo: 'Import / Export',
+    searchLabel: 'Rechercher une carte ou une compétence',
+    searchPlaceholder: 'Rechercher par nom, code RD (ex: 067, 036.1) ou compétence...',
+    lblType: 'Rang / Type',
+    optAll: 'Tous',
+    optAllFem: 'Toutes',
+    optR1: 'Rang 1 (1 sphère)',
+    optR2: 'Rang 2 (2 sphères)',
+    optR3: 'Rang 3 (3 sphères)',
+    optRep: 'Replace',
+    optSum: 'Summon (tous)',
+    lblRarity: 'Rareté',
+    optCommon: 'Commune (max 2)',
+    optLegend: 'Légendaire (max 1)',
+    lblPower: 'Puissance',
+    opt5plus: '5 et +',
+    lblKeyword: 'Mot-clé',
+    optWhile: 'While in play (Continu)',
+    lblSort: 'Trier par',
+    sortRd: 'RD (croissant)',
+    sortNameAsc: 'Nom (A → Z)',
+    sortNameDesc: 'Nom (Z → A)',
+    sortPowDesc: 'Puissance (décroissante)',
+    sortPowAsc: 'Puissance (croissante)',
+    sortRarDesc: 'Rareté (Légendaire → Commune)',
+    sortType: 'Rang / Type',
+    btnReset: 'Réinitialiser',
+    toggleHideSummon: 'Masquer les cartes Summon (ajout auto)',
+    rulesHint: 'Commune : max 2/deck (4 en BO3) • Légendaire : max 1/deck (2 en BO3)',
+    resultsCount: (shown, total) => `${shown} / ${total} cartes affichées`,
+    deckNameLabel: 'Nom du deck',
+    deckNamePlaceholder: 'Nom du deck...',
+    defaultDeckName: 'Mon Deck Ragnarok',
+    btnClear: 'Vider',
+    lblTotalPower: 'Puissance tot.',
+    statusValid: 'Valide',
+    statusInvalid: 'Incomplet',
+    descStandard: 'Main Deck : 16 cartes exactes + Summon Deck illimité',
+    descBo3: '3 decks distincts (16 cartes chacun) • Max 4 Communes / 2 Légendaires au total',
+    valMissing: (n) => `Il manque ${n} carte(s) dans ce Main Deck.`,
+    valOver: (n) => `Main Deck trop grand (${n}/16).`,
+    valComplete: 'Main Deck complet (16/16).',
+    valNoR1: 'Aucune carte Rang 1 : impossible de jouer au Tour 1.',
+    valBo3Dup: 'BO3 : Les decks en double sont interdits.',
+    valBo3Inc: (n) => `BO3 : ${n} deck(s) sur 3 ne sont pas à 16/16.`,
+    valBo3Ok: 'BO3 valide : 3 decks distincts à 16/16.',
+    limitDeck: (max, rar) => `Limite par deck atteinte (${max} max pour ${rar})`,
+    limitMain16: 'Main Deck complet (16/16)',
+    limitBo3: (max) => `Limite BO3 globale atteinte (${max} max sur les 3 decks)`,
+    rankLabel: (n) => `Rang ${n}`,
+    legendLabel: 'Légendaire',
+    commonLabel: 'Commune',
+    initPowerTip: (p) => `Puissance initiale : ${p}`,
+    inspectAria: (name) => `Inspecter ${name}`,
+    addAria: (name) => `Ajouter ${name}`,
+    remAria: (name) => `Retirer ${name}`,
+    noZone: 'Aucune case ciblée (carte sans zone relative).',
+    modalSkillTitle: 'Compétence',
+    modalZoneTitle: "Zone d'effet (coordonnées relatives -2..+2)",
+    modalBtnRemove: '− Retirer',
+    modalBtnAdd: '+ Ajouter au deck',
+    modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
+      `Dans le deck actif : ${inDeck} / ${max} exemplaire(s).` +
+      (linked ? ` Summon lié (ajout auto) : ${linked}.` : '') +
+      (bo3Total != null ? ` Total BO3 : ${bo3Total} / ${bo3Max}.` : ''),
+    ioTitle: 'Partager / Importer / Exporter',
+    ioNote: 'Exportez au format texte pour Discord, partagez via lien URL ou sauvegardez le JSON brut.',
+    btnCopyDiscord: 'Copier pour Discord',
+    btnCopyJson: 'Copier le JSON',
+    btnImportJson: 'Importer JSON',
+    fbDiscord: 'Résumé Discord copié dans le presse-papiers.',
+    fbJson: 'JSON copié dans le presse-papiers.',
+    fbImportOk: 'Decks importés avec succès.',
+    fbImportBadSchema: 'Format JSON invalide (clés standard & bo3[3] requises).',
+    fbImportSyntax: 'JSON invalide : erreur de syntaxe.',
+    footerCredit: 'STCG: Ragnarok Community Tool (Non-officiel) &bull; Données issues de <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a>',
+    footerDiscord: 'Discord officiel STCG',
+    rulesModalHtml: `
+      <div class="io-header">
+        <h1 id="rules-dialog-title">Règles de construction &amp; Mots-clés</h1>
+        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Fermer">&times;</button>
+      </div>
+      <h2 class="rules-subhead">Construction de deck</h2>
+      <ul class="rules-bullets">
+        <li><strong>Main Deck (16 cartes)</strong> : exactement 16 cartes (hors <em>Summon</em>).</li>
+        <li><strong>Summon Deck</strong> : toutes les cartes <em>Summon</em> (pentagramme doré) vont dans un deck séparé (sans limite de main).</li>
+        <li><strong>Commune</strong> : max <strong>2 exemplaires</strong> par deck (<strong>4</strong> au total en BO3).</li>
+        <li><strong>Légendaire</strong> : max <strong>1 exemplaire</strong> par deck (<strong>2</strong> au total en BO3).</li>
+        <li><strong>Compétition BO3</strong> : 3 decks pré-construits <strong>distincts</strong> (aucun doublon autorisé).</li>
+        <li><strong>Tour 1</strong> : seules les cartes de <strong>Rang 1</strong> (1 sphère verte) peuvent être jouées au premier tour.</li>
+      </ul>
+      <h2 class="rules-subhead">Glossaire des mots-clés</h2>
+      <ul class="rules-bullets">
+        <li><strong>When played / While in play / When destroyed</strong> : déclencheur immédiat à la pose, continu tant que la carte est en jeu, ou à la destruction.</li>
+        <li><strong>Buff (+X) / Debuff (-X)</strong> : augmente ou réduit la puissance des cartes ciblées (détruite si puissance &le; 0).</li>
+        <li><strong>Shield (X)</strong> : absorbe jusqu'à <em>X</em> points de dégâts ou d'affaiblissement.</li>
+        <li><strong>Eliminate / Destroy</strong> : détruit immédiatement les unités ciblées.</li>
+        <li><strong>Replace</strong> : remplace une carte alliée existante quel que soit le rang du slot, déclenchant ses effets de destruction et/ou transférant son score.</li>
+        <li><strong>Increase position ranks (+X)</strong> : augmente le rang des emplacements ciblés (jusqu'au Rang 3).</li>
+        <li><strong>Bless / Dragonform</strong> : bénit les unités ciblées ; permet aux humains éveillés d'invoquer leur forme Dragon depuis le <em>Summon Deck</em>.</li>
+        <li><strong>Siphon / Drain</strong> : vole des points de vie aux cibles et les ajoute à sa propre puissance.</li>
+        <li><strong>Return damage</strong> : renvoie à l'attaquant des dégâts égaux à l'attaque subie.</li>
+        <li><strong>Graveyard / Spawn / Score bonus</strong> : réanime depuis le cimetière, invoque sur des slots vides, ou accorde un bonus de score en fin de front.</li>
+      </ul>
+    `,
+  },
+};
+
 const isSummon = (card) => card.type.includes('summon');
 const isLegend = (card) => card.rarity === 'legend';
 const deckCopyLimit = (card) => (isLegend(card) ? 1 : 2);
@@ -31,16 +263,17 @@ const bo3GlobalLimit = (card) => (isLegend(card) ? 2 : 4);
 const rdNum = (id) => parseFloat(String(id)) || 0;
 
 const state = {
+  lang: 'en',
   cards: [],
   cardsById: new Map(),
-  format: 'standard', // 'standard' | 'bo3'
+  format: 'standard',
   activeBo3Index: 0,
   deckNames: {
-    standard: 'Mon Deck Ragnarok',
-    bo3: ['Deck 1 — Aggro', 'Deck 2 — Contrôle', 'Deck 3 — Combo'],
+    standard: 'My Ragnarok Deck',
+    bo3: ['Deck 1 — Aggro', 'Deck 2 — Control', 'Deck 3 — Combo'],
   },
   decks: {
-    standard: {}, // { [cardId]: count }
+    standard: {},
     bo3: [{}, {}, {}],
   },
   filters: {
@@ -55,6 +288,11 @@ const state = {
   modalCardId: null,
 };
 
+const t = (key, ...args) => {
+  const val = I18N[state.lang][key];
+  return typeof val === 'function' ? val(...args) : val;
+};
+
 const dom = {
   grid: document.getElementById('cards-grid'),
   resultsCount: document.getElementById('results-count'),
@@ -67,6 +305,7 @@ const dom = {
   sortBy: document.getElementById('sort-by'),
   btnResetFilters: document.getElementById('btn-reset-filters'),
   fmtButtons: document.querySelectorAll('.fmt-btn'),
+  langButtons: document.querySelectorAll('.lang-btn'),
   bo3Tabs: document.getElementById('bo3-tabs'),
   bo3TabButtons: document.querySelectorAll('.bo3-tab'),
   deckNameInput: document.getElementById('deck-name-input'),
@@ -99,9 +338,35 @@ const dom = {
   btnCopyDiscord: document.getElementById('btn-copy-discord'),
   btnCopyJson: document.getElementById('btn-copy-json'),
   btnImportJson: document.getElementById('btn-import-json'),
+  rulesDialogBody: document.getElementById('rules-dialog-body'),
 };
 
+function applyLanguage() {
+  document.documentElement.lang = state.lang;
+  document.title = t('pageTitle');
+
+  dom.langButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.lang === state.lang));
+
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const key = el.dataset.i18n;
+    const val = t(key);
+    if (typeof val === 'string') {
+      if (key === 'footerCredit') el.innerHTML = val;
+      else el.textContent = val;
+    }
+  });
+
+  dom.searchInput.placeholder = t('searchPlaceholder');
+  dom.deckNameInput.placeholder = t('deckNamePlaceholder');
+  dom.rulesDialogBody.innerHTML = t('rulesModalHtml');
+}
+
 function loadState() {
+  const savedLang = localStorage.getItem(LANG_KEY);
+  if (savedLang === 'en' || savedLang === 'fr') {
+    state.lang = savedLang;
+  }
+
   if (location.hash.startsWith('#deck=')) {
     try {
       const encoded = location.hash.slice(6);
@@ -162,14 +427,14 @@ function canAddCard(card) {
   if (currentInDeck >= perDeckMax) {
     return {
       ok: false,
-      reason: `Limite par deck atteinte (${perDeckMax} max pour ${isLegend(card) ? 'Légendaire' : 'Commune'})`,
+      reason: t('limitDeck', perDeckMax, isLegend(card) ? t('legendLabel') : t('commonLabel')),
     };
   }
 
   if (!isSummon(card)) {
     const mainTotal = getDeckCounts(deck).mainCount;
     if (mainTotal >= 16) {
-      return { ok: false, reason: 'Main Deck complet (16/16)' };
+      return { ok: false, reason: t('limitMain16') };
     }
   }
 
@@ -177,10 +442,7 @@ function canAddCard(card) {
     const globalCount = getBo3TotalCount(card.id);
     const globalMax = bo3GlobalLimit(card);
     if (globalCount >= globalMax) {
-      return {
-        ok: false,
-        reason: `Limite BO3 globale atteinte (${globalMax} max sur les 3 decks)`,
-      };
+      return { ok: false, reason: t('limitBo3', globalMax) };
     }
   }
 
@@ -230,7 +492,6 @@ function addCard(cardId) {
   const deck = getActiveDeckMap();
   deck[card.id] = (deck[card.id] || 0) + 1;
 
-  // Ajout automatique des cartes Summon liées
   if (Array.isArray(card.linked_summons)) {
     for (const sumId of card.linked_summons) {
       const sumCard = state.cardsById.get(String(sumId));
@@ -251,7 +512,6 @@ function removeCard(cardId) {
   deck[key] -= 1;
   if (deck[key] <= 0) {
     delete deck[key];
-    // Retrait automatique des cartes Summon liées si la carte de base n'est plus dans le deck
     const card = state.cardsById.get(key);
     if (card && Array.isArray(card.linked_summons)) {
       for (const sumId of card.linked_summons) {
@@ -270,9 +530,7 @@ function removeCard(cardId) {
 function getFilteredSortedCards() {
   const q = state.filters.search.trim().toLowerCase();
   const filtered = state.cards.filter((c) => {
-    if (state.filters.hideSummon && isSummon(c)) {
-      return false;
-    }
+    if (state.filters.hideSummon && isSummon(c)) return false;
     if (q) {
       const inName = c.name.toLowerCase().includes(q);
       const inSkill = (c.skill || '').toLowerCase().includes(q);
@@ -327,15 +585,15 @@ function getFilteredSortedCards() {
 }
 
 function formatTypeLabel(type) {
-  if (type === '1') return '● Rang 1';
-  if (type === '2') return '●● Rang 2';
-  if (type === '3') return '●●● Rang 3';
+  if (type === '1') return `● ${t('rankLabel', 1)}`;
+  if (type === '2') return `●● ${t('rankLabel', 2)}`;
+  if (type === '3') return `●●● ${t('rankLabel', 3)}`;
   if (type === 'replace') return '↻ Replace';
   return type.replace('replace', '↻ Replace').replace('summon', '★ Summon');
 }
 
 function formatZoneCoords(zone) {
-  if (!zone || !zone.length) return 'Aucune case ciblée (carte sans zone relative).';
+  if (!zone || !zone.length) return t('noZone');
   return zone
     .map((cell) => {
       const dx = cell.dx > 0 ? `+${cell.dx}` : `${cell.dx}`;
@@ -353,7 +611,7 @@ function formatZoneCoords(zone) {
 function renderCatalog() {
   const list = getFilteredSortedCards();
   const activeDeck = getActiveDeckMap();
-  dom.resultsCount.textContent = `${list.length} / ${state.cards.length} cartes affichées`;
+  dom.resultsCount.textContent = t('resultsCount', list.length, state.cards.length);
 
   const fragment = document.createDocumentFragment();
   for (const card of list) {
@@ -368,7 +626,7 @@ function renderCatalog() {
     const thumbBtn = document.createElement('button');
     thumbBtn.type = 'button';
     thumbBtn.className = 'card-thumb-btn';
-    thumbBtn.setAttribute('aria-label', `Inspecter ${card.name}`);
+    thumbBtn.setAttribute('aria-label', t('inspectAria', card.name));
     thumbBtn.addEventListener('click', () => openCardModal(card.id));
 
     const img = document.createElement('img');
@@ -395,7 +653,7 @@ function renderCatalog() {
 
     const powerPill = document.createElement('span');
     powerPill.className = 'power-pill';
-    powerPill.title = `Puissance initiale : ${card.power}`;
+    powerPill.title = t('initPowerTip', card.power);
     powerPill.textContent = `⚡${card.power}`;
 
     titleRow.append(title, powerPill);
@@ -409,7 +667,7 @@ function renderCatalog() {
 
     const rarBadge = document.createElement('span');
     rarBadge.className = `badge ${legend ? 'badge-legend' : 'badge-common'}`;
-    rarBadge.textContent = legend ? 'Légendaire' : 'Commune';
+    rarBadge.textContent = legend ? t('legendLabel') : t('commonLabel');
 
     badges.append(typeBadge, rarBadge);
 
@@ -426,7 +684,7 @@ function renderCatalog() {
     btnRem.className = 'qty-btn';
     btnRem.textContent = '−';
     btnRem.disabled = inDeck === 0;
-    btnRem.setAttribute('aria-label', `Retirer ${card.name}`);
+    btnRem.setAttribute('aria-label', t('remAria', card.name));
     btnRem.addEventListener('click', () => removeCard(card.id));
 
     const readout = document.createElement('span');
@@ -441,7 +699,7 @@ function renderCatalog() {
     btnAdd.textContent = '+';
     btnAdd.disabled = !check.ok;
     if (!check.ok) btnAdd.title = check.reason;
-    btnAdd.setAttribute('aria-label', `Ajouter ${card.name}`);
+    btnAdd.setAttribute('aria-label', t('addAria', card.name));
     btnAdd.addEventListener('click', () => addCard(card.id));
 
     actions.append(btnRem, readout, btnAdd);
@@ -461,7 +719,7 @@ function renderDeckPanel() {
 
   if (isBo3) {
     dom.deckNameInput.value = state.deckNames.bo3[state.activeBo3Index] || `Deck ${state.activeBo3Index + 1}`;
-    dom.deckFormatDesc.textContent = '3 decks distincts (16 cartes chacun) • Max 4 Communes / 2 Légendaires au total';
+    dom.deckFormatDesc.textContent = t('descBo3');
     dom.bo3TabButtons.forEach((btn, idx) => {
       btn.classList.toggle('is-active', idx === state.activeBo3Index);
       const { mainCount } = getDeckCounts(state.decks.bo3[idx]);
@@ -470,8 +728,8 @@ function renderDeckPanel() {
       span.classList.toggle('is-valid', mainCount === 16);
     });
   } else {
-    dom.deckNameInput.value = state.deckNames.standard || 'Mon Deck Ragnarok';
-    dom.deckFormatDesc.textContent = 'Main Deck : 16 cartes exactes + Summon Deck illimité';
+    dom.deckNameInput.value = state.deckNames.standard || t('defaultDeckName');
+    dom.deckFormatDesc.textContent = t('descStandard');
   }
 
   const activeDeck = getActiveDeckMap();
@@ -504,16 +762,16 @@ function renderDeckPanel() {
 
   if (mainCount < 16) {
     allValid = false;
-    messages.push({ type: 'warn', text: `Il manque ${16 - mainCount} carte(s) dans ce Main Deck.` });
+    messages.push({ type: 'warn', text: t('valMissing', 16 - mainCount) });
   } else if (mainCount > 16) {
     allValid = false;
-    messages.push({ type: 'error', text: `Main Deck trop grand (${mainCount}/16).` });
+    messages.push({ type: 'error', text: t('valOver', mainCount) });
   } else {
-    messages.push({ type: 'ok', text: 'Main Deck complet (16/16).' });
+    messages.push({ type: 'ok', text: t('valComplete') });
   }
 
   if (mainCount > 0 && curve.r1 === 0) {
-    messages.push({ type: 'warn', text: 'Aucune carte Rang 1 : impossible de jouer au Tour 1.' });
+    messages.push({ type: 'warn', text: t('valNoR1') });
   }
 
   if (isBo3) {
@@ -522,18 +780,18 @@ function renderDeckPanel() {
     const hasDuplicates = new Set(nonEmptyFps).size !== nonEmptyFps.length;
     if (hasDuplicates) {
       allValid = false;
-      messages.push({ type: 'error', text: 'BO3 : Les decks en double sont interdits.' });
+      messages.push({ type: 'error', text: t('valBo3Dup') });
     }
     const incompleteCount = state.decks.bo3.filter((d) => getDeckCounts(d).mainCount !== 16).length;
     if (incompleteCount > 0) {
       allValid = false;
-      messages.push({ type: 'warn', text: `BO3 : ${incompleteCount} deck(s) sur 3 ne sont pas à 16/16.` });
+      messages.push({ type: 'warn', text: t('valBo3Inc', incompleteCount) });
     } else if (!hasDuplicates) {
-      messages.push({ type: 'ok', text: 'BO3 valide : 3 decks distincts à 16/16.' });
+      messages.push({ type: 'ok', text: t('valBo3Ok') });
     }
   }
 
-  dom.deckStatusBadge.textContent = allValid ? 'Valide' : 'Incomplet';
+  dom.deckStatusBadge.textContent = allValid ? t('statusValid') : t('statusInvalid');
   dom.deckStatusBadge.className = `status-badge ${allValid ? 'is-valid' : 'is-invalid'}`;
 
   dom.validationList.replaceChildren(
@@ -598,15 +856,15 @@ function formatDiscordText() {
       .map(([id, qty]) => ({ card: state.cardsById.get(String(id)), qty }))
       .filter((e) => e.card && e.qty > 0)
       .sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
-    const mains = entries.filter((e) => !isSummon(e.card)).map((e) => `- ${e.qty}× [${e.card.rd_code}] ${e.card.name} (⚡${e.card.power}, ${isLegend(e.card) ? 'Légendaire' : 'Commune'})`);
+    const mains = entries.filter((e) => !isSummon(e.card)).map((e) => `- ${e.qty}× [${e.card.rd_code}] ${e.card.name} (⚡${e.card.power}, ${isLegend(e.card) ? t('legendLabel') : t('commonLabel')})`);
     const summons = entries.filter((e) => isSummon(e.card)).map((e) => `- ${e.qty}× [${e.card.rd_code}] ${e.card.name} (⚡${e.card.power})`);
-    return `**${title}** (Main ${mainCount}/16 | Summon ${summonCount} | Puissance ${totalPower})\n${mains.join('\n') || '_Vide_'}${summons.length ? `\n*Summon:*\n${summons.join('\n')}` : ''}`;
+    return `**${title}** (Main ${mainCount}/16 | Summon ${summonCount} | Power ${totalPower})\n${mains.join('\n') || '_Empty_'}${summons.length ? `\n*Summon:*\n${summons.join('\n')}` : ''}`;
   };
 
   if (state.format === 'standard') {
-    return `**STCG: Ragnarok — Format Standard**\n${formatDeckBlock(state.deckNames.standard, state.decks.standard)}`;
+    return `**STCG: Ragnarok — Standard**\n${formatDeckBlock(state.deckNames.standard, state.decks.standard)}`;
   }
-  return `**STCG: Ragnarok — Compétition BO3**\n\n` + state.decks.bo3
+  return `**STCG: Ragnarok — BO3 Competition**\n\n` + state.decks.bo3
     .map((d, i) => formatDeckBlock(state.deckNames.bo3[i] || `Deck ${i + 1}`, d))
     .join('\n\n');
 }
@@ -634,33 +892,45 @@ function syncCardModal() {
   dom.modalTitle.textContent = `${card.rd_code || card.id} — ${card.name}`;
   dom.modalBadges.innerHTML = `
     <span class="badge">${formatTypeLabel(card.type)}</span>
-    <span class="badge">Puissance : ⚡${card.power}</span>
-    <span class="badge ${legend ? 'badge-legend' : 'badge-common'}">${legend ? 'Légendaire' : 'Commune'}</span>
+    <span class="badge">⚡${card.power}</span>
+    <span class="badge ${legend ? 'badge-legend' : 'badge-common'}">${legend ? t('legendLabel') : t('commonLabel')}</span>
     <span class="badge">${isSummon(card) ? 'Summon Deck' : 'Main Deck'}</span>
   `;
   dom.modalSkill.textContent = card.skill;
   dom.modalZone.textContent = formatZoneCoords(card.zone);
   const linkedNames = (card.linked_summons || [])
     .map((id) => state.cardsById.get(String(id))?.name)
-    .filter(Boolean);
-  dom.modalRuleNote.textContent =
-    `Dans le deck actif : ${inDeck} / ${deckCopyLimit(card)} exemplaire(s).` +
-    (linkedNames.length ? ` Summon lié (ajout auto) : ${linkedNames.join(', ')}.` : '') +
-    (state.format === 'bo3'
-      ? ` Total BO3 : ${getBo3TotalCount(card.id)} / ${bo3GlobalLimit(card)}.`
-      : '');
+    .filter(Boolean)
+    .join(', ');
+  dom.modalRuleNote.textContent = t(
+    'modalRuleNote',
+    inDeck,
+    deckCopyLimit(card),
+    linkedNames,
+    state.format === 'bo3' ? getBo3TotalCount(card.id) : null,
+    bo3GlobalLimit(card)
+  );
 
   dom.modalBtnRemove.disabled = inDeck === 0;
   dom.modalBtnAdd.disabled = !check.ok;
 }
 
 function renderAll() {
+  applyLanguage();
   renderCatalog();
   renderDeckPanel();
   if (dom.cardDialog.open) syncCardModal();
 }
 
 function bindEvents() {
+  dom.langButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.lang = btn.dataset.lang;
+      localStorage.setItem(LANG_KEY, state.lang);
+      renderAll();
+    });
+  });
+
   dom.searchInput.addEventListener('input', (e) => {
     state.filters.search = e.target.value;
     renderCatalog();
@@ -747,9 +1017,8 @@ function bindEvents() {
     const url = `${location.origin}${location.pathname}#deck=${encoded}`;
     history.replaceState(null, '', `#deck=${encoded}`);
     await navigator.clipboard.writeText(url);
-    const orig = dom.btnShare.textContent;
-    dom.btnShare.textContent = 'Lien copié !';
-    setTimeout(() => { dom.btnShare.textContent = orig; }, 1800);
+    dom.btnShare.textContent = t('linkCopied');
+    setTimeout(() => { dom.btnShare.textContent = t('btnShare'); }, 1800);
   });
 
   dom.modalBtnAdd.addEventListener('click', () => {
@@ -769,12 +1038,12 @@ function bindEvents() {
 
   dom.btnCopyDiscord.addEventListener('click', async () => {
     await navigator.clipboard.writeText(formatDiscordText());
-    dom.ioFeedback.textContent = 'Résumé Discord copié dans le presse-papiers.';
+    dom.ioFeedback.textContent = t('fbDiscord');
   });
 
   dom.btnCopyJson.addEventListener('click', async () => {
     await navigator.clipboard.writeText(dom.ioTextarea.value);
-    dom.ioFeedback.textContent = 'JSON copié dans le presse-papiers.';
+    dom.ioFeedback.textContent = t('fbJson');
   });
 
   dom.btnImportJson.addEventListener('click', () => {
@@ -786,12 +1055,12 @@ function bindEvents() {
         if (parsed.deckNames) state.deckNames = { ...state.deckNames, ...parsed.deckNames };
         saveState();
         renderAll();
-        dom.ioFeedback.textContent = 'Decks importés avec succès.';
+        dom.ioFeedback.textContent = t('fbImportOk');
       } else {
-        dom.ioFeedback.textContent = 'Format JSON invalide (clés standard & bo3[3] requises).';
+        dom.ioFeedback.textContent = t('fbImportBadSchema');
       }
     } catch {
-      dom.ioFeedback.textContent = 'JSON invalide : erreur de syntaxe.';
+      dom.ioFeedback.textContent = t('fbImportSyntax');
     }
   });
 
@@ -813,6 +1082,7 @@ function bindEvents() {
 async function init() {
   loadState();
   bindEvents();
+  applyLanguage();
   try {
     const res = await fetch(CARDS_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -820,8 +1090,8 @@ async function init() {
     state.cardsById = new Map(state.cards.map((c) => [String(c.id), c]));
     renderAll();
   } catch (err) {
-    dom.resultsCount.textContent = 'Erreur de chargement de cards.json';
-    dom.grid.innerHTML = `<p>Impossible de charger <code>${CARDS_URL}</code> (${err.message}).</p>`;
+    dom.resultsCount.textContent = 'Error loading cards.json';
+    dom.grid.innerHTML = `<p>Unable to load <code>${CARDS_URL}</code> (${err.message}).</p>`;
   }
 }
 
