@@ -437,7 +437,9 @@
         "effect": "debuff"
       }
     ],
-    "linked_summons": []
+    "linked_summons": [
+      "033.1"
+    ]
   },
   {
     "id": "051",
@@ -5430,6 +5432,159 @@
         "capture": true,
         "crystal": false,
         "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "012",
+    "name": "STORM DRAGON",
+    "raw_name": "STORM DRAGON",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 4,
+    "skill": "While in play, enemies in target slots gain buff: -3.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/STORM_DRAGON.png",
+    "rd_code": "RD: 012",
+    "zone": [
+      {
+        "dx": -2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": 2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": -2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 0,
+        "dy": -2,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 2,
+        "dy": -2,
+        "capture": false,
+        "crystal": false,
+        "effect": "debuff"
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "024",
+    "name": "FENRIR",
+    "raw_name": "FENRIR",
+    "type": "3",
+    "rarity": "legend",
+    "site_rarity": "SR",
+    "rank": 3,
+    "power": 3,
+    "skill": "Each time your opponent plays a card, buff this card by 1.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/FENRIR.png",
+    "rd_code": "RD: 024",
+    "zone": [
+      {
+        "dx": -1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": -1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": null
+      }
+    ],
+    "linked_summons": []
+  },
+  {
+    "id": "033.1",
+    "name": "BJOIN DRAGONFORM",
+    "raw_name": "BJOIN DRAGONFORM",
+    "type": "replace summon",
+    "rarity": "legend",
+    "site_rarity": "SSR",
+    "rank": "replace summon",
+    "power": 4,
+    "skill": "When played, all cards in target slots gain buff: -4.",
+    "img": "https://cdn.shopify.com/s/files/1/0662/6439/9956/files/BJOIN_DRAGONFORM.png",
+    "rd_code": "RD: 033.1",
+    "zone": [
+      {
+        "dx": 1,
+        "dy": 1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": 0,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
+      },
+      {
+        "dx": 1,
+        "dy": -1,
+        "capture": true,
+        "crystal": false,
+        "effect": "debuff"
       }
     ],
     "linked_summons": []

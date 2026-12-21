@@ -225,6 +225,17 @@ button:disabled {
   gap: 0.85rem;
 }
 
+.search-bar-row {
+  display: flex;
+  gap: 0.55rem;
+  align-items: center;
+}
+
+.search-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
 .search-wrap input {
   width: 100%;
   padding: 0.6rem 0.85rem;
@@ -233,6 +244,17 @@ button:disabled {
   background-color: var(--bg-elevated);
   color: var(--text-primary);
   font-size: 0.95rem;
+}
+
+.mobile-filters-toggle {
+  display: none;
+  flex-shrink: 0;
+}
+
+.filters-drawer {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
 }
 
 .filters-row {
@@ -805,7 +827,9 @@ dialog {
   border-radius: 14px;
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  max-width: min(92vw, 720px);
+  max-width: min(94vw, 740px);
+  max-height: 92dvh;
+  overflow-y: auto;
   width: 100%;
   box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
 }
@@ -928,4 +952,119 @@ dialog::backdrop {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.78rem !important;
   line-height: 1.45;
+}
+
+.modal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.9rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.modal-nav-pos {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+/* Mobile & Landscape compact layout */
+@media (max-width: 900px), (max-height: 540px) and (orientation: landscape) {
+  .app-header {
+    position: static;
+    padding: 0.55rem 0.85rem;
+    gap: 0.5rem;
+  }
+
+  .brand h1 {
+    font-size: 0.98rem;
+  }
+
+  .subtitle {
+    display: none;
+  }
+
+  .header-controls {
+    gap: 0.35rem;
+  }
+
+  .fmt-btn,
+  .lang-btn,
+  .header-controls .btn-ghost,
+  .header-controls .btn-secondary {
+    padding: 0.32rem 0.55rem;
+    font-size: 0.76rem;
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+    padding: 0.75rem 0.85rem 1.5rem;
+    gap: 0.85rem;
+  }
+
+  .toolbar {
+    padding: 0.65rem;
+    gap: 0.55rem;
+    margin-bottom: 0.75rem;
+  }
+
+  .search-wrap input {
+    padding: 0.45rem 0.65rem;
+    font-size: 0.88rem;
+  }
+
+  .mobile-filters-toggle {
+    display: inline-flex;
+    padding: 0.45rem 0.65rem;
+    font-size: 0.8rem;
+  }
+
+  .filters-drawer {
+    display: none;
+    gap: 0.55rem;
+  }
+
+  .filters-drawer.is-open {
+    display: flex;
+  }
+
+  .cards-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 0.65rem;
+  }
+
+  .deck-panel {
+    position: static;
+    max-height: none;
+    padding: 0.75rem;
+  }
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .card-modal-body {
+    grid-template-columns: 155px 1fr;
+    gap: 0.75rem;
+  }
+
+  .dialog-content {
+    padding: 0.75rem;
+  }
+
+  .card-modal-info h1 {
+    font-size: 1.02rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .modal-skill-box {
+    margin-top: 0.4rem;
+    padding: 0.4rem 0.55rem;
+  }
+
+  .modal-actions,
+  .modal-nav {
+    margin-top: 0.45rem;
+    padding-top: 0.4rem;
+  }
 }

@@ -28,9 +28,10 @@ const KEYWORD_MATCHERS = {
 const I18N = {
   en: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
-    subtitle: 'Complete Catalog (117 cards) • Standard & BO3 Competition',
+    subtitle: 'Complete Catalog (120 cards) • Standard & BO3 Competition',
     fmtStandard: 'Standard (1 Deck)',
     fmtBo3: 'BO3 Competition (3 Decks)',
+    btnFilters: 'Filters & Sort',
     btnRules: 'Rules & Keywords',
     btnShare: 'Share Link',
     linkCopied: 'Link copied!',
@@ -95,6 +96,8 @@ const I18N = {
     modalZoneTitle: 'Effect Zone (relative coords -2..+2)',
     modalBtnRemove: '− Remove',
     modalBtnAdd: '+ Add to deck',
+    prevAria: 'Previous card',
+    nextAria: 'Next card',
     modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
       `In active deck: ${inDeck} / ${max} copy(ies).` +
       (linked ? ` Linked Summon (auto-add): ${linked}.` : '') +
@@ -142,9 +145,10 @@ const I18N = {
   },
   fr: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
-    subtitle: 'Catalogue complet (117 cartes) • Standard & Compétition BO3',
+    subtitle: 'Catalogue complet (120 cartes) • Standard & Compétition BO3',
     fmtStandard: 'Standard (1 Deck)',
     fmtBo3: 'Compétition BO3 (3 Decks)',
+    btnFilters: 'Filtres & Tri',
     btnRules: 'Règles & Mots-clés',
     btnShare: 'Partager le lien',
     linkCopied: 'Lien copié !',
@@ -209,6 +213,8 @@ const I18N = {
     modalZoneTitle: "Zone d'effet (coordonnées relatives -2..+2)",
     modalBtnRemove: '− Retirer',
     modalBtnAdd: '+ Ajouter au deck',
+    prevAria: 'Carte précédente',
+    nextAria: 'Carte suivante',
     modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
       `Dans le deck actif : ${inDeck} / ${max} exemplaire(s).` +
       (linked ? ` Summon lié (ajout auto) : ${linked}.` : '') +
@@ -322,6 +328,8 @@ const dom = {
   summonDeckList: document.getElementById('summon-deck-list'),
   btnClearDeck: document.getElementById('btn-clear-deck'),
   btnShare: document.getElementById('btn-share'),
+  btnToggleFilters: document.getElementById('btn-toggle-filters'),
+  filtersDrawer: document.getElementById('filters-drawer'),
   cardDialog: document.getElementById('card-dialog'),
   modalImg: document.getElementById('modal-card-img'),
   modalTitle: document.getElementById('modal-card-title'),
@@ -331,6 +339,9 @@ const dom = {
   modalRuleNote: document.getElementById('modal-card-rule-note'),
   modalBtnAdd: document.getElementById('modal-btn-add'),
   modalBtnRemove: document.getElementById('modal-btn-remove'),
+  modalBtnPrev: document.getElementById('modal-btn-prev'),
+  modalBtnNext: document.getElementById('modal-btn-next'),
+  modalNavPos: document.getElementById('modal-nav-pos'),
   ioDialog: document.getElementById('io-dialog'),
   btnIo: document.getElementById('btn-io'),
   ioTextarea: document.getElementById('io-textarea'),
@@ -913,6 +924,24 @@ function syncCardModal() {
 
   dom.modalBtnRemove.disabled = inDeck === 0;
   dom.modalBtnAdd.disabled = !check.ok;
+
+  dom.modalBtnPrev.setAttribute('aria-label', t('prevAria'));
+  dom.modalBtnNext.setAttribute('aria-label', t('nextAria'));
+  const visible = getFilteredSortedCards();
+  const idx = visible.findIndex((c) => c.id === card.id);
+  dom.modalNavPos.textContent = idx >= 0 ? `${idx + 1} / ${visible.length}` : '—';
+  const canNav = visible.length > 1;
+  dom.modalBtnPrev.disabled = !canNav;
+  dom.modalBtnNext.disabled = !canNav;
+}
+
+function navigateModal(delta) {
+  const visible = getFilteredSortedCards();
+  if (!visible.length) return;
+  const curIdx = visible.findIndex((c) => c.id === state.modalCardId);
+  const nextIdx = curIdx < 0 ? 0 : (curIdx + delta + visible.length) % visible.length;
+  state.modalCardId = visible[nextIdx].id;
+  syncCardModal();
 }
 
 function renderAll() {
@@ -1026,6 +1055,37 @@ function bindEvents() {
   });
   dom.modalBtnRemove.addEventListener('click', () => {
     if (state.modalCardId != null) removeCard(state.modalCardId);
+  });
+  dom.modalBtnPrev.addEventListener('click', () => navigateModal(-1));
+  dom.modalBtnNext.addEventListener('click', () => navigateModal(1));
+
+  document.addEventListener('keydown', (e) => {
+    if (!dom.cardDialog.open) return;
+    if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      navigateModal(-1);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      navigateModal(1);
+    }
+  });
+
+  let touchStartX = null;
+  dom.cardDialog.addEventListener('touchstart', (e) => {
+    touchStartX = e.changedTouches[0]?.clientX ?? null;
+  }, { passive: true });
+  dom.cardDialog.addEventListener('touchend', (e) => {
+    if (touchStartX == null) return;
+    const dx = (e.changedTouches[0]?.clientX ?? touchStartX) - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 45) {
+      navigateModal(dx > 0 ? -1 : 1);
+    }
+  }, { passive: true });
+
+  dom.btnToggleFilters.addEventListener('click', () => {
+    const open = dom.filtersDrawer.classList.toggle('is-open');
+    dom.btnToggleFilters.setAttribute('aria-expanded', String(open));
   });
 
   dom.btnIo.addEventListener('click', () => {

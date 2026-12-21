@@ -13,7 +13,7 @@
       <span class="brand-badge">STCG</span>
       <div>
         <h1>Ragnarok &mdash; Deck Builder</h1>
-        <p class="subtitle" data-i18n="subtitle">Complete Catalog (117 cards) &bull; Standard &amp; BO3 Competition</p>
+        <p class="subtitle" data-i18n="subtitle">Complete Catalog (120 cards) &bull; Standard &amp; BO3 Competition</p>
       </div>
     </div>
 
@@ -44,11 +44,17 @@
     <!-- Left column: Filters + Catalog -->
     <section class="catalog-panel" aria-label="Card catalog">
       <div class="toolbar">
-        <div class="search-wrap">
-          <label for="search-input" class="sr-only" data-i18n="searchLabel">Search a card or skill</label>
-          <input id="search-input" type="search" placeholder="Search by name, RD code (e.g. 067, 036.1) or skill..." autocomplete="off">
+        <div class="search-bar-row">
+          <div class="search-wrap">
+            <label for="search-input" class="sr-only" data-i18n="searchLabel">Search a card or skill</label>
+            <input id="search-input" type="search" placeholder="Search by name, RD code (e.g. 067, 036.1) or skill..." autocomplete="off">
+          </div>
+          <button type="button" id="btn-toggle-filters" class="btn-secondary mobile-filters-toggle" aria-expanded="false" aria-controls="filters-drawer" data-i18n="btnFilters">
+            Filters &amp; Sort
+          </button>
         </div>
 
+        <div id="filters-drawer" class="filters-drawer">
         <div class="filters-row">
           <label class="filter-field">
             <span data-i18n="lblType">Rank / Type</span>
@@ -126,6 +132,7 @@
           <span class="rules-hint" data-i18n="rulesHint">
             Common: max 2/deck (4 in BO3) &bull; Legend: max 1/deck (2 in BO3)
           </span>
+        </div>
         </div>
       </div>
 
@@ -247,6 +254,11 @@
           <div class="modal-actions">
             <button type="button" id="modal-btn-remove" class="btn-secondary" data-i18n="modalBtnRemove">&minus; Remove</button>
             <button type="button" id="modal-btn-add" class="btn-primary" data-i18n="modalBtnAdd">+ Add to deck</button>
+          </div>
+          <div class="modal-nav" role="group" aria-label="Card navigation">
+            <button type="button" id="modal-btn-prev" class="btn-secondary" aria-label="Previous card">&larr;</button>
+            <span id="modal-nav-pos" class="modal-nav-pos">1 / 104</span>
+            <button type="button" id="modal-btn-next" class="btn-secondary" aria-label="Next card">&rarr;</button>
           </div>
         </div>
       </div>

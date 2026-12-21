@@ -1,6 +1,6 @@
 # STCG: Ragnarok — Card Browser & Deck Builder
 
-An unofficial, zero-dependency web application to browse all **117 cards** of **STCG: Ragnarok (*Dragon's Crystal*)** and build valid decks for **Standard** and **BO3 Competition** formats.
+An unofficial, zero-dependency web application to browse all **120 cards** of **STCG: Ragnarok (*Dragon's Crystal*)** and build valid decks for **Standard** and **BO3 Competition** formats.
 
 - **Live Demo:** [https://stcg.michel.re/](https://stcg.michel.re/)
 - **Official Game Website:** [https://s-tcg.com/](https://s-tcg.com/)
@@ -11,7 +11,7 @@ An unofficial, zero-dependency web application to browse all **117 cards** of **
 ## Features
 
 - **Bilingual Interface (EN / FR):** English by default with instant switching to French (persisted in `localStorage`).
-- **Complete 117-Card Catalog (`data/cards.json`):**
+- **Complete 120-Card Catalog (`data/cards.json`):**
   - Official card codes (`RD: 001` – `RD: 108` + `.1` variants), initial power (`0`–`8`), rank (`1`–`3`, `Replace`, `Summon`), rarity (`Common` / `Legend`), skill text, and 5×5 effect zones in relative coordinates `(-2..+2)`.
 - **Advanced Filtering & Sorting:**
   - Search by card name, `RD` code, or skill text.
@@ -20,7 +20,7 @@ An unofficial, zero-dependency web application to browse all **117 cards** of **
 - **Rule-Enforced Deck Builder:**
   - **Standard (1 Deck):** Enforces a **16-card Main Deck** (max 2 copies per *Common*, max 1 copy per *Legend*) plus an unlimited separate **Summon Deck**.
   - **BO3 Competition (3 Decks):** Manages 3 distinct 16-card decks, prevents duplicate decks, and enforces global BO3 limits (max 4 *Common* / max 2 *Legend* across all 3 decks).
-  - **Auto-Summon Management:** Toggle to hide the 15 *Summon* cards (golden pentagram) from the main catalog and automatically add/remove linked *Summon* cards when their base card is added or removed from the deck.
+  - **Auto-Summon Management:** Toggle to hide the 16 *Summon* cards (golden pentagram) from the main catalog and automatically add/remove linked *Summon* cards when their base card is added or removed from the deck.
   - **Rank Curve & Turn-1 Check:** Live bar chart (`R1`, `R2`, `R3`, `Rep`, `Sum`) with a warning if no Rank 1 card is included.
 - **Sharing & Export:**
   - **Share Link:** Encodes your deck(s) into a shareable `#deck=...` URL.
@@ -37,7 +37,7 @@ An unofficial, zero-dependency web application to browse all **117 cards** of **
 ├── styles.css        # Responsive layout, automatic light/dark theme
 ├── app.js            # Filtering, deck validation, auto-summon, i18n (EN/FR), URL sharing
 ├── data/
-│   └── cards.json    # 117 cards metadata, skills, and relative effect zones
+│   └── cards.json    # 120 cards metadata, skills, and relative effect zones
 └── LICENSE
 ```
 
