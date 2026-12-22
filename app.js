@@ -1,8 +1,9 @@
-const CARDS_URL = './data/cards.json?v=1.4.0';
+const CARDS_URL = './data/cards.json?v=0.1.0';
 const STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
 const DECK_COLLAPSED_KEY = 'stcg_ragnarok_deck_collapsed';
 const COMPACT_CARDS_KEY = 'stcg_ragnarok_compact_cards';
+const MOBILE_SNAP_KEY = 'stcg_ragnarok_mobile_snap';
 
 const TYPE_ORDER = {
   '1': 1,
@@ -15,16 +16,21 @@ const TYPE_ORDER = {
 };
 
 const KEYWORD_MATCHERS = {
-  buff: (s) => /\bbuff:/i.test(s) || /\bboost\b/i.test(s),
-  debuff: (s) => /\bdebuff\b|buff:\s*-|damage/i.test(s),
+  buff: (s) => /buff:\s*[+]?\d|\bbuff this card\b|\bboost\b/i.test(s),
+  debuff: (s) => /\bdebuff\b|buff:\s*-|\bdeal \d+ damage\b/i.test(s),
   shield: (s) => /\bshield\b/i.test(s),
-  bless: (s) => /\bbless/i.test(s) || /\bdragonform\b/i.test(s),
-  eliminate: (s) => /\beliminate\b|\bdestroy\b/i.test(s),
+  eliminate: (s) => /\beliminate\b/i.test(s),
+  destroy: (s) => /\bdestroy(ed)?\b/i.test(s),
+  bless: (s) => /\bbless the affected\b/i.test(s),
+  dragonform: (s) => /\bdragonform\b/i.test(s),
   replace: (s) => /\breplace\b/i.test(s),
   ranks: (s) => /position ranks/i.test(s),
-  drain: (s) => /\bsiphon|\bdrain\b/i.test(s),
+  lifesteal: (s) => /\bsiphons\b|\bdrain\b|add the damage.*life/i.test(s),
   return: (s) => /return damage/i.test(s),
+  scaling: (s) => /enhanced|weakened|reaches 7|opponent plays a card/i.test(s),
+  'summon-add': (s) => /add .* to your hand|\bspawn\b|\bsummon rings\b|\bdraw two cards\b/i.test(s),
   while: (s) => /while in play/i.test(s),
+  'no-ability': (s) => /no abilities/i.test(s),
 };
 
 const I18N = {
@@ -78,7 +84,10 @@ const I18N = {
     lblPower: 'Power',
     opt5plus: '5+',
     lblKeyword: 'Keyword',
+    optScaling: 'Scaling (Enhanced / Weakened)',
+    optSummonAdd: 'Add to Hand / Spawn / Draw',
     optWhile: 'While in play (Continuous)',
+    optNoAbility: 'No Abilities',
     lblSort: 'Sort by',
     sortRd: 'RD (asc)',
     sortNameAsc: 'Name (A → Z)',
@@ -90,6 +99,9 @@ const I18N = {
     btnReset: 'Reset',
     toggleHideSummon: 'Hide Summon cards (auto-add)',
     toggleCompactCards: 'Compact cards',
+    toggleMobileSnap: 'Fullscreen swipe mode',
+    btnApplyClose: 'Apply & View Cards',
+    btnCloseDeck: 'Close',
     collapseDeckBtn: '▴ Collapse',
     expandDeckBtn: '▾ Expand',
     collapseDeckAria: 'Collapse deck panel',
@@ -224,7 +236,10 @@ const I18N = {
     lblPower: 'Puissance',
     opt5plus: '5 et +',
     lblKeyword: 'Mot-clé',
+    optScaling: 'Scaling (Amélioré / Affaibli)',
+    optSummonAdd: 'Ajout en main / Spawn / Pioche',
     optWhile: 'While in play (Continu)',
+    optNoAbility: 'Sans capacité',
     lblSort: 'Trier par',
     sortRd: 'RD (croissant)',
     sortNameAsc: 'Nom (A → Z)',
@@ -236,6 +251,9 @@ const I18N = {
     btnReset: 'Réinitialiser',
     toggleHideSummon: 'Masquer les cartes Summon (ajout auto)',
     toggleCompactCards: 'Cartes réduites',
+    toggleMobileSnap: 'Défilement plein écran',
+    btnApplyClose: 'Appliquer & Voir les cartes',
+    btnCloseDeck: 'Fermer',
     collapseDeckBtn: '▴ Réduire',
     expandDeckBtn: '▾ Déplier',
     collapseDeckAria: 'Réduire le panneau deck',
@@ -336,6 +354,7 @@ const state = {
   deckView: false,
   deckCollapsed: false,
   compactCards: true,
+  mobileSnap: true,
   activeBo3Index: 0,
   deckNames: {
     standard: 'My Ragnarok Deck',
@@ -375,8 +394,16 @@ const dom = {
   filterKeyword: document.getElementById('filter-keyword'),
   collectionFilterField: document.getElementById('collection-filter-field'),
   filterCollection: document.getElementById('filter-collection'),
+  wrapHideSummon: document.getElementById('wrap-hide-summon'),
   toggleHideSummon: document.getElementById('toggle-hide-summon'),
   toggleCompactCards: document.getElementById('toggle-compact-cards'),
+  toggleMobileSnap: document.getElementById('toggle-mobile-snap'),
+  btnMobileMenu: document.getElementById('btn-mobile-menu'),
+  btnMobileDeck: document.getElementById('btn-mobile-deck'),
+  btnMobileGrid: document.getElementById('btn-mobile-grid'),
+  mobileDeckLabel: document.getElementById('mobile-deck-label'),
+  btnMobileCloseMenu: document.getElementById('btn-mobile-close-menu'),
+  btnMobileCloseDeck: document.getElementById('btn-mobile-close-deck'),
   sortBy: document.getElementById('sort-by'),
   btnResetFilters: document.getElementById('btn-reset-filters'),
   fmtButtons: document.querySelectorAll('.fmt-btn'),
@@ -456,6 +483,8 @@ function loadState() {
   state.deckCollapsed = localStorage.getItem(DECK_COLLAPSED_KEY) === 'true';
   const savedCompact = localStorage.getItem(COMPACT_CARDS_KEY);
   if (savedCompact !== null) state.compactCards = savedCompact === 'true';
+  const savedSnap = localStorage.getItem(MOBILE_SNAP_KEY);
+  if (savedSnap !== null) state.mobileSnap = savedSnap === 'true';
 
   if (location.hash.startsWith('#deck=')) {
     try {
@@ -631,7 +660,7 @@ function getFilteredSortedCards() {
     if (state.deckView) {
       return (activeDeck[c.id] || 0) > 0;
     }
-    if (state.filters.hideSummon && isSummon(c)) return false;
+    if (state.format !== 'collection' && state.filters.hideSummon && isSummon(c)) return false;
     if (q) {
       const inName = c.name.toLowerCase().includes(q);
       const inSkill = (c.skill || '').toLowerCase().includes(q);
@@ -881,6 +910,12 @@ function renderDeckPanel() {
   const isCol = state.format === 'collection';
   dom.bo3Tabs.hidden = !isBo3;
   dom.collectionFilterField.hidden = !isCol;
+  dom.wrapHideSummon.hidden = isCol;
+
+  document.body.classList.toggle('is-mobile-snap', state.mobileSnap);
+  dom.toggleMobileSnap.checked = state.mobileSnap;
+  dom.btnMobileGrid.classList.toggle('is-active-view', !state.mobileSnap);
+  dom.btnMobileGrid.setAttribute('aria-pressed', String(!state.mobileSnap));
 
   dom.workspace.classList.toggle('is-deck-collapsed', state.deckCollapsed);
   dom.deckPanel.classList.toggle('is-collapsed', state.deckCollapsed);
@@ -930,6 +965,7 @@ function renderDeckPanel() {
     dom.mainCount.textContent = `${uniqueOwned} / ${state.cards.length}`;
     dom.summonCount.textContent = `${totalCopies}`;
     dom.totalPower.textContent = `${surplusCount}`;
+    dom.mobileDeckLabel.textContent = `Col. ${totalCopies}`;
   } else {
     statLabels[0].textContent = 'Main Deck';
     statLabels[1].textContent = 'Summon';
@@ -937,6 +973,7 @@ function renderDeckPanel() {
     dom.mainCount.textContent = `${mainCount} / 16`;
     dom.summonCount.textContent = `${summonCount}`;
     dom.totalPower.textContent = `${totalPower}`;
+    dom.mobileDeckLabel.textContent = `Deck ${mainCount}/16`;
   }
 
   dom.mainSectionCount.textContent = `(${mainCount})`;
@@ -1221,6 +1258,8 @@ function bindEvents() {
 
   dom.btnDeckView.addEventListener('click', () => {
     state.deckView = !state.deckView;
+    document.body.classList.remove('is-mobile-deck-open');
+    dom.btnMobileDeck.setAttribute('aria-expanded', 'false');
     renderAll();
   });
 
@@ -1318,7 +1357,7 @@ function bindEvents() {
     renderDeckPanel();
   });
 
-  // Scroll compression with hysteresis
+  // Scroll compression for controls (header is always 1 fixed line)
   let scrollTicking = false;
   window.addEventListener('scroll', () => {
     if (scrollTicking) return;
@@ -1326,9 +1365,6 @@ function bindEvents() {
     requestAnimationFrame(() => {
       const y = window.scrollY;
       const body = document.body;
-      if (y > 36) body.classList.add('is-header-compact');
-      else if (y < 12) body.classList.remove('is-header-compact');
-
       if (y > 260) body.classList.add('is-controls-compact');
       else if (y < 40) body.classList.remove('is-controls-compact');
 
@@ -1340,6 +1376,32 @@ function bindEvents() {
     const open = dom.filtersDrawer.classList.toggle('is-open');
     dom.btnToggleFilters.setAttribute('aria-expanded', String(open));
   });
+
+  const setMobileOverlay = (which) => {
+    const menuOpen = which === 'menu' && !document.body.classList.contains('is-mobile-menu-open');
+    const deckOpen = which === 'deck' && !document.body.classList.contains('is-mobile-deck-open');
+    document.body.classList.toggle('is-mobile-menu-open', menuOpen);
+    document.body.classList.toggle('is-mobile-deck-open', deckOpen);
+    dom.btnMobileMenu.setAttribute('aria-expanded', String(menuOpen));
+    dom.btnMobileDeck.setAttribute('aria-expanded', String(deckOpen));
+  };
+
+  dom.btnMobileMenu.addEventListener('click', () => setMobileOverlay('menu'));
+  dom.btnMobileDeck.addEventListener('click', () => setMobileOverlay('deck'));
+  dom.btnMobileCloseMenu.addEventListener('click', () => setMobileOverlay(null));
+  dom.btnMobileCloseDeck.addEventListener('click', () => setMobileOverlay(null));
+
+  const setMobileSnap = (snap) => {
+    state.mobileSnap = snap;
+    localStorage.setItem(MOBILE_SNAP_KEY, String(state.mobileSnap));
+    document.body.classList.toggle('is-mobile-snap', state.mobileSnap);
+    dom.toggleMobileSnap.checked = state.mobileSnap;
+    dom.btnMobileGrid.classList.toggle('is-active-view', !state.mobileSnap);
+    dom.btnMobileGrid.setAttribute('aria-pressed', String(!state.mobileSnap));
+  };
+
+  dom.toggleMobileSnap.addEventListener('change', (e) => setMobileSnap(e.target.checked));
+  dom.btnMobileGrid.addEventListener('click', () => setMobileSnap(!state.mobileSnap));
 
   dom.btnIo.addEventListener('click', () => {
     dom.ioTextarea.value = JSON.stringify({ decks: state.decks, deckNames: state.deckNames }, null, 2);

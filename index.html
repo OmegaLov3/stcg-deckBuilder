@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
   <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
-  <link rel="stylesheet" href="./styles.css?v=1.4.0">
+  <link rel="stylesheet" href="./styles.css?v=0.1.0">
 </head>
 <body>
   <header class="app-header">
@@ -17,7 +17,17 @@
       </div>
     </div>
 
-    <div class="header-controls">
+    <div class="mobile-bar-actions">
+      <button type="button" id="btn-mobile-grid" class="btn-secondary mobile-grid-btn" aria-pressed="false" title="Grid / Card view">&#8862;</button>
+      <button type="button" id="btn-mobile-deck" class="btn-secondary mobile-deck-btn" aria-expanded="false">
+        <span id="mobile-deck-label">Deck 0/16</span>
+      </button>
+      <button type="button" id="btn-mobile-menu" class="btn-secondary mobile-menu-btn" aria-expanded="false" aria-label="Menu &amp; Filters">
+        &#9776;
+      </button>
+    </div>
+
+    <div class="header-controls" id="header-controls">
       <div class="format-switch" role="group" aria-label="Game format">
         <button type="button" class="fmt-btn is-active" data-format="standard" data-i18n="fmtStandard">Standard (1 Deck)</button>
         <button type="button" class="fmt-btn" data-format="bo3" data-i18n="fmtBo3">BO3 Competition (3 Decks)</button>
@@ -95,16 +105,21 @@
             <span data-i18n="lblKeyword">Keyword</span>
             <select id="filter-keyword">
               <option value="all" data-i18n="optAll">All</option>
-              <option value="buff">Buff (+)</option>
-              <option value="debuff">Debuff (-)</option>
+              <option value="buff">Buff (+) / Boost</option>
+              <option value="debuff">Debuff (-) / Damage</option>
               <option value="shield">Shield</option>
-              <option value="bless">Bless / Dragonform</option>
-              <option value="eliminate">Eliminate / Destroy</option>
+              <option value="eliminate">Eliminate</option>
+              <option value="destroy">Destroy / On Destroyed</option>
+              <option value="bless">Bless</option>
+              <option value="dragonform">Dragonform</option>
               <option value="replace">Replace</option>
               <option value="ranks">Increase Ranks</option>
-              <option value="drain">Siphon / Drain</option>
+              <option value="lifesteal">Lifesteal / Drain</option>
               <option value="return">Return Damage</option>
+              <option value="scaling" data-i18n="optScaling">Scaling (Enhanced / Weakened)</option>
+              <option value="summon-add" data-i18n="optSummonAdd">Add to Hand / Spawn / Draw</option>
               <option value="while" data-i18n="optWhile">While in play (Continuous)</option>
+              <option value="no-ability" data-i18n="optNoAbility">No Abilities</option>
             </select>
           </label>
 
@@ -139,7 +154,7 @@
 
         <div class="catalog-meta">
           <span id="results-count">Loading cards...</span>
-          <label class="toggle-chip">
+          <label class="toggle-chip" id="wrap-hide-summon">
             <input type="checkbox" id="toggle-hide-summon" checked>
             <span data-i18n="toggleHideSummon">Hide Summon cards (auto-add)</span>
           </label>
@@ -147,10 +162,15 @@
             <input type="checkbox" id="toggle-compact-cards" checked>
             <span data-i18n="toggleCompactCards">Compact cards</span>
           </label>
+          <label class="toggle-chip mobile-only-chip">
+            <input type="checkbox" id="toggle-mobile-snap" checked>
+            <span data-i18n="toggleMobileSnap">Fullscreen swipe mode</span>
+          </label>
           <span class="rules-hint" data-i18n="rulesHint">
             Common: max 2/deck (4 in BO3) &bull; Legend: max 1/deck (2 in BO3)
           </span>
         </div>
+        <button type="button" id="btn-mobile-close-menu" class="btn-primary mobile-close-overlay" data-i18n="btnApplyClose">Apply &amp; View Cards</button>
         </div>
       </div>
 
@@ -176,6 +196,7 @@
           <button type="button" id="btn-deck-view" class="btn-secondary" aria-pressed="false" data-i18n="btnDeckView">Deck View</button>
           <button type="button" id="btn-clear-deck" class="btn-danger-ghost" data-i18n="btnClear">Clear</button>
           <button type="button" id="btn-toggle-deck" class="btn-ghost" aria-expanded="true">&#9652; Collapse</button>
+          <button type="button" id="btn-mobile-close-deck" class="btn-primary mobile-close-overlay" data-i18n="btnCloseDeck">Close</button>
         </div>
         <div class="deck-title-wrap">
           <label for="deck-name-input" class="sr-only" data-i18n="deckNameLabel">Deck name</label>
@@ -322,6 +343,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=1.4.0" type="module"></script>
+  <script src="./app.js?v=0.1.0" type="module"></script>
 </body>
 </html>
