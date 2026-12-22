@@ -70,16 +70,62 @@ body {
 .app-header {
   position: sticky;
   top: 0;
-  z-index: 20;
+  z-index: 30;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
+  gap: 0.75rem 1rem;
   padding: 0.85rem 1.5rem;
-  background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  background-color: color-mix(in srgb, var(--bg-surface) 94%, transparent);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
+  transition: padding 0.15s ease;
+}
+
+body.is-header-compact .app-header {
+  flex-wrap: nowrap;
+  padding: 0.42rem 1.25rem;
+  gap: 0.65rem;
+}
+
+body.is-header-compact .brand {
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+body.is-header-compact .brand > div {
+  display: flex;
+  align-items: baseline;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+body.is-header-compact .brand h1 {
+  font-size: 0.98rem;
+  white-space: nowrap;
+}
+
+body.is-header-compact .subtitle {
+  font-size: 0.74rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+body.is-header-compact .header-controls {
+  flex-wrap: nowrap;
+  gap: 0.4rem;
+  flex-shrink: 0;
+}
+
+body.is-header-compact .fmt-btn,
+body.is-header-compact .lang-btn,
+body.is-header-compact .header-controls .btn-ghost,
+body.is-header-compact .header-controls .btn-secondary {
+  padding: 0.3rem 0.6rem;
+  font-size: 0.78rem;
+  white-space: nowrap;
 }
 
 .brand {
@@ -222,6 +268,104 @@ button:disabled {
   margin: 0 auto;
   padding: 1.25rem 1.5rem 2rem;
   align-items: start;
+}
+
+/* When deck panel is collapsed on desktop: toolbar + collapsed deck sit on top row, 5-col cards below */
+@media (min-width: 901px) {
+  .workspace.is-deck-collapsed {
+    grid-template-columns: minmax(0, 1fr) 390px;
+    grid-template-rows: auto 1fr;
+    gap: 1rem 1.25rem;
+  }
+
+  .workspace.is-deck-collapsed .catalog-panel {
+    display: contents;
+  }
+
+  .workspace.is-deck-collapsed .toolbar {
+    grid-column: 1;
+    grid-row: 1;
+    margin-bottom: 0;
+    align-self: stretch;
+    justify-content: center;
+  }
+
+  .workspace.is-deck-collapsed .deck-panel {
+    grid-column: 2;
+    grid-row: 1;
+    position: static;
+    max-height: none;
+    align-self: stretch;
+    justify-content: center;
+    padding: 0.75rem 0.9rem;
+    gap: 0.45rem;
+  }
+
+  .workspace.is-deck-collapsed .cards-grid {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  /* Deeper scroll: compress toolbar + collapsed deck into a sticky 1-line bar */
+  body.is-controls-compact .workspace.is-deck-collapsed .toolbar,
+  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel {
+    position: sticky;
+    top: 46px;
+    z-index: 20;
+    padding: 0.45rem 0.75rem;
+    background-color: var(--bg-surface);
+  }
+
+  body.is-controls-compact .workspace:not(.is-deck-collapsed) .toolbar {
+    position: sticky;
+    top: 46px;
+    z-index: 20;
+    padding: 0.45rem 0.75rem;
+    background-color: var(--bg-surface);
+  }
+
+  body.is-controls-compact .toolbar .filters-drawer {
+    display: none;
+  }
+
+  body.is-controls-compact .toolbar .search-wrap input {
+    padding: 0.35rem 0.65rem;
+    font-size: 0.85rem;
+  }
+
+  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel .deck-subtitle,
+  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel .bo3-tabs {
+    display: none;
+  }
+
+  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel .deck-stats {
+    display: none;
+  }
+}
+
+.deck-panel.is-collapsed .progress-track,
+.deck-panel.is-collapsed .status-row,
+.deck-panel.is-collapsed .curve-box,
+.deck-panel.is-collapsed .validation-list,
+.deck-panel.is-collapsed .deck-lists {
+  display: none;
+}
+
+.deck-panel.is-collapsed .deck-stats {
+  gap: 0.35rem;
+}
+
+.deck-panel.is-collapsed .stat-box {
+  padding: 0.28rem 0.45rem;
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.deck-panel.is-collapsed .stat-value {
+  font-size: 0.85rem;
 }
 
 @media (max-width: 1024px) {
@@ -403,25 +547,73 @@ button:disabled {
 }
 
 .card-body {
-  padding: 0.65rem 0.7rem;
+  padding: 0.5rem 0.6rem;
   display: flex;
   flex-direction: column;
-  gap: 0.4rem;
+  gap: 0.35rem;
   flex: 1;
 }
 
-.card-title-row {
+.card-summary-line {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 0.35rem;
+  min-width: 0;
 }
 
 .card-title {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.82rem;
   font-weight: 700;
   line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-summary-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.rank-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0.12rem 0.36rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border: 1px solid var(--silver);
+  color: var(--silver);
+  background-color: color-mix(in srgb, var(--silver) 12%, transparent);
+}
+
+.rank-pill.is-legend {
+  border-color: var(--gold);
+  color: var(--gold);
+  background-color: color-mix(in srgb, var(--gold) 14%, transparent);
+}
+
+.rank-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #22c55e;
+  display: inline-block;
+}
+
+.power-pill-sm {
+  padding: 0.12rem 0.36rem;
+  border-radius: 6px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  background-color: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-primary);
 }
 
 .power-pill {
@@ -443,6 +635,36 @@ button:disabled {
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
+}
+
+.cards-grid.is-compact .card-skill-preview {
+  display: none;
+}
+
+.card-info-line {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.card-more-btn {
+  border-radius: 7px;
+  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-elevated);
+  color: var(--text-primary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.28rem 0.48rem;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.card-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
 }
 
 .modal-skill-box {
@@ -593,15 +815,15 @@ button:disabled {
 
 .deck-header {
   display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: 0.4rem;
 }
 
 .deck-header-actions {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.35rem;
-  flex-shrink: 0;
+  justify-content: flex-end;
 }
 
 .deck-qty-pill {

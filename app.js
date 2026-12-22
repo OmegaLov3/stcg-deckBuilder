@@ -1,6 +1,8 @@
-const CARDS_URL = './data/cards.json?v=1.3.0';
+const CARDS_URL = './data/cards.json?v=1.4.0';
 const STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
+const DECK_COLLAPSED_KEY = 'stcg_ragnarok_deck_collapsed';
+const COMPACT_CARDS_KEY = 'stcg_ragnarok_compact_cards';
 
 const TYPE_ORDER = {
   '1': 1,
@@ -87,6 +89,11 @@ const I18N = {
     sortType: 'Rank / Type',
     btnReset: 'Reset',
     toggleHideSummon: 'Hide Summon cards (auto-add)',
+    toggleCompactCards: 'Compact cards',
+    collapseDeckBtn: '▴ Collapse',
+    expandDeckBtn: '▾ Expand',
+    collapseDeckAria: 'Collapse deck panel',
+    expandDeckAria: 'Expand deck panel',
     rulesHint: 'Common: max 2/deck (4 in BO3) • Legend: max 1/deck (2 in BO3)',
     resultsCount: (shown, total) => `${shown} / ${total} cards shown`,
     deckNameLabel: 'Deck name',
@@ -228,6 +235,11 @@ const I18N = {
     sortType: 'Rang / Type',
     btnReset: 'Réinitialiser',
     toggleHideSummon: 'Masquer les cartes Summon (ajout auto)',
+    toggleCompactCards: 'Cartes réduites',
+    collapseDeckBtn: '▴ Réduire',
+    expandDeckBtn: '▾ Déplier',
+    collapseDeckAria: 'Réduire le panneau deck',
+    expandDeckAria: 'Déplier le panneau deck',
     rulesHint: 'Commune : max 2/deck (4 en BO3) • Légendaire : max 1/deck (2 en BO3)',
     resultsCount: (shown, total) => `${shown} / ${total} cartes affichées`,
     deckNameLabel: 'Nom du deck',
@@ -322,6 +334,8 @@ const state = {
   cardsById: new Map(),
   format: 'standard',
   deckView: false,
+  deckCollapsed: false,
+  compactCards: true,
   activeBo3Index: 0,
   deckNames: {
     standard: 'My Ragnarok Deck',
@@ -362,6 +376,7 @@ const dom = {
   collectionFilterField: document.getElementById('collection-filter-field'),
   filterCollection: document.getElementById('filter-collection'),
   toggleHideSummon: document.getElementById('toggle-hide-summon'),
+  toggleCompactCards: document.getElementById('toggle-compact-cards'),
   sortBy: document.getElementById('sort-by'),
   btnResetFilters: document.getElementById('btn-reset-filters'),
   fmtButtons: document.querySelectorAll('.fmt-btn'),
@@ -380,7 +395,10 @@ const dom = {
   summonSectionCount: document.getElementById('summon-section-count'),
   mainDeckList: document.getElementById('main-deck-list'),
   summonDeckList: document.getElementById('summon-deck-list'),
+  workspace: document.querySelector('.workspace'),
+  deckPanel: document.querySelector('.deck-panel'),
   btnDeckView: document.getElementById('btn-deck-view'),
+  btnToggleDeck: document.getElementById('btn-toggle-deck'),
   btnClearDeck: document.getElementById('btn-clear-deck'),
   confirmClearDialog: document.getElementById('confirm-clear-dialog'),
   confirmClearTitle: document.getElementById('confirm-clear-title'),
@@ -435,6 +453,9 @@ function loadState() {
   if (savedLang === 'en' || savedLang === 'fr') {
     state.lang = savedLang;
   }
+  state.deckCollapsed = localStorage.getItem(DECK_COLLAPSED_KEY) === 'true';
+  const savedCompact = localStorage.getItem(COMPACT_CARDS_KEY);
+  if (savedCompact !== null) state.compactCards = savedCompact === 'true';
 
   if (location.hash.startsWith('#deck=')) {
     try {
@@ -709,6 +730,8 @@ function renderCatalog() {
   const list = getFilteredSortedCards();
   const activeDeck = getActiveDeckMap();
   dom.resultsCount.textContent = t('resultsCount', list.length, state.cards.length);
+  dom.grid.classList.toggle('is-compact', state.compactCards);
+  dom.toggleCompactCards.checked = state.compactCards;
 
   if (state.deckView && list.length === 0) {
     const empty = document.createElement('div');
@@ -766,32 +789,48 @@ function renderCatalog() {
     const body = document.createElement('div');
     body.className = 'card-body';
 
-    const titleRow = document.createElement('div');
-    titleRow.className = 'card-title-row';
+    const summaryLine = document.createElement('div');
+    summaryLine.className = 'card-summary-line';
 
     const title = document.createElement('h3');
     title.className = 'card-title';
     title.textContent = card.name;
+    title.title = card.name;
+
+    const pills = document.createElement('div');
+    pills.className = 'card-summary-pills';
+
+    const rankPill = document.createElement('span');
+    rankPill.className = `rank-pill${legend ? ' is-legend' : ''}`;
+    rankPill.title = `${formatTypeLabel(card.type)} · ${legend ? t('legendLabel') : t('commonLabel')}`;
+    if (card.type === '1' || card.type === '2' || card.type === '3') {
+      const count = Number(card.type);
+      for (let i = 0; i < count; i += 1) {
+        const dot = document.createElement('span');
+        dot.className = 'rank-dot';
+        rankPill.appendChild(dot);
+      }
+    } else if (card.type === 'replace') {
+      rankPill.textContent = '↻';
+    } else if (card.type.includes('replace')) {
+      rankPill.textContent = '↻★';
+    } else {
+      const count = parseInt(card.type, 10) || 0;
+      for (let i = 0; i < count; i += 1) {
+        const dot = document.createElement('span');
+        dot.className = 'rank-dot';
+        rankPill.appendChild(dot);
+      }
+      rankPill.append('★');
+    }
 
     const powerPill = document.createElement('span');
-    powerPill.className = 'power-pill';
-    powerPill.title = t('initPowerTip', card.power);
+    powerPill.className = 'power-pill-sm';
     powerPill.textContent = `⚡${card.power}`;
+    powerPill.title = t('initPowerTip', card.power);
 
-    titleRow.append(title, powerPill);
-
-    const badges = document.createElement('div');
-    badges.className = 'card-badges';
-
-    const typeBadge = document.createElement('span');
-    typeBadge.className = `badge${isSummon(card) ? ' badge-summon' : ''}`;
-    typeBadge.textContent = formatTypeLabel(card.type);
-
-    const rarBadge = document.createElement('span');
-    rarBadge.className = `badge ${legend ? 'badge-legend' : 'badge-common'}`;
-    rarBadge.textContent = legend ? t('legendLabel') : t('commonLabel');
-
-    badges.append(typeBadge, rarBadge);
+    pills.append(rankPill, powerPill);
+    summaryLine.append(title, pills);
 
     const skillP = document.createElement('p');
     skillP.className = 'card-skill-preview';
@@ -829,7 +868,7 @@ function renderCatalog() {
     btnAdd.addEventListener('click', () => addCard(card.id));
 
     actions.append(btnRem, readout, btnAdd);
-    body.append(titleRow, badges, skillP, actions);
+    body.append(summaryLine, skillP, actions);
     tile.append(thumbBtn, body);
     fragment.appendChild(tile);
   }
@@ -842,6 +881,12 @@ function renderDeckPanel() {
   const isCol = state.format === 'collection';
   dom.bo3Tabs.hidden = !isBo3;
   dom.collectionFilterField.hidden = !isCol;
+
+  dom.workspace.classList.toggle('is-deck-collapsed', state.deckCollapsed);
+  dom.deckPanel.classList.toggle('is-collapsed', state.deckCollapsed);
+  dom.btnToggleDeck.textContent = state.deckCollapsed ? t('expandDeckBtn') : t('collapseDeckBtn');
+  dom.btnToggleDeck.setAttribute('aria-expanded', String(!state.deckCollapsed));
+  dom.btnToggleDeck.setAttribute('aria-label', state.deckCollapsed ? t('expandDeckAria') : t('collapseDeckAria'));
 
   dom.btnDeckView.textContent = state.deckView ? t('btnCatalogView') : t('btnDeckView');
   dom.btnDeckView.classList.toggle('is-active-view', state.deckView);
@@ -1260,6 +1305,35 @@ function bindEvents() {
     if (Math.abs(dx) > 45) {
       navigateModal(dx > 0 ? -1 : 1);
     }
+  }, { passive: true });
+
+  dom.toggleCompactCards.addEventListener('change', (e) => {
+    state.compactCards = e.target.checked;
+    localStorage.setItem(COMPACT_CARDS_KEY, String(state.compactCards));
+    renderCatalog();
+  });
+  dom.btnToggleDeck.addEventListener('click', () => {
+    state.deckCollapsed = !state.deckCollapsed;
+    localStorage.setItem(DECK_COLLAPSED_KEY, String(state.deckCollapsed));
+    renderDeckPanel();
+  });
+
+  // Scroll compression with hysteresis
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      const body = document.body;
+      if (y > 36) body.classList.add('is-header-compact');
+      else if (y < 12) body.classList.remove('is-header-compact');
+
+      if (y > 260) body.classList.add('is-controls-compact');
+      else if (y < 40) body.classList.remove('is-controls-compact');
+
+      scrollTicking = false;
+    });
   }, { passive: true });
 
   dom.btnToggleFilters.addEventListener('click', () => {
