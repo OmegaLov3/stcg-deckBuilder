@@ -1366,7 +1366,11 @@ function bindEvents() {
       const y = window.scrollY;
       const body = document.body;
       if (y > 260) body.classList.add('is-controls-compact');
-      else if (y < 40) body.classList.remove('is-controls-compact');
+      else if (y < 40) {
+        body.classList.remove('is-controls-compact');
+        dom.filtersDrawer.classList.remove('is-open');
+        dom.btnToggleFilters.setAttribute('aria-expanded', 'false');
+      }
 
       scrollTicking = false;
     });
