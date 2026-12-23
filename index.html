@@ -5,33 +5,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
   <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0">
   <link rel="stylesheet" href="./styles.css?v=0.1.0">
 </head>
 <body>
   <header class="app-header">
     <div class="brand">
-      <span class="brand-badge">STCG</span>
+      <span class="brand-badge">RDB</span>
       <div>
-        <h1>Ragnarok &mdash; Deck Builder</h1>
-        <p class="subtitle" data-i18n="subtitle">Complete Catalog (120 cards) &bull; Standard &amp; BO3 Competition</p>
+        <h1><span class="brand-full">Ragnarok &mdash; Deck Builder</span><span class="brand-mobile">Deck Builder</span></h1>
       </div>
     </div>
 
     <div class="mobile-bar-actions">
-      <button type="button" id="btn-mobile-grid" class="btn-secondary mobile-grid-btn" aria-pressed="false" title="Grid / Card view">&#8862;</button>
+      <button type="button" id="btn-mobile-grid" class="btn-secondary mobile-grid-btn" aria-pressed="false" title="Grid / Card view">
+        <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
+      </button>
       <button type="button" id="btn-mobile-deck" class="btn-secondary mobile-deck-btn" aria-expanded="false">
         <span id="mobile-deck-label">Deck 0/16</span>
       </button>
       <button type="button" id="btn-mobile-menu" class="btn-secondary mobile-menu-btn" aria-expanded="false" aria-label="Menu &amp; Filters">
-        &#9776;
+        <span class="material-symbols-outlined btn-icon" aria-hidden="true">menu</span>
       </button>
     </div>
 
     <div class="header-controls" id="header-controls">
-      <div class="format-switch" role="group" aria-label="Game format">
-        <button type="button" class="fmt-btn is-active" data-format="standard" data-i18n="fmtStandard">Standard (1 Deck)</button>
-        <button type="button" class="fmt-btn" data-format="bo3" data-i18n="fmtBo3">BO3 Competition (3 Decks)</button>
-        <button type="button" class="fmt-btn" data-format="collection" data-i18n="fmtCollection">Collection</button>
+      <div class="space-switch" role="group" aria-label="Workspace mode">
+        <button type="button" class="space-btn is-active" data-space="decks" data-i18n="spaceDecks">Decks</button>
+        <button type="button" class="space-btn" data-space="collection" data-i18n="spaceCollection">Collection</button>
       </div>
 
       <div class="lang-switch" role="group" aria-label="Language">
@@ -39,15 +40,26 @@
         <button type="button" class="lang-btn" data-lang="fr">FR</button>
       </div>
 
-      <button type="button" id="btn-rules" class="btn-ghost" command="show-modal" commandfor="rules-dialog" data-i18n="btnRules">
-        Rules &amp; Keywords
-      </button>
-      <button type="button" id="btn-share" class="btn-secondary" data-i18n="btnShare">
-        Share Link
-      </button>
-      <button type="button" id="btn-io" class="btn-secondary" command="show-modal" commandfor="io-dialog" data-i18n="btnIo">
-        Import / Export
-      </button>
+      <div class="header-menu-wrap">
+        <button type="button" id="btn-header-menu" class="btn-secondary header-menu-btn" aria-expanded="false" aria-controls="header-menu-panel" data-i18n="btnMenu">
+          Menu &#9662;
+        </button>
+        <div id="header-menu-panel" class="header-menu-panel">
+          <button type="button" id="btn-rules" class="btn-ghost" command="show-modal" commandfor="rules-dialog" data-i18n="btnRules">
+            Rules &amp; Keywords
+          </button>
+          <button type="button" id="btn-share" class="btn-secondary" data-i18n="btnShare">
+            Share Link
+          </button>
+          <button type="button" id="btn-io" class="btn-secondary" command="show-modal" commandfor="io-dialog" data-i18n="btnIo">
+            Import / Export
+          </button>
+          <label class="menu-toggle-item">
+            <input type="checkbox" id="toggle-compact-cards" checked>
+            <span data-i18n="toggleCompactCards">Compact cards</span>
+          </label>
+        </div>
+      </div>
     </div>
   </header>
 
@@ -67,30 +79,39 @@
 
         <div id="filters-drawer" class="filters-drawer">
         <div class="filters-row">
-          <label class="filter-field">
-            <span data-i18n="lblType">Rank / Type</span>
-            <select id="filter-type">
+          <div class="filter-field">
+            <select id="filter-type" aria-label="Rank / Type">
+              <button type="button">
+                <span class="select-placeholder" data-i18n="lblType">Rank / Type</span>
+                <selectedcontent></selectedcontent>
+              </button>
               <option value="all" data-i18n="optAll">All</option>
-              <option value="1" data-i18n="optR1">Rank 1 (1 sphere)</option>
-              <option value="2" data-i18n="optR2">Rank 2 (2 spheres)</option>
-              <option value="3" data-i18n="optR3">Rank 3 (3 spheres)</option>
+              <option value="1" data-i18n="optR1">Rank 1</option>
+              <option value="2" data-i18n="optR2">Rank 2</option>
+              <option value="3" data-i18n="optR3">Rank 3</option>
               <option value="replace" data-i18n="optRep">Replace</option>
               <option value="summon" data-i18n="optSum">Summon (all)</option>
             </select>
-          </label>
+          </div>
 
-          <label class="filter-field">
-            <span data-i18n="lblRarity">Rarity</span>
-            <select id="filter-rarity">
+          <div class="filter-field">
+            <select id="filter-rarity" aria-label="Rarity">
+              <button type="button">
+                <span class="select-placeholder" data-i18n="lblRarity">Rarity</span>
+                <selectedcontent></selectedcontent>
+              </button>
               <option value="all" data-i18n="optAllFem">All</option>
-              <option value="common" data-i18n="optCommon">Common (max 2)</option>
-              <option value="legend" data-i18n="optLegend">Legend (max 1)</option>
+              <option value="common" data-i18n="optCommon">Common</option>
+              <option value="legend" data-i18n="optLegend">Legend</option>
             </select>
-          </label>
+          </div>
 
-          <label class="filter-field">
-            <span data-i18n="lblPower">Power</span>
-            <select id="filter-power">
+          <div class="filter-field">
+            <select id="filter-power" aria-label="Power">
+              <button type="button">
+                <span class="select-placeholder" data-i18n="lblPower">Power</span>
+                <selectedcontent></selectedcontent>
+              </button>
               <option value="all" data-i18n="optAllFem">All</option>
               <option value="0">0</option>
               <option value="1">1</option>
@@ -99,47 +120,38 @@
               <option value="4">4</option>
               <option value="5+" data-i18n="opt5plus">5+</option>
             </select>
-          </label>
+          </div>
 
-          <label class="filter-field">
-            <span data-i18n="lblKeyword">Keyword</span>
-            <select id="filter-keyword">
+          <div class="filter-field">
+            <select id="filter-keyword" aria-label="Keyword">
+              <button type="button">
+                <span class="select-placeholder" data-i18n="lblKeyword">Keyword</span>
+                <selectedcontent></selectedcontent>
+              </button>
               <option value="all" data-i18n="optAll">All</option>
               <option value="buff">Buff (+) / Boost</option>
               <option value="debuff">Debuff (-) / Damage</option>
               <option value="shield">Shield</option>
               <option value="eliminate">Eliminate</option>
-              <option value="destroy">Destroy / On Destroyed</option>
+              <option value="destroy">Destroy</option>
               <option value="bless">Bless</option>
               <option value="dragonform">Dragonform</option>
               <option value="replace">Replace</option>
               <option value="ranks">Increase Ranks</option>
               <option value="lifesteal">Lifesteal / Drain</option>
               <option value="return">Return Damage</option>
-              <option value="scaling" data-i18n="optScaling">Scaling (Enhanced / Weakened)</option>
-              <option value="summon-add" data-i18n="optSummonAdd">Add to Hand / Spawn / Draw</option>
-              <option value="while" data-i18n="optWhile">While in play (Continuous)</option>
+              <option value="scaling" data-i18n="optScaling">Scaling</option>
+              <option value="summon-add" data-i18n="optSummonAdd">Add / Spawn / Draw</option>
+              <option value="while" data-i18n="optWhile">While in play</option>
               <option value="no-ability" data-i18n="optNoAbility">No Abilities</option>
             </select>
-          </label>
+          </div>
+        </div>
 
-          <label class="filter-field" id="collection-filter-field" hidden>
-            <span data-i18n="lblCollectionFilter">Collection</span>
-            <select id="filter-collection">
-              <option value="all" data-i18n="colAll">All</option>
-              <option value="owned" data-i18n="colOwned">Owned (&ge; 1)</option>
-              <option value="missing" data-i18n="colMissing">Missing (0)</option>
-              <option value="std-ready" data-i18n="colStdReady">Standard Ready (&ge;2 C / &ge;1 L)</option>
-              <option value="bo3-ready" data-i18n="colBo3Ready">BO3 Ready (&ge;4 C / &ge;2 L)</option>
-              <option value="surplus-bo3" data-i18n="colSurplusBo3">Surplus (&gt; BO3: &gt;4 C / &gt;2 L)</option>
-              <option value="surplus-6" data-i18n="colSurplus6">Surplus (&gt; BO3+Std: &gt;6 C / &gt;3 L)</option>
-            </select>
-          </label>
-
-          <label class="filter-field">
-            <span data-i18n="lblSort">Sort by</span>
-            <select id="sort-by">
-              <option value="id-asc" data-i18n="sortRd">RD (asc)</option>
+        <div class="filters-sort-row">
+          <div class="filter-field">
+            <select id="sort-by" aria-label="Sort by">
+              <option value="id-asc" data-i18n="sortRd">Sort: RD (asc)</option>
               <option value="name-asc" data-i18n="sortNameAsc">Name (A &rarr; Z)</option>
               <option value="name-desc" data-i18n="sortNameDesc">Name (Z &rarr; A)</option>
               <option value="power-desc" data-i18n="sortPowDesc">Power (high &rarr; low)</option>
@@ -147,28 +159,29 @@
               <option value="rarity-desc" data-i18n="sortRarDesc">Rarity (Legend &rarr; Common)</option>
               <option value="type-asc" data-i18n="sortType">Rank / Type</option>
             </select>
-          </label>
+          </div>
 
           <button type="button" id="btn-reset-filters" class="btn-ghost" data-i18n="btnReset">Reset</button>
         </div>
 
         <div class="catalog-meta">
-          <span id="results-count">Loading cards...</span>
+          <span id="results-count">...</span>
           <label class="toggle-chip" id="wrap-hide-summon">
             <input type="checkbox" id="toggle-hide-summon" checked>
-            <span data-i18n="toggleHideSummon">Hide Summon cards (auto-add)</span>
+            <span data-i18n="toggleHideSummon">Hide Summons</span>
           </label>
-          <label class="toggle-chip">
-            <input type="checkbox" id="toggle-compact-cards" checked>
-            <span data-i18n="toggleCompactCards">Compact cards</span>
+          <label class="toggle-chip" id="wrap-only-owned">
+            <input type="checkbox" id="toggle-only-owned">
+            <span data-i18n="toggleOnlyOwned">In my collection</span>
+          </label>
+          <label class="toggle-chip" id="wrap-limit-collection">
+            <input type="checkbox" id="toggle-limit-collection">
+            <span data-i18n="toggleLimitCollection">Limit to collection</span>
           </label>
           <label class="toggle-chip mobile-only-chip">
             <input type="checkbox" id="toggle-mobile-snap" checked>
             <span data-i18n="toggleMobileSnap">Fullscreen swipe mode</span>
           </label>
-          <span class="rules-hint" data-i18n="rulesHint">
-            Common: max 2/deck (4 in BO3) &bull; Legend: max 1/deck (2 in BO3)
-          </span>
         </div>
         <button type="button" id="btn-mobile-close-menu" class="btn-primary mobile-close-overlay" data-i18n="btnApplyClose">Apply &amp; View Cards</button>
         </div>
@@ -179,33 +192,86 @@
 
     <!-- Right column: Deck Builder -->
     <aside class="deck-panel" aria-label="Deck builder">
-      <div id="bo3-tabs" class="bo3-tabs" hidden>
-        <button type="button" class="bo3-tab is-active" data-deck-idx="0">
-          Deck 1 <span class="tab-count" data-tab-count="0">0/16</span>
-        </button>
-        <button type="button" class="bo3-tab" data-deck-idx="1">
-          Deck 2 <span class="tab-count" data-tab-count="1">0/16</span>
-        </button>
-        <button type="button" class="bo3-tab" data-deck-idx="2">
-          Deck 3 <span class="tab-count" data-tab-count="2">0/16</span>
-        </button>
-      </div>
-
-      <div class="deck-header">
+      <div class="deck-top-row">
+        <div id="deck-submode-bar" class="format-switch deck-submode-bar" role="group" aria-label="Deck format">
+          <button type="button" class="fmt-btn is-active" data-format="standard" data-i18n="fmtStandard">Standard</button>
+          <button type="button" class="fmt-btn" data-format="bo3" data-i18n="fmtBo3">BO3</button>
+        </div>
+        <div class="filter-field" id="collection-filter-field" hidden>
+          <select id="filter-collection" aria-label="Collection">
+            <button type="button">
+              <span class="select-placeholder" data-i18n="lblCollectionFilter">Collection</span>
+              <selectedcontent></selectedcontent>
+            </button>
+            <option value="all" data-i18n="colAll">All</option>
+            <option value="owned" data-i18n="colOwned">Owned (&ge; 1)</option>
+            <option value="missing" data-i18n="colMissing">Missing (0)</option>
+            <option value="std-ready" data-i18n="colStdReady">Standard Ready (&ge;2 C / &ge;1 L)</option>
+            <option value="bo3-ready" data-i18n="colBo3Ready">BO3 Ready (&ge;4 C / &ge;2 L)</option>
+            <option value="both-ready" data-i18n="colBothReady">BO3 + Standard Ready (&ge;6 C / &ge;3 L)</option>
+            <option value="surplus-bo3" data-i18n="colSurplusBo3">Surplus (&gt; BO3: &gt;4 C / &gt;2 L)</option>
+            <option value="surplus-6" data-i18n="colSurplus6">Surplus (&gt; BO3+Std: &gt;6 C / &gt;3 L)</option>
+          </select>
+        </div>
         <div class="deck-header-actions">
-          <button type="button" id="btn-deck-view" class="btn-secondary" aria-pressed="false" data-i18n="btnDeckView">Deck View</button>
-          <button type="button" id="btn-clear-deck" class="btn-danger-ghost" data-i18n="btnClear">Clear</button>
-          <button type="button" id="btn-toggle-deck" class="btn-ghost" aria-expanded="true">&#9652; Collapse</button>
+          <button type="button" id="btn-deck-view" class="btn-secondary deck-icon-btn" aria-pressed="false" title="Deck View">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
+            <span class="btn-label" data-i18n="btnDeckView">Deck View</span>
+          </button>
+          <button type="button" id="btn-clear-deck" class="btn-danger-ghost deck-icon-btn" title="Clear">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">delete_sweep</span>
+            <span class="btn-label" data-i18n="btnClear">Clear</span>
+          </button>
+          <button type="button" id="btn-toggle-deck" class="btn-ghost deck-icon-btn" aria-expanded="true" title="Collapse">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">expand_less</span>
+            <span class="btn-label">Collapse</span>
+          </button>
           <button type="button" id="btn-mobile-close-deck" class="btn-primary mobile-close-overlay" data-i18n="btnCloseDeck">Close</button>
         </div>
-        <div class="deck-title-wrap">
-          <label for="deck-name-input" class="sr-only" data-i18n="deckNameLabel">Deck name</label>
-          <input id="deck-name-input" class="deck-name-input" type="text" maxlength="40" placeholder="Deck name..." value="My Ragnarok Deck">
-          <p id="deck-format-desc" class="deck-subtitle">Main Deck: 16 cards exact + unlimited Summon Deck</p>
-        </div>
       </div>
 
-      <div class="deck-stats">
+      <div id="multi-deck-bar" class="multi-deck-bar">
+        <div class="deck-dropdown-wrap">
+          <button type="button" id="deck-selector" class="deck-selector" aria-expanded="false" aria-haspopup="listbox">
+            <span id="deck-selector-label" class="deck-selector-label">My Ragnarok Deck (0/16)</span>
+            <span class="material-symbols-outlined deck-selector-caret" aria-hidden="true">arrow_drop_down</span>
+          </button>
+          <div id="deck-selector-menu" class="deck-selector-menu" hidden></div>
+        </div>
+        <button type="button" id="btn-new-deck" class="mini-btn" title="New">
+          <span class="material-symbols-outlined" aria-hidden="true">add</span>
+        </button>
+        <button type="button" id="btn-dup-deck" class="mini-btn" title="Duplicate">
+          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+        </button>
+        <button type="button" id="btn-del-deck" class="mini-btn" title="Delete">
+          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+        </button>
+      </div>
+
+      <div id="bo3-tabs" class="bo3-tabs" hidden>
+        <button type="button" class="bo3-tab is-active" data-deck-idx="0" aria-expanded="false">
+          <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 1</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
+          <span class="tab-count" data-tab-count="0">0/16</span>
+        </button>
+        <button type="button" class="bo3-tab" data-deck-idx="1" aria-expanded="false">
+          <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 2</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
+          <span class="tab-count" data-tab-count="1">0/16</span>
+        </button>
+        <button type="button" class="bo3-tab" data-deck-idx="2" aria-expanded="false">
+          <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 3</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
+          <span class="tab-count" data-tab-count="2">0/16</span>
+        </button>
+        <div id="bo3-slot-menu" class="bo3-slot-menu" hidden></div>
+      </div>
+
+      <div id="deck-title-wrap" class="deck-title-wrap">
+        <label for="deck-name-input" class="sr-only" data-i18n="deckNameLabel">Deck name</label>
+        <input id="deck-name-input" class="deck-name-input" type="text" maxlength="40" placeholder="Deck name..." value="My Ragnarok Deck">
+        <p id="deck-format-desc" class="deck-subtitle"></p>
+      </div>
+
+      <div id="deck-stats" class="deck-stats">
         <div class="stat-box">
           <span class="stat-label">Main Deck</span>
           <span id="main-count" class="stat-value">0 / 16</span>
@@ -227,8 +293,12 @@
         <span id="deck-status-badge" class="status-badge is-invalid">Incomplete</span>
       </div>
 
+      <div id="feasibility-bar" class="feasibility-bar" hidden>
+        <span id="feasibility-text"></span>
+      </div>
+
       <!-- Rank Curve -->
-      <div class="curve-box" aria-label="Rank and type distribution">
+      <div id="curve-box" class="curve-box" aria-label="Rank and type distribution">
         <div class="curve-col">
           <div class="curve-bar-wrap"><div id="curve-r1" class="curve-bar"></div></div>
           <span class="curve-val" id="curve-v-r1">0</span>
@@ -256,6 +326,28 @@
         </div>
       </div>
 
+      <div id="collection-summary-box" class="collection-summary-box" hidden>
+        <div class="col-sum-grid">
+          <div class="col-sum-item">
+            <span class="col-sum-lbl" data-i18n="colSumCommons">Commons</span>
+            <strong id="col-sum-common" class="col-sum-val">0</strong>
+          </div>
+          <div class="col-sum-item">
+            <span class="col-sum-lbl" data-i18n="colSumLegends">Legends</span>
+            <strong id="col-sum-legend" class="col-sum-val">0</strong>
+          </div>
+          <div class="col-sum-item">
+            <span class="col-sum-lbl" data-i18n="colSumSummons">Summons</span>
+            <strong id="col-sum-summon" class="col-sum-val">0</strong>
+          </div>
+          <div class="col-sum-item">
+            <span class="col-sum-lbl" data-i18n="colSumSurplus">Trade Surplus</span>
+            <strong id="col-sum-surplus" class="col-sum-val">0</strong>
+          </div>
+        </div>
+        <button type="button" id="btn-col-discord" class="btn-secondary col-discord-btn" data-i18n="btnColDiscord">Copy List (Discord)</button>
+      </div>
+
       <ul id="validation-messages" class="validation-list" aria-live="polite"></ul>
 
       <div class="deck-lists">
@@ -273,7 +365,11 @@
 
   <footer class="app-footer">
     <span data-i18n="footerCredit">STCG: Ragnarok Community Tool (Unofficial) &bull; Data from <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a></span>
-    <span><a href="https://discord.gg/DMY739WWPH" target="_blank" rel="noopener noreferrer" data-i18n="footerDiscord">Official STCG Discord</a></span>
+    <span>
+      <a href="https://github.com/OmegaLov3/stcg-deckBuilder" target="_blank" rel="noopener noreferrer">GitHub</a>
+      &bull;
+      <a href="https://discord.gg/DMY739WWPH" target="_blank" rel="noopener noreferrer" data-i18n="footerDiscord">Official STCG Discord</a>
+    </span>
   </footer>
 
   <!-- Card Inspection Modal -->
@@ -299,9 +395,13 @@
             <button type="button" id="modal-btn-add" class="btn-primary" data-i18n="modalBtnAdd">+ Add to deck</button>
           </div>
           <div class="modal-nav" role="group" aria-label="Card navigation">
-            <button type="button" id="modal-btn-prev" class="btn-secondary" aria-label="Previous card">&larr;</button>
+            <button type="button" id="modal-btn-prev" class="btn-secondary" aria-label="Previous card">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+            </button>
             <span id="modal-nav-pos" class="modal-nav-pos">1 / 104</span>
-            <button type="button" id="modal-btn-next" class="btn-secondary" aria-label="Next card">&rarr;</button>
+            <button type="button" id="modal-btn-next" class="btn-secondary" aria-label="Next card">
+              <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+            </button>
           </div>
         </div>
       </div>
@@ -315,13 +415,42 @@
         <h1 id="io-dialog-title" data-i18n="ioTitle">Share / Import / Export</h1>
         <button type="button" class="dialog-close" command="close" commandfor="io-dialog" aria-label="Close">&times;</button>
       </div>
-      <p class="modal-note" data-i18n="ioNote">Export as Discord text, share via URL link, or back up raw JSON.</p>
-      <textarea id="io-textarea" rows="10" spellcheck="false" aria-label="Decks JSON"></textarea>
+      <div class="io-controls-grid">
+        <label class="filter-field">
+          <span data-i18n="ioScopeLabel">Scope</span>
+          <select id="io-scope">
+            <option value="full" data-i18n="ioScopeFull">Full Profile (Collection + Decks)</option>
+            <option value="active-deck" data-i18n="ioScopeActive">Active Deck only</option>
+            <option value="all-decks" data-i18n="ioScopeDecks">All Decks (Library + BO3)</option>
+            <option value="collection" data-i18n="ioScopeCollection">Collection only</option>
+          </select>
+        </label>
+        <label class="filter-field">
+          <span data-i18n="ioFormatLabel">Format</span>
+          <select id="io-format">
+            <option value="json">JSON</option>
+            <option value="discord" data-i18n="ioFmtDiscord">Discord / Text</option>
+          </select>
+        </label>
+        <label class="filter-field" id="io-merge-wrap">
+          <span data-i18n="ioImportModeLabel">Collection Import</span>
+          <select id="io-import-mode">
+            <option value="replace" data-i18n="ioModeReplace">Replace</option>
+            <option value="merge" data-i18n="ioModeMerge">Add / Merge</option>
+          </select>
+        </label>
+      </div>
+      <p class="modal-note" data-i18n="ioNote" hidden></p>
+      <textarea id="io-textarea" rows="9" spellcheck="false" aria-label="Decks JSON"></textarea>
       <p id="io-feedback" class="io-feedback" aria-live="polite"></p>
       <div class="modal-actions">
-        <button type="button" id="btn-copy-discord" class="btn-secondary" data-i18n="btnCopyDiscord">Copy for Discord</button>
-        <button type="button" id="btn-copy-json" class="btn-secondary" data-i18n="btnCopyJson">Copy JSON</button>
-        <button type="button" id="btn-import-json" class="btn-primary" data-i18n="btnImportJson">Import JSON</button>
+        <button type="button" id="btn-copy-io" class="btn-secondary" data-i18n="btnCopy">Copy</button>
+        <button type="button" id="btn-download-json" class="btn-secondary" data-i18n="btnDownloadJson">Download .json</button>
+        <label class="btn-secondary file-import-lbl">
+          <span data-i18n="btnUploadJson">Import .json file</span>
+          <input type="file" id="input-import-file" accept=".json,application/json" hidden>
+        </label>
+        <button type="button" id="btn-import-json" class="btn-primary" data-i18n="btnImportJson">Import Text</button>
       </div>
     </div>
   </dialog>
