@@ -3299,6 +3299,7 @@ function bindEvents() {
       } else if (dom.filtersDrawer.classList.contains('is-open')) {
         e.preventDefault();
         dom.filtersDrawer.classList.remove('is-open');
+        dom.workspace.classList.remove('is-filters-open');
         dom.btnToggleFilters.setAttribute('aria-expanded', 'false');
         dom.btnToggleFilters?.focus();
       }
@@ -3337,6 +3338,7 @@ function bindEvents() {
 
   dom.btnToggleFilters.addEventListener('click', () => {
     const open = dom.filtersDrawer.classList.toggle('is-open');
+    dom.workspace.classList.toggle('is-filters-open', open);
     dom.btnToggleFilters.setAttribute('aria-expanded', String(open));
   });
 

@@ -515,6 +515,33 @@ button:disabled {
     display: none;
   }
 
+  /* When Filters & Sort is open while deck is collapsed: show the compact 3-row deck panel beside it */
+  .workspace.is-deck-collapsed.is-filters-open .toolbar,
+  .workspace.is-deck-collapsed.is-filters-open .deck-panel {
+    align-self: stretch;
+  }
+
+  .workspace.is-deck-collapsed.is-filters-open .deck-panel {
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    padding: 0.48rem 0.65rem 0.65rem;
+  }
+
+  .workspace.is-deck-collapsed.is-filters-open .multi-deck-bar {
+    display: flex;
+  }
+
+  .workspace.is-deck-collapsed.is-filters-open .deck-top-row {
+    flex: 0 0 auto;
+  }
+
+  .workspace.is-deck-collapsed.is-filters-open .deck-panel .deck-stats:not([hidden]),
+  .workspace.is-deck-collapsed.is-filters-open .deck-panel .bo3-tabs:not([hidden]) {
+    display: grid;
+  }
+
   /* Desktop toolbar: collapsed filters by default, expands as a single unified block */
   .toolbar .mobile-filters-toggle {
     display: inline-flex;
