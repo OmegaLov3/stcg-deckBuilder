@@ -434,54 +434,63 @@ button:disabled {
     grid-template-columns: calc(60% - 4px) calc(40% - 4px);
     grid-template-rows: auto 1fr;
     gap: 1rem 8px;
+    padding-top: 0;
   }
 
   .workspace.is-deck-collapsed .catalog-panel {
     display: contents;
   }
 
+  .workspace.is-deck-collapsed .toolbar,
+  .workspace.is-deck-collapsed .deck-panel {
+    position: sticky;
+    top: 46px;
+    z-index: 20;
+    margin: 0;
+    align-self: start;
+    padding: 0.48rem 0.65rem;
+    border: 1px solid var(--border-subtle);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  }
+
   .workspace.is-deck-collapsed .toolbar {
     grid-column: 1;
     grid-row: 1;
-    margin-bottom: 0;
-    align-self: start;
     justify-content: flex-start;
-    padding: 0.48rem 0.65rem;
   }
 
   .workspace.is-deck-collapsed .deck-panel {
     grid-column: 2;
     grid-row: 1;
-    position: static;
     max-height: none;
-    align-self: start;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    padding: 0.48rem 0.65rem;
     gap: 0.45rem;
     min-height: 51px;
   }
 
   .workspace.is-deck-collapsed .multi-deck-bar {
-    display: flex;
-    flex: 1;
-    min-width: 0;
-    order: 1;
-  }
-
-  .workspace.is-deck-collapsed .multi-deck-bar .mini-btn {
     display: none;
   }
 
   .workspace.is-deck-collapsed .deck-top-row {
-    order: 2;
-    flex-shrink: 0;
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    align-items: center;
+  }
+
+  .workspace.is-deck-collapsed .deck-panel .deck-submode-bar {
+    max-width: 185px;
+    flex: 0 1 185px;
   }
 
   .workspace.is-deck-collapsed .deck-panel .deck-subtitle,
-  .workspace.is-deck-collapsed .deck-panel .deck-submode-bar,
-  .workspace.is-deck-collapsed .deck-panel #collection-filter-field,
   .workspace.is-deck-collapsed .deck-panel .bo3-tabs,
   .workspace.is-deck-collapsed .deck-panel .deck-title-wrap,
   .workspace.is-deck-collapsed .deck-panel .deck-stats {
@@ -570,44 +579,26 @@ button:disabled {
     flex-shrink: 0;
   }
 
-  /* Deeper scroll: independent floating translucent bars glued directly under the header with 0px grid jump */
-  body.is-controls-compact .cards-grid {
+  /* Deeper scroll (when deck panel is expanded): sticky/fixed toolbar under header */
+  body.is-controls-compact .workspace:not(.is-deck-collapsed) .cards-grid {
     margin-top: var(--toolbar-hold, 0px);
   }
 
-  body.is-controls-compact .workspace.is-deck-collapsed .toolbar,
-  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel,
   body.is-controls-compact .workspace:not(.is-deck-collapsed) .toolbar {
     position: fixed;
     top: 46px;
+    left: var(--tb-left, 24px);
+    width: var(--tb-width, 842px);
     z-index: 20;
     padding: 0.45rem 0.65rem;
     margin: 0;
     border: 1px solid var(--border-subtle);
     border-top: 0;
     border-radius: 0 0 10px 10px;
-    background-color: color-mix(in srgb, var(--bg-surface) 86%, transparent);
+    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
     backdrop-filter: blur(10px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
     justify-content: center;
-  }
-
-  body.is-controls-compact .workspace .toolbar {
-    left: var(--tb-left, 24px);
-    width: var(--tb-width, 842px);
-  }
-
-  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel {
-    left: var(--dp-left, 767px);
-    width: var(--dp-width, 494px);
-  }
-
-  body.is-controls-compact .workspace.is-deck-collapsed .deck-panel {
-    flex-direction: row;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.45rem;
-    min-height: 48px;
   }
 
   body.is-controls-compact .toolbar .search-wrap input {
