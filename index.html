@@ -5,10 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
   <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,400,0,0">
-  <link rel="stylesheet" href="./styles.css?v=0.2.0">
+  <link rel="preload" href="./assets/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="./styles.css?v=0.2.1">
 </head>
 <body>
+  <nav class="skip-links" aria-label="Quick navigation">
+    <a class="skip-link" href="#cards-grid" data-i18n="skipToCatalog">Skip to catalog</a>
+    <a class="skip-link" href="#deck-panel" data-i18n="skipToDeck">Skip to deck</a>
+  </nav>
+
   <header class="app-header">
     <div class="brand">
       <span class="brand-badge">RDB</span>
@@ -18,7 +23,7 @@
     </div>
 
     <div class="mobile-bar-actions">
-      <button type="button" id="btn-mobile-grid" class="btn-secondary mobile-grid-btn" aria-pressed="false" title="Grid / Card view">
+      <button type="button" id="btn-mobile-grid" class="btn-secondary mobile-grid-btn" aria-pressed="false" aria-label="Grid / Card view" title="Grid / Card view">
         <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
       </button>
       <button type="button" id="btn-mobile-deck" class="btn-secondary mobile-deck-btn" aria-expanded="false">
@@ -41,8 +46,9 @@
       </div>
 
       <div class="header-menu-wrap">
-        <button type="button" id="btn-header-menu" class="btn-secondary header-menu-btn" aria-expanded="false" aria-controls="header-menu-panel" data-i18n="btnMenu">
-          Menu &#9662;
+        <button type="button" id="btn-header-menu" class="btn-secondary header-menu-btn" aria-expanded="false" aria-controls="header-menu-panel">
+          <span data-i18n="btnMenu">Menu</span>
+          <span class="material-symbols-outlined btn-caret" aria-hidden="true">arrow_drop_down</span>
         </button>
         <div id="header-menu-panel" class="header-menu-panel">
           <button type="button" id="btn-rules" class="btn-ghost" command="show-modal" commandfor="rules-dialog" data-i18n="btnRules">
@@ -65,7 +71,7 @@
 
   <main class="workspace">
     <!-- Left column: Filters + Catalog -->
-    <section class="catalog-panel" aria-label="Card catalog">
+    <section class="catalog-panel" id="catalog-panel" aria-label="Card catalog">
       <div class="toolbar">
         <div class="search-bar-row">
           <div class="search-wrap">
@@ -187,11 +193,11 @@
         </div>
       </div>
 
-      <div id="cards-grid" class="cards-grid" aria-live="polite"></div>
+      <div id="cards-grid" class="cards-grid" tabindex="-1" aria-live="polite"></div>
     </section>
 
     <!-- Right column: Deck Builder -->
-    <aside class="deck-panel" aria-label="Deck builder">
+    <aside id="deck-panel" class="deck-panel" tabindex="-1" aria-label="Deck builder">
       <div class="deck-top-row">
         <div id="deck-submode-bar" class="format-switch deck-submode-bar" role="group" aria-label="Deck format">
           <button type="button" class="fmt-btn is-active" data-format="standard" data-i18n="fmtStandard">Standard</button>
@@ -214,15 +220,15 @@
           </select>
         </div>
         <div class="deck-header-actions">
-          <button type="button" id="btn-deck-view" class="btn-secondary deck-icon-btn" aria-pressed="false" title="Deck View">
+          <button type="button" id="btn-deck-view" class="btn-secondary deck-icon-btn" aria-pressed="false" aria-label="Deck View" title="Deck View">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
             <span class="btn-label" data-i18n="btnDeckView">Deck View</span>
           </button>
-          <button type="button" id="btn-clear-deck" class="btn-danger-ghost deck-icon-btn" title="Clear">
+          <button type="button" id="btn-clear-deck" class="btn-danger-ghost deck-icon-btn" aria-label="Clear" title="Clear">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">delete_sweep</span>
             <span class="btn-label" data-i18n="btnClear">Clear</span>
           </button>
-          <button type="button" id="btn-toggle-deck" class="btn-ghost deck-icon-btn" aria-expanded="true" title="Collapse">
+          <button type="button" id="btn-toggle-deck" class="btn-ghost deck-icon-btn" aria-expanded="true" aria-label="Collapse deck panel" title="Collapse">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">expand_less</span>
             <span class="btn-label">Collapse</span>
           </button>
@@ -232,33 +238,33 @@
 
       <div id="multi-deck-bar" class="multi-deck-bar">
         <div class="deck-dropdown-wrap">
-          <button type="button" id="deck-selector" class="deck-selector" aria-expanded="false" aria-haspopup="listbox">
+          <button type="button" id="deck-selector" class="deck-selector" aria-expanded="false" aria-controls="deck-selector-menu">
             <span id="deck-selector-label" class="deck-selector-label">My Ragnarok Deck (0/16)</span>
             <span class="material-symbols-outlined deck-selector-caret" aria-hidden="true">arrow_drop_down</span>
           </button>
           <div id="deck-selector-menu" class="deck-selector-menu" hidden></div>
         </div>
-        <button type="button" id="btn-new-deck" class="mini-btn" title="New">
+        <button type="button" id="btn-new-deck" class="mini-btn" aria-label="New deck" title="New">
           <span class="material-symbols-outlined" aria-hidden="true">add</span>
         </button>
-        <button type="button" id="btn-dup-deck" class="mini-btn" title="Duplicate">
+        <button type="button" id="btn-dup-deck" class="mini-btn" aria-label="Duplicate deck" title="Duplicate">
           <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
         </button>
-        <button type="button" id="btn-del-deck" class="mini-btn" title="Delete">
+        <button type="button" id="btn-del-deck" class="mini-btn" aria-label="Delete deck" title="Delete">
           <span class="material-symbols-outlined" aria-hidden="true">delete</span>
         </button>
       </div>
 
       <div id="bo3-tabs" class="bo3-tabs" hidden>
-        <button type="button" class="bo3-tab is-active" data-deck-idx="0" aria-expanded="false">
+        <button type="button" class="bo3-tab is-active" data-deck-idx="0" aria-expanded="false" aria-controls="bo3-slot-menu">
           <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 1</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
           <span class="tab-count" data-tab-count="0">0/16</span>
         </button>
-        <button type="button" class="bo3-tab" data-deck-idx="1" aria-expanded="false">
+        <button type="button" class="bo3-tab" data-deck-idx="1" aria-expanded="false" aria-controls="bo3-slot-menu">
           <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 2</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
           <span class="tab-count" data-tab-count="1">0/16</span>
         </button>
-        <button type="button" class="bo3-tab" data-deck-idx="2" aria-expanded="false">
+        <button type="button" class="bo3-tab" data-deck-idx="2" aria-expanded="false" aria-controls="bo3-slot-menu">
           <span class="bo3-tab-head"><span class="bo3-tab-name">Deck 3</span><span class="material-symbols-outlined bo3-tab-caret" aria-hidden="true">arrow_drop_down</span></span>
           <span class="tab-count" data-tab-count="2">0/16</span>
         </button>
@@ -288,7 +294,7 @@
 
       <div class="status-row">
         <div class="progress-track" aria-hidden="true">
-          <div id="main-progress-bar" class="progress-fill" style="width: 0%"></div>
+          <div id="main-progress-bar" class="progress-fill"></div>
         </div>
         <span id="deck-status-badge" class="status-badge is-invalid">Incomplete</span>
       </div>
@@ -360,11 +366,22 @@
           <ul id="summon-deck-list" class="deck-card-list"></ul>
         </div>
       </div>
+
+      <div id="backup-bar" class="backup-bar">
+        <div class="backup-status">
+          <span class="material-symbols-outlined backup-icon" aria-hidden="true">save</span>
+          <span id="backup-status-text" class="backup-status-text">Local save</span>
+        </div>
+        <button type="button" id="btn-quick-backup" class="btn-secondary backup-btn">
+          <span class="material-symbols-outlined btn-icon" aria-hidden="true">download</span>
+          <span data-i18n="btnQuickBackup">Backup .json</span>
+        </button>
+      </div>
     </aside>
   </main>
 
   <footer class="app-footer">
-    <span data-i18n="footerCredit">STCG: Ragnarok Community Tool (Unofficial) &bull; Data from <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a></span>
+    <span><span data-i18n="footerCreditPrefix">STCG: Ragnarok (Unofficial)</span> &bull; <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a></span>
     <span>
       <a href="https://github.com/OmegaLov3/stcg-deckBuilder" target="_blank" rel="noopener noreferrer">GitHub</a>
       &bull;
@@ -375,7 +392,9 @@
   <!-- Card Inspection Modal -->
   <dialog id="card-dialog" closedby="any" aria-labelledby="modal-card-title">
     <div class="dialog-content card-modal">
-      <button type="button" class="dialog-close" command="close" commandfor="card-dialog" aria-label="Close">&times;</button>
+      <button type="button" class="dialog-close" command="close" commandfor="card-dialog" aria-label="Close">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
       <div class="card-modal-body">
         <img id="modal-card-img" src="" alt="">
         <div class="card-modal-info">
@@ -386,13 +405,19 @@
             <p id="modal-card-skill"></p>
           </div>
           <div class="modal-skill-box">
-            <h2 data-i18n="modalZoneTitle">Effect Zone (relative coords -2..+2)</h2>
+            <h2 data-i18n="modalZoneTitle">Effect Zone</h2>
             <p id="modal-card-zone" class="modal-zone-coords"></p>
           </div>
           <p id="modal-card-rule-note" class="modal-note"></p>
           <div class="modal-actions">
-            <button type="button" id="modal-btn-remove" class="btn-secondary" data-i18n="modalBtnRemove">&minus; Remove</button>
-            <button type="button" id="modal-btn-add" class="btn-primary" data-i18n="modalBtnAdd">+ Add to deck</button>
+            <button type="button" id="modal-btn-remove" class="btn-secondary modal-qty-action">
+              <span class="material-symbols-outlined btn-icon" aria-hidden="true">remove</span>
+              <span data-i18n="modalBtnRemove">Remove</span>
+            </button>
+            <button type="button" id="modal-btn-add" class="btn-primary modal-qty-action">
+              <span class="material-symbols-outlined btn-icon" aria-hidden="true">add</span>
+              <span data-i18n="modalBtnAdd">Add to deck</span>
+            </button>
           </div>
           <div class="modal-nav" role="group" aria-label="Card navigation">
             <button type="button" id="modal-btn-prev" class="btn-secondary" aria-label="Previous card">
@@ -413,7 +438,9 @@
     <div class="dialog-content io-modal">
       <div class="io-header">
         <h1 id="io-dialog-title" data-i18n="ioTitle">Share / Import / Export</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="io-dialog" aria-label="Close">&times;</button>
+        <button type="button" class="dialog-close" command="close" commandfor="io-dialog" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
       </div>
       <div class="io-controls-grid">
         <label class="filter-field">
@@ -460,7 +487,31 @@
     <div class="dialog-content" id="rules-dialog-body"></div>
   </dialog>
 
-  <!-- Clear Confirmation Modal -->
+  <!-- Shared Deck Import Preview Modal -->
+  <dialog id="share-import-dialog" closedby="any" aria-labelledby="share-import-title">
+    <div class="dialog-content share-import-modal">
+      <div class="io-header">
+        <h1 id="share-import-title" data-i18n="shareImportTitle">Shared deck detected</h1>
+        <button type="button" class="dialog-close" id="btn-close-share-import" aria-label="Close">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <p id="share-import-desc" class="modal-note"></p>
+      <div id="share-import-feasibility" class="feasibility-bar" hidden>
+        <span id="share-import-feasibility-text"></span>
+      </div>
+      <div id="share-import-preview" class="share-import-preview"></div>
+      <div class="modal-actions confirm-actions">
+        <button type="button" id="btn-dismiss-share" class="btn-secondary" data-i18n="btnDismissShare">Ignore</button>
+        <button type="button" id="btn-accept-share" class="btn-primary modal-qty-action">
+          <span class="material-symbols-outlined btn-icon" aria-hidden="true">playlist_add</span>
+          <span data-i18n="btnAcceptShare">Add to my decks</span>
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Clear / Delete Confirmation Modal -->
   <dialog id="confirm-clear-dialog" aria-labelledby="confirm-clear-title">
     <div class="dialog-content confirm-modal">
       <h1 id="confirm-clear-title" data-i18n="confirmClearTitle">Clear this deck?</h1>
@@ -472,6 +523,6 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=0.2.0" type="module"></script>
+  <script src="./app.js?v=0.2.1" type="module"></script>
 </body>
 </html>

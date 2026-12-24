@@ -1,10 +1,14 @@
-const CARDS_URL = './data/cards.json?v=0.1.0';
+const CARDS_URL = './data/cards.json?v=0.2.1';
 const STORAGE_KEY = 'stcg_ragnarok_data_v2';
 const LEGACY_STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
 const DECK_COLLAPSED_KEY = 'stcg_ragnarok_deck_collapsed';
 const COMPACT_CARDS_KEY = 'stcg_ragnarok_compact_cards';
 const MOBILE_SNAP_KEY = 'stcg_ragnarok_mobile_snap';
+const LAST_EXPORT_KEY = 'stcg_ragnarok_last_export_at';
+const MAX_IMPORT_BYTES = 512 * 1024;
+const CARD_ID_RE = /^\d{3}(?:\.\d)?$/;
+const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const TYPE_ORDER = {
   '1': 1,
@@ -38,9 +42,23 @@ const I18N = {
   en: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
     subtitle: 'Complete Catalog (120 cards) • Standard & BO3 Competition',
+    skipToCatalog: 'Skip to catalog',
+    skipToDeck: 'Skip to deck',
+    skipLinksAria: 'Quick navigation',
+    catalogPanelAria: 'Card catalog',
+    deckPanelAria: 'Deck builder',
+    spaceGroupAria: 'Workspace mode',
+    langGroupAria: 'Language',
+    fmtGroupAria: 'Deck format',
+    curveBoxAria: 'Rank and type distribution',
+    cardNavAria: 'Card navigation',
+    ioTextareaAria: 'Import or export data',
+    mobileGridAria: 'Toggle grid or swipe card view',
+    mobileMenuAria: 'Menu & Filters',
+    closeAria: 'Close',
     spaceDecks: 'Decks',
     spaceCollection: 'Collection',
-    btnMenu: 'Menu ▾',
+    btnMenu: 'Menu',
     fmtStandard: 'Standard',
     fmtBo3: 'BO3',
     fmtCollection: 'Collection',
@@ -111,12 +129,23 @@ const I18N = {
     confirmDelDeckTitle: (name) => `Delete "${name}"?`,
     confirmDelDeckDesc: (bo3List) =>
       bo3List.length
-        ? `⚠️ This deck is currently included in BO3: ${bo3List.join(', ')}. Deleting it will permanently remove it from your library.`
+        ? `This deck is currently included in BO3: ${bo3List.join(', ')}. Deleting it will permanently remove it from your library.`
         : 'This deck will be permanently removed from your library.',
     confirmDelBo3Title: (name) => `Delete BO3 "${name}"?`,
     confirmDelBo3Desc: 'This BO3 series will be permanently deleted.',
     confirmDelColTitle: (name) => `Delete "${name}"?`,
     confirmDelColDesc: 'This custom collection will be permanently deleted.',
+    newDeckAria: 'New deck',
+    dupDeckAria: 'Duplicate deck',
+    delDeckAria: 'Delete deck',
+    newBo3Aria: 'New BO3 series',
+    dupBo3Aria: 'Duplicate BO3 series',
+    delBo3Aria: 'Delete BO3 series',
+    newColAria: 'New custom list',
+    dupColAria: 'Duplicate list',
+    delColAria: 'Delete custom list',
+    renameItemAria: (name) => `Rename ${name}`,
+    selectDeckAria: 'Select active list',
     btnCancel: 'Cancel',
     btnConfirmClear: 'Yes, clear all',
     btnRules: 'Rules & Keywords',
@@ -157,8 +186,8 @@ const I18N = {
     toggleMobileSnap: 'Swipe mode',
     btnApplyClose: 'Close',
     btnCloseDeck: 'Close',
-    collapseDeckBtn: '▴ Collapse',
-    expandDeckBtn: '▾ Expand',
+    collapseDeckBtn: 'Collapse',
+    expandDeckBtn: 'Expand',
     collapseDeckAria: 'Collapse deck panel',
     expandDeckAria: 'Expand deck panel',
     rulesHint: 'Common: max 2/deck (4 in BO3) • Legend: max 1/deck (2 in BO3)',
@@ -192,8 +221,8 @@ const I18N = {
     noZone: 'No target slots (card without relative zone).',
     modalSkillTitle: 'Skill',
     modalZoneTitle: 'Effect Zone',
-    modalBtnRemove: '− Remove',
-    modalBtnAdd: '+ Add to deck',
+    modalBtnRemove: 'Remove',
+    modalBtnAdd: 'Add to deck',
     prevAria: 'Previous card',
     nextAria: 'Next card',
     modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
@@ -201,21 +230,30 @@ const I18N = {
       (linked ? ` Linked Summon (auto-add): ${linked}.` : '') +
       (bo3Total != null ? ` BO3 total: ${bo3Total} / ${bo3Max}.` : ''),
     ioTitle: 'Share / Import / Export',
-    ioNote: 'Export as Discord text, share via URL link, or back up raw JSON.',
     btnCopyDiscord: 'Copy for Discord',
     btnCopyJson: 'Copy JSON',
-    btnImportJson: 'Import JSON',
     fbDiscord: 'Discord summary copied to clipboard.',
     fbJson: 'JSON copied to clipboard.',
     fbImportOk: 'Decks imported successfully.',
-    fbImportBadSchema: 'Invalid JSON format (standard & bo3[3] keys required).',
+    fbImportBadSchema: 'Invalid JSON format (valid deck, library or collection required).',
     fbImportSyntax: 'Invalid JSON: syntax error.',
-    footerCredit: 'STCG: Ragnarok (Unofficial) &bull; <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a>',
+    fbImportTooLarge: 'Import rejected: payload exceeds 512 KB.',
+    btnQuickBackup: 'Backup .json',
+    backupNever: 'Local save • Backup: Never',
+    backupToday: 'Local save • Backup: Today',
+    backupDaysAgo: (d) => `Local save • Backup: ${d}d ago`,
+    backupStorageWarn: 'Local storage unavailable — export .json',
+    shareImportTitle: 'Shared deck detected',
+    shareImportDescStd: (name) => `Previewing shared Standard deck "${name}". Your local collection and decks remain intact.`,
+    shareImportDescBo3: (name) => `Previewing shared BO3 series "${name}". Your local collection and decks remain intact.`,
+    btnDismissShare: 'Dismiss',
+    btnAcceptShare: 'Add to my decks',
+    footerCreditPrefix: 'STCG: Ragnarok (Unofficial)',
     footerDiscord: 'Official STCG Discord',
     rulesModalHtml: `
       <div class="io-header">
         <h1 id="rules-dialog-title">Deckbuilding Rules &amp; Keywords</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Close">&times;</button>
+        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </div>
       <h2 class="rules-subhead">Deck Construction</h2>
       <ul class="rules-bullets">
@@ -244,9 +282,23 @@ const I18N = {
   fr: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
     subtitle: 'Catalogue complet (120 cartes) • Standard & Compétition BO3',
+    skipToCatalog: 'Aller au catalogue',
+    skipToDeck: 'Aller au deck',
+    skipLinksAria: 'Navigation rapide',
+    catalogPanelAria: 'Catalogue de cartes',
+    deckPanelAria: 'Constructeur de deck',
+    spaceGroupAria: 'Mode de travail',
+    langGroupAria: 'Langue',
+    fmtGroupAria: 'Format de deck',
+    curveBoxAria: 'Répartition par rang et type',
+    cardNavAria: 'Navigation entre cartes',
+    ioTextareaAria: 'Données à importer ou exporter',
+    mobileGridAria: 'Basculer vue grille ou plein écran',
+    mobileMenuAria: 'Menu & Filtres',
+    closeAria: 'Fermer',
     spaceDecks: 'Decks',
     spaceCollection: 'Collection',
-    btnMenu: 'Menu ▾',
+    btnMenu: 'Menu',
     fmtStandard: 'Standard',
     fmtBo3: 'BO3',
     fmtCollection: 'Collection',
@@ -317,12 +369,23 @@ const I18N = {
     confirmDelDeckTitle: (name) => `Supprimer « ${name} » ?`,
     confirmDelDeckDesc: (bo3List) =>
       bo3List.length
-        ? `⚠️ Ce deck est déjà inclus dans le(s) BO3 : ${bo3List.join(', ')}. Le supprimer le retirera définitivement de votre bibliothèque.`
+        ? `Ce deck est déjà inclus dans le(s) BO3 : ${bo3List.join(', ')}. Le supprimer le retirera définitivement de votre bibliothèque.`
         : 'Ce deck sera définitivement supprimé de votre bibliothèque.',
     confirmDelBo3Title: (name) => `Supprimer le BO3 « ${name} » ?`,
     confirmDelBo3Desc: 'Cette série BO3 sera définitivement supprimée.',
     confirmDelColTitle: (name) => `Supprimer « ${name} » ?`,
     confirmDelColDesc: 'Cette collection personnalisée sera définitivement supprimée.',
+    newDeckAria: 'Nouveau deck',
+    dupDeckAria: 'Dupliquer le deck',
+    delDeckAria: 'Supprimer le deck',
+    newBo3Aria: 'Nouvelle série BO3',
+    dupBo3Aria: 'Dupliquer la série BO3',
+    delBo3Aria: 'Supprimer la série BO3',
+    newColAria: 'Nouvelle liste personnalisée',
+    dupColAria: 'Dupliquer la liste',
+    delColAria: 'Supprimer la liste personnalisée',
+    renameItemAria: (name) => `Renommer ${name}`,
+    selectDeckAria: 'Choisir la liste active',
     btnCancel: 'Annuler',
     btnConfirmClear: 'Oui, tout vider',
     btnRules: 'Règles & Mots-clés',
@@ -363,8 +426,8 @@ const I18N = {
     toggleMobileSnap: 'Plein écran',
     btnApplyClose: 'Fermer',
     btnCloseDeck: 'Fermer',
-    collapseDeckBtn: '▴ Réduire',
-    expandDeckBtn: '▾ Déplier',
+    collapseDeckBtn: 'Réduire',
+    expandDeckBtn: 'Déplier',
     collapseDeckAria: 'Réduire le panneau deck',
     expandDeckAria: 'Déplier le panneau deck',
     rulesHint: 'Commune : max 2/deck (4 en BO3) • Légendaire : max 1/deck (2 en BO3)',
@@ -398,8 +461,8 @@ const I18N = {
     noZone: 'Aucune case ciblée (carte sans zone relative).',
     modalSkillTitle: 'Compétence',
     modalZoneTitle: "Zone d'effet",
-    modalBtnRemove: '− Retirer',
-    modalBtnAdd: '+ Ajouter au deck',
+    modalBtnRemove: 'Retirer',
+    modalBtnAdd: 'Ajouter au deck',
     prevAria: 'Carte précédente',
     nextAria: 'Carte suivante',
     modalRuleNote: (inDeck, max, linked, bo3Total, bo3Max) =>
@@ -407,21 +470,30 @@ const I18N = {
       (linked ? ` Summon lié (ajout auto) : ${linked}.` : '') +
       (bo3Total != null ? ` Total BO3 : ${bo3Total} / ${bo3Max}.` : ''),
     ioTitle: 'Partager / Importer / Exporter',
-    ioNote: 'Exportez au format texte pour Discord, partagez via lien URL ou sauvegardez le JSON brut.',
     btnCopyDiscord: 'Copier pour Discord',
     btnCopyJson: 'Copier le JSON',
-    btnImportJson: 'Importer JSON',
     fbDiscord: 'Résumé Discord copié dans le presse-papiers.',
     fbJson: 'JSON copié dans le presse-papiers.',
     fbImportOk: 'Decks importés avec succès.',
-    fbImportBadSchema: 'Format JSON invalide (clés standard & bo3[3] requises).',
+    fbImportBadSchema: 'Format JSON invalide (deck, bibliothèque ou collection valide requis).',
     fbImportSyntax: 'JSON invalide : erreur de syntaxe.',
-    footerCredit: 'STCG: Ragnarok (Non-officiel) &bull; <a href="https://s-tcg.com/" target="_blank" rel="noopener noreferrer">s-tcg.com</a>',
+    fbImportTooLarge: 'Import refusé : données supérieures à 512 Ko.',
+    btnQuickBackup: 'Export .json',
+    backupNever: 'Sauvegarde locale • Export : Jamais',
+    backupToday: "Sauvegarde locale • Export : Aujourd'hui",
+    backupDaysAgo: (d) => `Sauvegarde locale • Export : il y a ${d} j`,
+    backupStorageWarn: 'Stockage local indisponible — exportez en .json',
+    shareImportTitle: 'Deck partagé détecté',
+    shareImportDescStd: (name) => `Aperçu du deck Standard partagé « ${name} ». Votre collection et vos decks locaux restent intacts.`,
+    shareImportDescBo3: (name) => `Aperçu de la série BO3 partagée « ${name} ». Votre collection et vos decks locaux restent intacts.`,
+    btnDismissShare: 'Ignorer',
+    btnAcceptShare: 'Ajouter à mes decks',
+    footerCreditPrefix: 'STCG: Ragnarok (Non-officiel)',
     footerDiscord: 'Discord officiel STCG',
     rulesModalHtml: `
       <div class="io-header">
         <h1 id="rules-dialog-title">Règles de construction &amp; Mots-clés</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Fermer">&times;</button>
+        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Fermer"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
       </div>
       <h2 class="rules-subhead">Construction de deck</h2>
       <ul class="rules-bullets">
@@ -506,7 +578,259 @@ const state = {
     sort: 'id-asc',
   },
   modalCardId: null,
+  storageOk: true,
+  lastExportAt: null,
+  pendingSharedPayload: null,
 };
+
+function safeStorageGet(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    state.storageOk = false;
+    return null;
+  }
+}
+
+function safeStorageSet(key, val) {
+  try {
+    localStorage.setItem(key, val);
+    state.storageOk = true;
+    return true;
+  } catch {
+    state.storageOk = false;
+    return false;
+  }
+}
+
+function isPlainObject(obj) {
+  return Boolean(obj) && typeof obj === 'object' && !Array.isArray(obj);
+}
+
+function sanitizeName(raw, fallback = 'Deck') {
+  if (typeof raw !== 'string') return fallback;
+  const cleaned = raw.replace(/[\u0000-\u001F\u007F]/g, '').trim().slice(0, 40);
+  return cleaned || fallback;
+}
+
+function sanitizeItemId(raw, prefix, idx) {
+  if (typeof raw === 'string') {
+    const cleaned = raw.replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40);
+    if (cleaned && !UNSAFE_KEYS.has(cleaned)) return cleaned;
+  }
+  return `${prefix}_${Date.now()}_${idx}`;
+}
+
+function isValidCardKey(key) {
+  if (typeof key !== 'string' || UNSAFE_KEYS.has(key)) return false;
+  if (!CARD_ID_RE.test(key)) return false;
+  if (state.cardsById.size > 0) return state.cardsById.has(key);
+  return true;
+}
+
+function sanitizeCardMap(rawMap, maxQty = 999) {
+  const clean = {};
+  if (!isPlainObject(rawMap)) return clean;
+  for (const [k, v] of Object.entries(rawMap)) {
+    if (!isValidCardKey(k)) continue;
+    const num = Number(v);
+    if (!Number.isFinite(num)) continue;
+    const qty = Math.min(maxQty, Math.max(0, Math.trunc(num)));
+    if (qty > 0) clean[k] = qty;
+  }
+  return clean;
+}
+
+function sanitizeLibraryArray(rawLib) {
+  if (!Array.isArray(rawLib)) return null;
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < Math.min(rawLib.length, 200); i += 1) {
+    const item = rawLib[i];
+    if (!isPlainObject(item)) continue;
+    let id = sanitizeItemId(item.id, 'deck', i + 1);
+    if (seen.has(id)) id = `${id}_${i + 1}`;
+    seen.add(id);
+    out.push({
+      id,
+      name: sanitizeName(item.name, `Deck ${i + 1}`),
+      cards: sanitizeCardMap(item.cards, 99),
+    });
+  }
+  return out.length > 0 ? out : null;
+}
+
+function sanitizeBo3LibraryArray(rawBo3Lib) {
+  if (!Array.isArray(rawBo3Lib)) return null;
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < Math.min(rawBo3Lib.length, 100); i += 1) {
+    const item = rawBo3Lib[i];
+    if (!isPlainObject(item) || !Array.isArray(item.decks) || item.decks.length !== 3) continue;
+    let id = sanitizeItemId(item.id, 'bo3', i + 1);
+    if (seen.has(id)) id = `${id}_${i + 1}`;
+    seen.add(id);
+    const rawNames = Array.isArray(item.deckNames) ? item.deckNames : [];
+    const rawSources = Array.isArray(item.sourceIds) ? item.sourceIds : [];
+    out.push({
+      id,
+      name: sanitizeName(item.name, `BO3 Series ${i + 1}`),
+      decks: [0, 1, 2].map((idx) => sanitizeCardMap(item.decks[idx], 99)),
+      deckNames: [0, 1, 2].map((idx) => sanitizeName(rawNames[idx], `Deck ${idx + 1}`)),
+      sourceIds: [0, 1, 2].map((idx) =>
+        typeof rawSources[idx] === 'string' && !UNSAFE_KEYS.has(rawSources[idx])
+          ? rawSources[idx].slice(0, 40)
+          : null
+      ),
+    });
+  }
+  return out.length > 0 ? out : null;
+}
+
+function sanitizeCollectionsArray(rawCols) {
+  if (!Array.isArray(rawCols)) return null;
+  const out = [];
+  const seen = new Set();
+  for (let i = 0; i < Math.min(rawCols.length, 100); i += 1) {
+    const item = rawCols[i];
+    if (!isPlainObject(item)) continue;
+    let id = item.id === 'main' ? 'main' : sanitizeItemId(item.id, 'col', i + 1);
+    if (id.startsWith('__') || seen.has(id)) id = `col_${i + 1}`;
+    seen.add(id);
+    out.push({
+      id,
+      name: sanitizeName(item.name, id === 'main' ? 'My Collection' : `Custom List ${i + 1}`),
+      cards: sanitizeCardMap(item.cards, 999),
+    });
+  }
+  if (!out.some((c) => c.id === 'main')) {
+    out.unshift({ id: 'main', name: 'My Collection', cards: {} });
+  }
+  return out;
+}
+
+function purgeUnknownCardIdsInState() {
+  for (const d of state.library) d.cards = sanitizeCardMap(d.cards, 99);
+  for (const b of state.bo3Library) b.decks = b.decks.map((m) => sanitizeCardMap(m, 99));
+  for (const c of state.collections) c.cards = sanitizeCardMap(c.cards, 999);
+  syncLibraryToStandard();
+  syncBo3LibraryToActive();
+  syncCollectionsToMain();
+}
+
+function toBase64UrlUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+
+function fromBase64UrlUtf8(b64) {
+  const norm = b64.replace(/-/g, '+').replace(/_/g, '/');
+  const padded = norm + '='.repeat((4 - (norm.length % 4)) % 4);
+  const bin = atob(padded);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function serializeCompactCardPairs(cardMap) {
+  return Object.entries(cardMap)
+    .filter(([id, q]) => isValidCardKey(id) && q > 0)
+    .sort(([a], [b]) => rdNum(a) - rdNum(b))
+    .map(([id, q]) => `${id}:${Math.min(99, Math.trunc(q))}`)
+    .join(',');
+}
+
+function parseCompactCardPairs(rawStr) {
+  const out = {};
+  if (typeof rawStr !== 'string' || !rawStr.trim()) return out;
+  for (const part of rawStr.split(',')) {
+    const [idRaw, qtyRaw] = part.split(':');
+    const id = (idRaw || '').trim();
+    if (!isValidCardKey(id)) continue;
+    const qty = Math.min(99, Math.max(0, Math.trunc(Number(qtyRaw) || 0)));
+    if (qty > 0) out[id] = qty;
+  }
+  return out;
+}
+
+function encodeSharePayload() {
+  if (state.format === 'bo3') {
+    const series = getActiveBo3Series();
+    const obj = {
+      v: 2,
+      f: 'bo3',
+      sn: sanitizeName(series.name, 'BO3 Series'),
+      dn: series.deckNames.map((n, i) => sanitizeName(n, `Deck ${i + 1}`)),
+      d: series.decks.map((m) => serializeCompactCardPairs(m)),
+    };
+    return `v2.${toBase64UrlUtf8(JSON.stringify(obj))}`;
+  }
+  const active = getActiveLibraryDeck();
+  const obj = {
+    v: 2,
+    f: 'std',
+    n: sanitizeName(active.name, 'Shared Deck'),
+    c: serializeCompactCardPairs(active.cards),
+  };
+  return `v2.${toBase64UrlUtf8(JSON.stringify(obj))}`;
+}
+
+function parseShareHash(hashStr) {
+  if (typeof hashStr !== 'string' || !hashStr.startsWith('#deck=')) return null;
+  const encoded = hashStr.slice(6).trim();
+  if (!encoded || encoded.length > MAX_IMPORT_BYTES) return null;
+
+  try {
+    if (encoded.startsWith('v2.')) {
+      const jsonStr = fromBase64UrlUtf8(encoded.slice(3));
+      const parsed = JSON.parse(jsonStr);
+      if (!isPlainObject(parsed)) return null;
+      if (parsed.f === 'bo3' && Array.isArray(parsed.d) && parsed.d.length === 3) {
+        const rawNames = Array.isArray(parsed.dn) ? parsed.dn : [];
+        return {
+          format: 'bo3',
+          seriesName: sanitizeName(parsed.sn, 'Shared BO3'),
+          deckNames: [0, 1, 2].map((i) => sanitizeName(rawNames[i], `Deck ${i + 1}`)),
+          decks: [0, 1, 2].map((i) => parseCompactCardPairs(parsed.d[i])),
+        };
+      }
+      if (parsed.f === 'std' && typeof parsed.c === 'string') {
+        return {
+          format: 'standard',
+          name: sanitizeName(parsed.n, 'Shared Deck'),
+          cards: parseCompactCardPairs(parsed.c),
+        };
+      }
+      return null;
+    }
+
+    // Legacy v0.1 / v0.2 #deck=<base64> compatibility
+    const jsonStr = fromBase64UrlUtf8(encoded);
+    const decoded = JSON.parse(jsonStr);
+    if (!isPlainObject(decoded) || !isPlainObject(decoded.decks)) return null;
+    if (decoded.format === 'bo3' && Array.isArray(decoded.decks.bo3) && decoded.decks.bo3.length === 3) {
+      const rawNames = Array.isArray(decoded.deckNames?.bo3) ? decoded.deckNames.bo3 : [];
+      return {
+        format: 'bo3',
+        seriesName: 'Shared BO3',
+        deckNames: [0, 1, 2].map((i) => sanitizeName(rawNames[i], `Deck ${i + 1}`)),
+        decks: [0, 1, 2].map((i) => sanitizeCardMap(decoded.decks.bo3[i], 99)),
+      };
+    }
+    if (isPlainObject(decoded.decks.standard)) {
+      return {
+        format: 'standard',
+        name: sanitizeName(decoded.deckNames?.standard, 'Shared Deck'),
+        cards: sanitizeCardMap(decoded.decks.standard, 99),
+      };
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
 
 const t = (key, ...args) => {
   const val = I18N[state.lang][key];
@@ -616,6 +940,17 @@ const dom = {
   inputImportFile: document.getElementById('input-import-file'),
   btnImportJson: document.getElementById('btn-import-json'),
   rulesDialogBody: document.getElementById('rules-dialog-body'),
+  backupBar: document.getElementById('backup-bar'),
+  backupStatusText: document.getElementById('backup-status-text'),
+  btnQuickBackup: document.getElementById('btn-quick-backup'),
+  shareImportDialog: document.getElementById('share-import-dialog'),
+  shareImportDesc: document.getElementById('share-import-desc'),
+  shareImportFeasibility: document.getElementById('share-import-feasibility'),
+  shareImportFeasibilityText: document.getElementById('share-import-feasibility-text'),
+  shareImportPreview: document.getElementById('share-import-preview'),
+  btnCloseShareImport: document.getElementById('btn-close-share-import'),
+  btnDismissShare: document.getElementById('btn-dismiss-share'),
+  btnAcceptShare: document.getElementById('btn-accept-share'),
 };
 
 function applyLanguage() {
@@ -628,89 +963,132 @@ function applyLanguage() {
     const key = el.dataset.i18n;
     const val = t(key);
     if (typeof val === 'string') {
-      if (key === 'footerCredit') el.innerHTML = val;
-      else el.textContent = val;
+      el.textContent = val;
     }
   });
 
   dom.searchInput.placeholder = t('searchPlaceholder');
   dom.deckNameInput.placeholder = t('deckNamePlaceholder');
   dom.rulesDialogBody.innerHTML = t('rulesModalHtml');
+
+  // Dynamic bilingual ARIA labels
+  document.querySelector('.skip-links')?.setAttribute('aria-label', t('skipLinksAria'));
+  document.getElementById('catalog-panel')?.setAttribute('aria-label', t('catalogPanelAria'));
+  dom.deckPanel?.setAttribute('aria-label', t('deckPanelAria'));
+  document.querySelector('.space-switch')?.setAttribute('aria-label', t('spaceGroupAria'));
+  document.querySelector('.lang-switch')?.setAttribute('aria-label', t('langGroupAria'));
+  dom.deckSubmodeBar?.setAttribute('aria-label', t('fmtGroupAria'));
+  dom.curveBox?.setAttribute('aria-label', t('curveBoxAria'));
+  document.querySelector('.modal-nav')?.setAttribute('aria-label', t('cardNavAria'));
+  dom.ioTextarea?.setAttribute('aria-label', t('ioTextareaAria'));
+  dom.btnMobileGrid?.setAttribute('aria-label', t('mobileGridAria'));
+  dom.btnMobileGrid.title = t('mobileGridAria');
+  dom.btnMobileMenu?.setAttribute('aria-label', t('mobileMenuAria'));
+  dom.filterType?.setAttribute('aria-label', t('lblType'));
+  dom.filterRarity?.setAttribute('aria-label', t('lblRarity'));
+  dom.filterPower?.setAttribute('aria-label', t('lblPower'));
+  dom.filterKeyword?.setAttribute('aria-label', t('lblKeyword'));
+  dom.sortBy?.setAttribute('aria-label', t('lblSort'));
+  dom.filterCollection?.setAttribute('aria-label', t('lblCollectionFilter'));
+  dom.btnClearDeck?.setAttribute('aria-label', t('btnClear'));
+  dom.btnClearDeck.title = t('btnClear');
+  dom.deckSelector?.setAttribute('aria-label', t('selectDeckAria'));
+  document.querySelectorAll('.dialog-close').forEach((btn) => {
+    btn.setAttribute('aria-label', t('closeAria'));
+  });
 }
 
 function loadState() {
-  const savedLang = localStorage.getItem(LANG_KEY);
+  const savedLang = safeStorageGet(LANG_KEY);
   if (savedLang === 'en' || savedLang === 'fr') {
     state.lang = savedLang;
   }
-  state.deckCollapsed = localStorage.getItem(DECK_COLLAPSED_KEY) === 'true';
-  const savedCompact = localStorage.getItem(COMPACT_CARDS_KEY);
+  state.deckCollapsed = safeStorageGet(DECK_COLLAPSED_KEY) === 'true';
+  const savedCompact = safeStorageGet(COMPACT_CARDS_KEY);
   if (savedCompact !== null) state.compactCards = savedCompact === 'true';
-  const savedSnap = localStorage.getItem(MOBILE_SNAP_KEY);
+  const savedSnap = safeStorageGet(MOBILE_SNAP_KEY);
   if (savedSnap !== null) state.mobileSnap = savedSnap === 'true';
+  state.lastExportAt = safeStorageGet(LAST_EXPORT_KEY) || null;
 
   if (location.hash.startsWith('#deck=')) {
-    try {
-      const encoded = location.hash.slice(6);
-      const decoded = JSON.parse(decodeURIComponent(escape(atob(encoded))));
-      if (decoded.decks) {
-        if (decoded.format === 'bo3' || decoded.format === 'standard') state.format = decoded.format;
-        if (decoded.decks.standard) state.decks.standard = decoded.decks.standard;
-        if (Array.isArray(decoded.decks.bo3) && decoded.decks.bo3.length === 3) state.decks.bo3 = decoded.decks.bo3;
-        if (decoded.deckNames) state.deckNames = { ...state.deckNames, ...decoded.deckNames };
-        return;
-      }
-    } catch {
-      // Fall back to localStorage
-    }
+    state.pendingSharedPayload = parseShareHash(location.hash);
   }
 
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+    const raw = safeStorageGet(STORAGE_KEY) || safeStorageGet(LEGACY_STORAGE_KEY);
     if (!raw) return;
     const parsed = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return;
 
-    if (parsed.schemaVersion === 2 && Array.isArray(parsed.library) && parsed.library.length > 0) {
-      state.library = parsed.library;
-      state.activeLibraryId = parsed.activeLibraryId || parsed.library[0].id;
-      if (Array.isArray(parsed.bo3Library) && parsed.bo3Library.length > 0) {
-        state.bo3Library = parsed.bo3Library;
-        state.activeBo3LibraryId = parsed.activeBo3LibraryId || parsed.bo3Library[0].id;
+    const cleanLib = sanitizeLibraryArray(parsed.library);
+    if (parsed.schemaVersion === 2 && cleanLib) {
+      state.library = cleanLib;
+      state.activeLibraryId =
+        typeof parsed.activeLibraryId === 'string' && cleanLib.some((d) => d.id === parsed.activeLibraryId)
+          ? parsed.activeLibraryId
+          : cleanLib[0].id;
+
+      const cleanBo3 = sanitizeBo3LibraryArray(parsed.bo3Library);
+      if (cleanBo3) {
+        state.bo3Library = cleanBo3;
+        state.activeBo3LibraryId =
+          typeof parsed.activeBo3LibraryId === 'string' && cleanBo3.some((b) => b.id === parsed.activeBo3LibraryId)
+            ? parsed.activeBo3LibraryId
+            : cleanBo3[0].id;
       } else if (Array.isArray(parsed.bo3) && parsed.bo3.length === 3) {
-        state.bo3Library[0].decks = parsed.bo3;
-        if (parsed.deckNames?.bo3) state.bo3Library[0].deckNames = parsed.deckNames.bo3;
+        state.bo3Library[0].decks = parsed.bo3.map((m) => sanitizeCardMap(m, 99));
+        if (Array.isArray(parsed.deckNames?.bo3)) {
+          state.bo3Library[0].deckNames = [0, 1, 2].map((i) =>
+            sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
+          );
+        }
       }
-      if (Array.isArray(parsed.collections) && parsed.collections.length > 0) {
-        state.collections = parsed.collections;
-        state.activeCollectionView = parsed.activeCollectionView || 'main';
-      } else if (parsed.collection && typeof parsed.collection === 'object') {
-        state.collections[0].cards = parsed.collection;
-        if (parsed.deckNames?.collection) state.collections[0].name = parsed.deckNames.collection;
+
+      const cleanCols = sanitizeCollectionsArray(parsed.collections);
+      if (cleanCols) {
+        state.collections = cleanCols;
+        const reqView = typeof parsed.activeCollectionView === 'string' ? parsed.activeCollectionView : 'main';
+        state.activeCollectionView =
+          reqView === '__missing__' || reqView === '__surplus__' || cleanCols.some((c) => c.id === reqView)
+            ? reqView
+            : 'main';
+      } else if (isPlainObject(parsed.collection)) {
+        state.collections[0].cards = sanitizeCardMap(parsed.collection, 999);
+        if (parsed.deckNames?.collection) {
+          state.collections[0].name = sanitizeName(parsed.deckNames.collection, 'My Collection');
+        }
       }
-      if (parsed.deckNames) state.deckNames = { ...state.deckNames, ...parsed.deckNames };
       syncLibraryToStandard();
       syncBo3LibraryToActive();
       syncCollectionsToMain();
       return;
     }
 
-    // Legacy v1/v4 migration
-    const decksObj = parsed.decks || parsed;
-    if (decksObj.standard && typeof decksObj.standard === 'object') {
-      state.decks.standard = decksObj.standard;
-      state.library[0].cards = { ...decksObj.standard };
+    // Legacy v1/v4 migration (sanitized)
+    const decksObj = isPlainObject(parsed.decks) ? parsed.decks : parsed;
+    if (isPlainObject(decksObj.standard)) {
+      const cleanStd = sanitizeCardMap(decksObj.standard, 99);
+      state.decks.standard = cleanStd;
+      state.library[0].cards = { ...cleanStd };
     }
     if (Array.isArray(decksObj.bo3) && decksObj.bo3.length === 3) {
-      state.bo3Library[0].decks = decksObj.bo3;
+      state.bo3Library[0].decks = decksObj.bo3.map((m) => sanitizeCardMap(m, 99));
     }
-    if (decksObj.collection && typeof decksObj.collection === 'object') {
-      state.collections[0].cards = decksObj.collection;
+    if (isPlainObject(decksObj.collection)) {
+      state.collections[0].cards = sanitizeCardMap(decksObj.collection, 999);
     }
-    if (parsed.deckNames) {
-      state.deckNames = { ...state.deckNames, ...parsed.deckNames };
-      if (parsed.deckNames.standard) state.library[0].name = parsed.deckNames.standard;
-      if (parsed.deckNames.bo3) state.bo3Library[0].deckNames = parsed.deckNames.bo3;
-      if (parsed.deckNames.collection) state.collections[0].name = parsed.deckNames.collection;
+    if (isPlainObject(parsed.deckNames)) {
+      if (parsed.deckNames.standard) {
+        state.library[0].name = sanitizeName(parsed.deckNames.standard, 'My Ragnarok Deck');
+      }
+      if (Array.isArray(parsed.deckNames.bo3)) {
+        state.bo3Library[0].deckNames = [0, 1, 2].map((i) =>
+          sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
+        );
+      }
+      if (parsed.deckNames.collection) {
+        state.collections[0].name = sanitizeName(parsed.deckNames.collection, 'My Collection');
+      }
     }
     syncLibraryToStandard();
     syncBo3LibraryToActive();
@@ -789,7 +1167,7 @@ function saveState() {
   syncLibraryToStandard();
   syncBo3LibraryToActive();
   syncCollectionsToMain();
-  localStorage.setItem(
+  safeStorageSet(
     STORAGE_KEY,
     JSON.stringify({
       schemaVersion: 2,
@@ -805,6 +1183,50 @@ function saveState() {
       deckNames: state.deckNames,
     })
   );
+  renderBackupBar();
+}
+
+function hasAnyUserSavedData() {
+  if (Object.values(getMainCollection().cards).some((q) => q > 0)) return true;
+  if (state.library.some((d) => Object.values(d.cards).some((q) => q > 0))) return true;
+  if (state.bo3Library.some((b) => b.decks.some((d) => Object.values(d).some((q) => q > 0)))) return true;
+  return false;
+}
+
+function renderBackupBar() {
+  if (!dom.backupBar || !dom.backupStatusText) return;
+  dom.backupBar.classList.remove('is-due', 'is-error');
+
+  if (!state.storageOk) {
+    dom.backupBar.classList.add('is-error');
+    dom.backupStatusText.textContent = t('backupStorageWarn');
+    return;
+  }
+
+  const hasData = hasAnyUserSavedData();
+  if (!state.lastExportAt) {
+    dom.backupStatusText.textContent = t('backupNever');
+    if (hasData) dom.backupBar.classList.add('is-due');
+    return;
+  }
+
+  const ts = Date.parse(state.lastExportAt);
+  if (Number.isNaN(ts)) {
+    dom.backupStatusText.textContent = t('backupNever');
+    if (hasData) dom.backupBar.classList.add('is-due');
+    return;
+  }
+
+  const days = Math.max(0, Math.floor((Date.now() - ts) / 86400000));
+  dom.backupStatusText.textContent = days === 0 ? t('backupToday') : t('backupDaysAgo', days);
+  if (hasData && days >= 7) dom.backupBar.classList.add('is-due');
+}
+
+function recordJsonExportTimestamp() {
+  const iso = new Date().toISOString();
+  state.lastExportAt = iso;
+  safeStorageSet(LAST_EXPORT_KEY, iso);
+  renderBackupBar();
 }
 
 function getActiveDeckMap() {
@@ -1123,7 +1545,11 @@ function getFilteredSortedCards() {
     if (q) {
       const inName = c.name.toLowerCase().includes(q);
       const inSkill = (c.skill || '').toLowerCase().includes(q);
-      const inRd = String(c.id).toLowerCase().includes(q) || (c.rd_code || '').toLowerCase().includes(q);
+      const inRd =
+        String(c.id).toLowerCase().includes(q) ||
+        (c.rd_code || '').toLowerCase().includes(q) ||
+        String(c.numeric_id || '').includes(q) ||
+        (c.nfc_hex || '').toLowerCase().includes(q);
       if (!inName && !inSkill && !inRd) return false;
     }
     if (state.filters.type !== 'all') {
@@ -1203,12 +1629,23 @@ function getFilteredSortedCards() {
   return filtered;
 }
 
+function makeIcon(name, extraClass = '') {
+  const span = document.createElement('span');
+  span.className = extraClass ? `material-symbols-outlined ${extraClass}` : 'material-symbols-outlined';
+  span.setAttribute('aria-hidden', 'true');
+  span.textContent = name;
+  return span;
+}
+
 function formatTypeLabel(type) {
-  if (type === '1') return `● ${t('rankLabel', 1)}`;
-  if (type === '2') return `●● ${t('rankLabel', 2)}`;
-  if (type === '3') return `●●● ${t('rankLabel', 3)}`;
-  if (type === 'replace') return '↻ Replace';
-  return type.replace('replace', '↻ Replace').replace('summon', '★ Summon');
+  if (type === '1') return t('rankLabel', 1);
+  if (type === '2') return t('rankLabel', 2);
+  if (type === '3') return t('rankLabel', 3);
+  if (type === 'replace') return t('optRep');
+  if (type === 'replace summon') return `${t('optRep')} · Summon`;
+  const n = parseInt(type, 10);
+  if (n) return `${t('rankLabel', n)} · Summon`;
+  return type;
 }
 
 function formatZoneCoords(zone) {
@@ -1310,9 +1747,9 @@ function renderCatalog() {
         rankPill.appendChild(dot);
       }
     } else if (card.type === 'replace') {
-      rankPill.textContent = '↻';
+      rankPill.appendChild(makeIcon('autorenew'));
     } else if (card.type.includes('replace')) {
-      rankPill.textContent = '↻★';
+      rankPill.append(makeIcon('autorenew'), makeIcon('star'));
     } else {
       const count = parseInt(card.type, 10) || 0;
       for (let i = 0; i < count; i += 1) {
@@ -1320,12 +1757,12 @@ function renderCatalog() {
         dot.className = 'rank-dot';
         rankPill.appendChild(dot);
       }
-      rankPill.append('★');
+      rankPill.appendChild(makeIcon('star'));
     }
 
     const powerPill = document.createElement('span');
     powerPill.className = 'power-pill-sm';
-    powerPill.textContent = `⚡${card.power}`;
+    powerPill.append(makeIcon('bolt'), document.createTextNode(String(card.power)));
     powerPill.title = t('initPowerTip', card.power);
 
     pills.append(rankPill, powerPill);
@@ -1342,7 +1779,7 @@ function renderCatalog() {
     const btnRem = document.createElement('button');
     btnRem.type = 'button';
     btnRem.className = 'qty-btn';
-    btnRem.textContent = '−';
+    btnRem.appendChild(makeIcon('remove'));
     btnRem.disabled = inDeck === 0;
     btnRem.setAttribute('aria-label', t('remAria', card.name));
     btnRem.addEventListener('click', () => removeCard(card.id));
@@ -1380,7 +1817,7 @@ function renderCatalog() {
     const btnAdd = document.createElement('button');
     btnAdd.type = 'button';
     btnAdd.className = 'qty-btn add';
-    btnAdd.textContent = '+';
+    btnAdd.appendChild(makeIcon('add'));
     btnAdd.disabled = !check.ok;
     if (!check.ok) btnAdd.title = check.reason;
     btnAdd.setAttribute('aria-label', t('addAria', card.name));
@@ -1435,12 +1872,10 @@ function renderDeckSelectorMenu() {
       const editBtn = document.createElement('button');
       editBtn.type = 'button';
       editBtn.className = 'deck-menu-edit-btn';
-      editBtn.title = t('deckNameLabel');
-      const editIcon = document.createElement('span');
-      editIcon.className = 'material-symbols-outlined';
-      editIcon.setAttribute('aria-hidden', 'true');
-      editIcon.textContent = 'edit';
-      editBtn.appendChild(editIcon);
+      const renameLbl = t('renameItemAria', name);
+      editBtn.title = renameLbl;
+      editBtn.setAttribute('aria-label', renameLbl);
+      editBtn.appendChild(makeIcon('edit'));
 
       editBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -1534,7 +1969,7 @@ function renderDeckSelectorMenu() {
       rows.push(
         makeRow({
           name: b.name,
-          countText: `${ready}/3${ready === 3 ? ' ✓' : ''}`,
+          countText: `${ready}/3`,
           selected: state.activeBo3LibraryId === b.id,
           editable: true,
           onSelect: () => {
@@ -1628,16 +2063,34 @@ function renderDeckPanel() {
       dom.deckSelectorLabel.textContent = `${colObj.name} (${count})`;
     }
     dom.btnDelDeck.disabled = state.activeCollectionView === 'main' || isAutoCol;
+    dom.btnNewDeck.title = t('newColAria');
+    dom.btnNewDeck.setAttribute('aria-label', t('newColAria'));
+    dom.btnDupDeck.title = t('dupColAria');
+    dom.btnDupDeck.setAttribute('aria-label', t('dupColAria'));
+    dom.btnDelDeck.title = t('delColAria');
+    dom.btnDelDeck.setAttribute('aria-label', t('delColAria'));
   } else if (isBo3) {
     const b = getActiveBo3Series();
     const ready = b.decks.filter((d) => getDeckCounts(d).mainCount === 16).length;
-    dom.deckSelectorLabel.textContent = `${b.name} (${ready}/3${ready === 3 ? ' ✓' : ''})`;
+    dom.deckSelectorLabel.textContent = `${b.name} (${ready}/3)`;
     dom.btnDelDeck.disabled = state.bo3Library.length <= 1;
+    dom.btnNewDeck.title = t('newBo3Aria');
+    dom.btnNewDeck.setAttribute('aria-label', t('newBo3Aria'));
+    dom.btnDupDeck.title = t('dupBo3Aria');
+    dom.btnDupDeck.setAttribute('aria-label', t('dupBo3Aria'));
+    dom.btnDelDeck.title = t('delBo3Aria');
+    dom.btnDelDeck.setAttribute('aria-label', t('delBo3Aria'));
   } else {
     const d = getActiveLibraryDeck();
     const { mainCount } = getDeckCounts(d.cards);
     dom.deckSelectorLabel.textContent = `${d.name} (${mainCount}/16)`;
     dom.btnDelDeck.disabled = state.library.length <= 1;
+    dom.btnNewDeck.title = t('newDeckAria');
+    dom.btnNewDeck.setAttribute('aria-label', t('newDeckAria'));
+    dom.btnDupDeck.title = t('dupDeckAria');
+    dom.btnDupDeck.setAttribute('aria-label', t('dupDeckAria'));
+    dom.btnDelDeck.title = t('delDeckAria');
+    dom.btnDelDeck.setAttribute('aria-label', t('delDeckAria'));
   }
 
   if (!dom.deckSelectorMenu.hidden) {
@@ -1654,16 +2107,18 @@ function renderDeckPanel() {
   const toggleIcon = dom.btnToggleDeck.querySelector('.btn-icon');
   const toggleLabel = dom.btnToggleDeck.querySelector('.btn-label');
   if (toggleIcon) toggleIcon.textContent = state.deckCollapsed ? 'expand_more' : 'expand_less';
-  if (toggleLabel) toggleLabel.textContent = (state.deckCollapsed ? t('expandDeckBtn') : t('collapseDeckBtn')).replace(/^[▾▴]\s*/, '');
+  if (toggleLabel) toggleLabel.textContent = state.deckCollapsed ? t('expandDeckBtn') : t('collapseDeckBtn');
   dom.btnToggleDeck.title = state.deckCollapsed ? t('expandDeckAria') : t('collapseDeckAria');
   dom.btnToggleDeck.setAttribute('aria-expanded', String(!state.deckCollapsed));
   dom.btnToggleDeck.setAttribute('aria-label', state.deckCollapsed ? t('expandDeckAria') : t('collapseDeckAria'));
 
   const deckViewIcon = dom.btnDeckView.querySelector('.btn-icon');
   const deckViewLabel = dom.btnDeckView.querySelector('.btn-label');
+  const dvText = state.deckView ? t('btnCatalogView') : t('btnDeckView');
   if (deckViewIcon) deckViewIcon.textContent = state.deckView ? 'library_books' : 'grid_view';
-  if (deckViewLabel) deckViewLabel.textContent = state.deckView ? t('btnCatalogView') : t('btnDeckView');
-  dom.btnDeckView.title = state.deckView ? t('btnCatalogView') : t('btnDeckView');
+  if (deckViewLabel) deckViewLabel.textContent = dvText;
+  dom.btnDeckView.title = dvText;
+  dom.btnDeckView.setAttribute('aria-label', dvText);
   dom.btnDeckView.classList.toggle('is-active-view', state.deckView);
   dom.btnDeckView.setAttribute('aria-pressed', String(state.deckView));
 
@@ -1877,7 +2332,13 @@ function renderDeckPanel() {
     const nameBtn = document.createElement('button');
     nameBtn.type = 'button';
     nameBtn.className = 'deck-row-name-btn';
-    nameBtn.textContent = `${card.name} (⚡${card.power})`;
+    const rowTitle = document.createElement('span');
+    rowTitle.className = 'deck-row-title';
+    rowTitle.textContent = card.name;
+    const rowPwr = document.createElement('span');
+    rowPwr.className = 'deck-row-pwr';
+    rowPwr.append(document.createTextNode('('), makeIcon('bolt'), document.createTextNode(`${card.power})`));
+    nameBtn.append(rowTitle, rowPwr);
     nameBtn.title = `${card.rd_code} — ${card.name} — ${card.skill}`;
     nameBtn.addEventListener('click', () => openCardModal(card.id));
     leftDiv.appendChild(nameBtn);
@@ -1885,11 +2346,7 @@ function renderDeckPanel() {
     if (isSummon(card) && linkedActiveIds.has(String(card.id))) {
       const autoBadge = document.createElement('span');
       autoBadge.className = 'auto-badge';
-      const linkIcon = document.createElement('span');
-      linkIcon.className = 'material-symbols-outlined';
-      linkIcon.setAttribute('aria-hidden', 'true');
-      linkIcon.textContent = 'link';
-      autoBadge.append(linkIcon, document.createTextNode(t('autoLinkedBadge')));
+      autoBadge.append(makeIcon('link'), document.createTextNode(t('autoLinkedBadge')));
       leftDiv.appendChild(autoBadge);
     }
 
@@ -1899,7 +2356,7 @@ function renderDeckPanel() {
       if (used > owned) {
         const shortChip = document.createElement('span');
         shortChip.className = 'stock-chip is-short';
-        shortChip.textContent = `! ${used}/${owned}`;
+        shortChip.append(makeIcon('warning', 'stock-icon'), document.createTextNode(`${used}/${owned}`));
         shortChip.title = t('stockLabel', owned);
         leftDiv.appendChild(shortChip);
       }
@@ -1911,7 +2368,8 @@ function renderDeckPanel() {
     const btnMinus = document.createElement('button');
     btnMinus.type = 'button';
     btnMinus.className = 'mini-btn';
-    btnMinus.textContent = '−';
+    btnMinus.appendChild(makeIcon('remove'));
+    btnMinus.setAttribute('aria-label', t('remAria', card.name));
     btnMinus.addEventListener('click', () => removeCard(card.id));
 
     const qtySpan = document.createElement('span');
@@ -1920,8 +2378,11 @@ function renderDeckPanel() {
     const btnPlus = document.createElement('button');
     btnPlus.type = 'button';
     btnPlus.className = 'mini-btn';
-    btnPlus.textContent = '+';
-    btnPlus.disabled = !canAddCard(card).ok;
+    btnPlus.appendChild(makeIcon('add'));
+    btnPlus.setAttribute('aria-label', t('addAria', card.name));
+    const addCheck = canAddCard(card);
+    btnPlus.disabled = !addCheck.ok;
+    if (!addCheck.ok) btnPlus.title = addCheck.reason;
     btnPlus.addEventListener('click', () => addCard(card.id));
 
     controls.append(btnMinus, qtySpan, btnPlus);
@@ -1942,8 +2403,8 @@ function formatDiscordText(scope = state.format) {
       .map(([id, qty]) => ({ card: state.cardsById.get(String(id)), qty }))
       .filter((e) => e.card && e.qty > 0)
       .sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
-    const mains = entries.filter((e) => !isSummon(e.card)).map((e) => `- ${e.qty}× [${e.card.rd_code}] ${e.card.name} (⚡${e.card.power}, ${isLegend(e.card) ? t('legendLabel') : t('commonLabel')})`);
-    const summons = entries.filter((e) => isSummon(e.card)).map((e) => `- ${e.qty}× [${e.card.rd_code}] ${e.card.name} (⚡${e.card.power})`);
+    const mains = entries.filter((e) => !isSummon(e.card)).map((e) => `- ${e.qty}x [${e.card.rd_code}] ${e.card.name} (Pwr ${e.card.power}, ${isLegend(e.card) ? t('legendLabel') : t('commonLabel')})`);
+    const summons = entries.filter((e) => isSummon(e.card)).map((e) => `- ${e.qty}x [${e.card.rd_code}] ${e.card.name} (Pwr ${e.card.power})`);
     return `**${title}** (Main ${mainCount}/16 | Summon ${summonCount} | Power ${totalPower})\n${mains.join('\n') || '_Empty_'}${summons.length ? `\n*Summon:*\n${summons.join('\n')}` : ''}`;
   };
 
@@ -2011,12 +2472,34 @@ function syncCardModal() {
   dom.modalImg.src = card.img;
   dom.modalImg.alt = card.name;
   dom.modalTitle.textContent = `${card.rd_code || card.id} — ${card.name}`;
-  dom.modalBadges.innerHTML = `
-    <span class="badge">${formatTypeLabel(card.type)}</span>
-    <span class="badge">⚡${card.power}</span>
-    <span class="badge ${legend ? 'badge-legend' : 'badge-common'}">${legend ? t('legendLabel') : t('commonLabel')}</span>
-    <span class="badge">${isSummon(card) ? 'Summon Deck' : 'Main Deck'}</span>
-  `;
+
+  const bType = document.createElement('span');
+  bType.className = 'badge';
+  if (card.type.includes('replace')) bType.appendChild(makeIcon('autorenew'));
+  if (card.type.includes('summon')) bType.appendChild(makeIcon('star'));
+  bType.appendChild(document.createTextNode(formatTypeLabel(card.type)));
+
+  const bPower = document.createElement('span');
+  bPower.className = 'badge';
+  bPower.append(makeIcon('bolt'), document.createTextNode(String(card.power)));
+
+  const bRarity = document.createElement('span');
+  bRarity.className = `badge ${legend ? 'badge-legend' : 'badge-common'}`;
+  bRarity.textContent = legend ? t('legendLabel') : t('commonLabel');
+
+  const bDeck = document.createElement('span');
+  bDeck.className = `badge${isSummon(card) ? ' badge-summon' : ''}`;
+  bDeck.textContent = isSummon(card) ? 'Summon Deck' : 'Main Deck';
+
+  const badgeNodes = [bType, bPower, bRarity, bDeck];
+  if (card.nfc_hex) {
+    const bNfc = document.createElement('span');
+    bNfc.className = 'badge';
+    bNfc.append(makeIcon('nfc'), document.createTextNode(`NFC ${card.nfc_hex}`));
+    if (card.numeric_id) bNfc.title = `ID ${card.numeric_id} • NFC Little-Endian ${card.nfc_hex}`;
+    badgeNodes.push(bNfc);
+  }
+  dom.modalBadges.replaceChildren(...badgeNodes);
   dom.modalSkill.textContent = card.skill;
   dom.modalZone.textContent = formatZoneCoords(card.zone);
   const linkedNames = (card.linked_summons || [])
@@ -2058,14 +2541,118 @@ function renderAll() {
   applyLanguage();
   renderCatalog();
   renderDeckPanel();
+  renderBackupBar();
   if (dom.cardDialog.open) syncCardModal();
+  if (dom.shareImportDialog?.open) syncShareImportModal();
+}
+
+function getMissingCardsForMaps(deckMaps) {
+  const totals = {};
+  for (const dm of deckMaps) {
+    for (const [id, q] of Object.entries(dm)) {
+      if (q > 0) totals[id] = (totals[id] || 0) + q;
+    }
+  }
+  const missing = [];
+  for (const [id, used] of Object.entries(totals)) {
+    const card = state.cardsById.get(String(id));
+    if (!card) continue;
+    const owned = getOwnedStock(id);
+    if (used > owned) missing.push({ card, missing: used - owned });
+  }
+  return missing.sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
+}
+
+function syncShareImportModal() {
+  const payload = state.pendingSharedPayload;
+  if (!payload || !dom.shareImportDialog) return;
+
+  const makePreviewBlock = (title, cardMap) => {
+    const clean = sanitizeCardMap(cardMap, 99);
+    const { mainCount, summonCount, totalPower } = getDeckCounts(clean);
+    const block = document.createElement('div');
+    block.className = 'share-preview-block';
+
+    const head = document.createElement('div');
+    head.className = 'share-preview-head';
+    const nameEl = document.createElement('span');
+    nameEl.textContent = title;
+    const metaEl = document.createElement('span');
+    metaEl.textContent = `Main ${mainCount}/16 · Summon ${summonCount} · Pwr ${totalPower}`;
+    head.append(nameEl, metaEl);
+
+    const listP = document.createElement('p');
+    listP.className = 'share-preview-cards';
+    const entries = Object.entries(clean)
+      .map(([id, qty]) => ({ card: state.cardsById.get(id), qty }))
+      .filter((e) => e.card && e.qty > 0)
+      .sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
+    listP.textContent = entries.length
+      ? entries.map((e) => `${e.qty}× ${e.card.name}`).join(', ')
+      : '—';
+
+    block.append(head, listP);
+    return { block, clean };
+  };
+
+  if (payload.format === 'bo3') {
+    dom.shareImportDesc.textContent = t('shareImportDescBo3', payload.seriesName);
+    const rendered = payload.decks.map((dm, idx) =>
+      makePreviewBlock(payload.deckNames[idx] || `Deck ${idx + 1}`, dm)
+    );
+    dom.shareImportPreview.replaceChildren(...rendered.map((r) => r.block));
+    const missing = getMissingCardsForMaps(rendered.map((r) => r.clean));
+    dom.shareImportFeasibility.hidden = false;
+    if (missing.length === 0) {
+      dom.shareImportFeasibility.classList.remove('is-missing');
+      dom.shareImportFeasibilityText.textContent = t('feasibilityOk');
+    } else {
+      dom.shareImportFeasibility.classList.add('is-missing');
+      const listStr =
+        missing.slice(0, 4).map((m) => `${m.missing}× ${m.card.name}`).join(', ') +
+        (missing.length > 4 ? ` (+${missing.length - 4})` : '');
+      const totalMissing = missing.reduce((s, m) => s + m.missing, 0);
+      dom.shareImportFeasibilityText.textContent = t('feasibilityMissing', totalMissing, listStr);
+    }
+  } else {
+    dom.shareImportDesc.textContent = t('shareImportDescStd', payload.name);
+    const { block, clean } = makePreviewBlock(payload.name, payload.cards);
+    dom.shareImportPreview.replaceChildren(block);
+    const missing = getMissingCardsForMaps([clean]);
+    dom.shareImportFeasibility.hidden = false;
+    if (missing.length === 0) {
+      dom.shareImportFeasibility.classList.remove('is-missing');
+      dom.shareImportFeasibilityText.textContent = t('feasibilityOk');
+    } else {
+      dom.shareImportFeasibility.classList.add('is-missing');
+      const listStr =
+        missing.slice(0, 4).map((m) => `${m.missing}× ${m.card.name}`).join(', ') +
+        (missing.length > 4 ? ` (+${missing.length - 4})` : '');
+      const totalMissing = missing.reduce((s, m) => s + m.missing, 0);
+      dom.shareImportFeasibilityText.textContent = t('feasibilityMissing', totalMissing, listStr);
+    }
+  }
+}
+
+function clearShareHash() {
+  if (location.hash.startsWith('#deck=')) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  }
+}
+
+function openShareImportModalIfNeeded() {
+  if (!state.pendingSharedPayload || !dom.shareImportDialog) return;
+  syncShareImportModal();
+  if (!dom.shareImportDialog.open) {
+    dom.shareImportDialog.showModal();
+  }
 }
 
 function bindEvents() {
   dom.langButtons.forEach((btn) => {
     btn.addEventListener('click', () => {
       state.lang = btn.dataset.lang;
-      localStorage.setItem(LANG_KEY, state.lang);
+      safeStorageSet(LANG_KEY, state.lang);
       renderAll();
     });
   });
@@ -2199,15 +2786,70 @@ function bindEvents() {
     });
   });
 
+  const openDeckSelectorMenu = (focusSelected = false) => {
+    renderDeckSelectorMenu();
+    dom.deckSelectorMenu.hidden = false;
+    dom.deckSelector.setAttribute('aria-expanded', 'true');
+    if (focusSelected) {
+      const target =
+        dom.deckSelectorMenu.querySelector('.deck-menu-row.is-selected .deck-menu-select-btn') ||
+        dom.deckSelectorMenu.querySelector('.deck-menu-select-btn');
+      target?.focus();
+    }
+  };
+
   dom.deckSelector.addEventListener('click', (e) => {
     e.stopPropagation();
-    const opening = dom.deckSelectorMenu.hidden;
-    if (opening) {
-      renderDeckSelectorMenu();
-      dom.deckSelectorMenu.hidden = false;
-      dom.deckSelector.setAttribute('aria-expanded', 'true');
-    } else {
+    if (dom.deckSelectorMenu.hidden) openDeckSelectorMenu(false);
+    else closeDeckSelectorMenu();
+  });
+
+  dom.deckSelector.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      openDeckSelectorMenu(true);
+    } else if (e.key === 'Escape' && !dom.deckSelectorMenu.hidden) {
+      e.preventDefault();
       closeDeckSelectorMenu();
+    }
+  });
+
+  dom.deckSelectorMenu.addEventListener('keydown', (e) => {
+    if (e.target.classList.contains('deck-inline-input')) return;
+    const selectBtns = [...dom.deckSelectorMenu.querySelectorAll('.deck-menu-select-btn')];
+    if (!selectBtns.length) return;
+    const curRow = e.target.closest('.deck-menu-row');
+    const rowSelectBtn = curRow?.querySelector('.deck-menu-select-btn');
+    const curIdx = selectBtns.indexOf(rowSelectBtn);
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeDeckSelectorMenu();
+      dom.deckSelector.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      const next = selectBtns[(curIdx + 1) % selectBtns.length] || selectBtns[0];
+      next.focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      const prev = selectBtns[(curIdx - 1 + selectBtns.length) % selectBtns.length] || selectBtns[0];
+      prev.focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      selectBtns[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      selectBtns[selectBtns.length - 1].focus();
+    } else if (e.key === 'ArrowRight') {
+      const editBtn = curRow?.querySelector('.deck-menu-edit-btn');
+      if (editBtn) {
+        e.preventDefault();
+        editBtn.focus();
+      }
+    } else if (e.key === 'ArrowLeft' && rowSelectBtn) {
+      e.preventDefault();
+      rowSelectBtn.focus();
     }
   });
 
@@ -2338,6 +2980,52 @@ function bindEvents() {
     dom.bo3TabButtons.forEach((b, i) => b.setAttribute('aria-expanded', String(i === idx)));
   };
 
+  dom.bo3SlotMenu.addEventListener('keydown', (e) => {
+    const enabledOpts = [...dom.bo3SlotMenu.querySelectorAll('.bo3-slot-option:not(:disabled)')];
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      const idxToFocus = openBo3SlotIdx ?? state.activeBo3Index;
+      closeBo3SlotMenu();
+      dom.bo3TabButtons[idxToFocus]?.focus();
+      return;
+    }
+    if (!enabledOpts.length) return;
+    const curIdx = enabledOpts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      enabledOpts[(curIdx + 1) % enabledOpts.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      enabledOpts[(curIdx - 1 + enabledOpts.length) % enabledOpts.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      enabledOpts[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      enabledOpts[enabledOpts.length - 1].focus();
+    }
+  });
+
+  dom.bo3TabButtons.forEach((tabBtn) => {
+    tabBtn.addEventListener('keydown', (e) => {
+      const idx = Number(tabBtn.dataset.deckIdx);
+      if (!state.deckCollapsed && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+        e.preventDefault();
+        state.activeBo3Index = idx;
+        renderAll();
+        openBo3SlotMenu(idx);
+        const firstOpt =
+          dom.bo3SlotMenu.querySelector('.bo3-slot-option.is-selected:not(:disabled)') ||
+          dom.bo3SlotMenu.querySelector('.bo3-slot-option:not(:disabled)');
+        firstOpt?.focus();
+      } else if (e.key === 'Escape' && !dom.bo3SlotMenu.hidden) {
+        e.preventDefault();
+        closeBo3SlotMenu();
+      }
+    });
+  });
+
   dom.btnColDiscord.addEventListener('click', async () => {
     await navigator.clipboard.writeText(formatDiscordText('collection'));
     const prev = dom.btnColDiscord.textContent;
@@ -2439,10 +3127,52 @@ function bindEvents() {
     dom.btnHeaderMenu.setAttribute('aria-expanded', 'false');
   };
 
+  const getHeaderMenuFocusables = () => [
+    ...dom.headerMenuPanel.querySelectorAll('button:not(:disabled), input:not(:disabled)'),
+  ];
+
   dom.btnHeaderMenu.addEventListener('click', (e) => {
     e.stopPropagation();
     const open = dom.headerMenuPanel.classList.toggle('is-open');
     dom.btnHeaderMenu.setAttribute('aria-expanded', String(open));
+  });
+
+  dom.btnHeaderMenu.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      dom.headerMenuPanel.classList.add('is-open');
+      dom.btnHeaderMenu.setAttribute('aria-expanded', 'true');
+      const items = getHeaderMenuFocusables();
+      (e.key === 'ArrowUp' ? items[items.length - 1] : items[0])?.focus();
+    } else if (e.key === 'Escape' && dom.headerMenuPanel.classList.contains('is-open')) {
+      e.preventDefault();
+      closeHeaderMenu();
+    }
+  });
+
+  dom.headerMenuPanel.addEventListener('keydown', (e) => {
+    if (!dom.headerMenuPanel.classList.contains('is-open')) return;
+    const items = getHeaderMenuFocusables();
+    if (!items.length) return;
+    const curIdx = items.indexOf(document.activeElement);
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeHeaderMenu();
+      dom.btnHeaderMenu.focus();
+    } else if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      items[(curIdx + 1) % items.length].focus();
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      items[(curIdx - 1 + items.length) % items.length].focus();
+    } else if (e.key === 'Home') {
+      e.preventDefault();
+      items[0].focus();
+    } else if (e.key === 'End') {
+      e.preventDefault();
+      items[items.length - 1].focus();
+    }
   });
 
   dom.headerMenuPanel.addEventListener('click', (e) => {
@@ -2458,17 +3188,70 @@ function bindEvents() {
   });
 
   dom.btnShare.addEventListener('click', async () => {
-    const payload = {
-      format: state.format,
-      decks: state.decks,
-      deckNames: state.deckNames,
-    };
-    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+    const encoded = encodeSharePayload();
     const url = `${location.origin}${location.pathname}#deck=${encoded}`;
-    history.replaceState(null, '', `#deck=${encoded}`);
     await navigator.clipboard.writeText(url);
     dom.btnShare.textContent = t('linkCopied');
     setTimeout(() => { dom.btnShare.textContent = t('btnShare'); }, 1800);
+  });
+
+  const dismissSharedPayload = () => {
+    state.pendingSharedPayload = null;
+    clearShareHash();
+    if (dom.shareImportDialog?.open) dom.shareImportDialog.close();
+  };
+
+  dom.btnCloseShareImport?.addEventListener('click', dismissSharedPayload);
+  dom.btnDismissShare?.addEventListener('click', dismissSharedPayload);
+  dom.shareImportDialog?.addEventListener('close', () => {
+    if (state.pendingSharedPayload) {
+      state.pendingSharedPayload = null;
+      clearShareHash();
+    }
+  });
+
+  dom.btnAcceptShare?.addEventListener('click', () => {
+    const payload = state.pendingSharedPayload;
+    if (!payload) return;
+    if (payload.format === 'bo3') {
+      const newId = `bo3_${Date.now()}`;
+      state.bo3Library.push({
+        id: newId,
+        name: sanitizeName(payload.seriesName, `${t('newBo3Base')} ${state.bo3Library.length + 1}`),
+        decks: payload.decks.map((dm) => sanitizeCardMap(dm, 99)),
+        deckNames: payload.deckNames.map((n, i) => sanitizeName(n, `Deck ${i + 1}`)),
+        sourceIds: [null, null, null],
+      });
+      state.activeBo3LibraryId = newId;
+      state.activeBo3Index = 0;
+      state.deckFormat = 'bo3';
+      state.format = 'bo3';
+    } else {
+      const newId = `deck_${Date.now()}`;
+      state.library.push({
+        id: newId,
+        name: sanitizeName(payload.name, `${t('newDeckBase')} ${state.library.length + 1}`),
+        cards: sanitizeCardMap(payload.cards, 99),
+      });
+      state.activeLibraryId = newId;
+      state.deckFormat = 'standard';
+      state.format = 'standard';
+    }
+    state.pendingSharedPayload = null;
+    clearShareHash();
+    saveState();
+    renderAll();
+    if (dom.shareImportDialog?.open) dom.shareImportDialog.close();
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (location.hash.startsWith('#deck=')) {
+      const parsed = parseShareHash(location.hash);
+      if (parsed) {
+        state.pendingSharedPayload = parsed;
+        openShareImportModalIfNeeded();
+      }
+    }
   });
 
   dom.modalBtnAdd.addEventListener('click', () => {
@@ -2481,13 +3264,31 @@ function bindEvents() {
   dom.modalBtnNext.addEventListener('click', () => navigateModal(1));
 
   document.addEventListener('keydown', (e) => {
-    if (!dom.cardDialog.open) return;
-    if (e.key === 'ArrowLeft') {
-      e.preventDefault();
-      navigateModal(-1);
-    } else if (e.key === 'ArrowRight') {
-      e.preventDefault();
-      navigateModal(1);
+    if (dom.cardDialog.open) {
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        navigateModal(-1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        navigateModal(1);
+      }
+      return;
+    }
+    if (e.key === 'Escape') {
+      if (document.body.classList.contains('is-mobile-menu-open')) {
+        e.preventDefault();
+        setMobileOverlay(null);
+        dom.btnMobileMenu?.focus();
+      } else if (document.body.classList.contains('is-mobile-deck-open')) {
+        e.preventDefault();
+        setMobileOverlay(null);
+        dom.btnMobileDeck?.focus();
+      } else if (dom.filtersDrawer.classList.contains('is-open')) {
+        e.preventDefault();
+        dom.filtersDrawer.classList.remove('is-open');
+        dom.btnToggleFilters.setAttribute('aria-expanded', 'false');
+        dom.btnToggleFilters?.focus();
+      }
     }
   });
 
@@ -2506,12 +3307,12 @@ function bindEvents() {
 
   dom.toggleCompactCards.addEventListener('change', (e) => {
     state.compactCards = e.target.checked;
-    localStorage.setItem(COMPACT_CARDS_KEY, String(state.compactCards));
+    safeStorageSet(COMPACT_CARDS_KEY, String(state.compactCards));
     renderCatalog();
   });
   dom.btnToggleDeck.addEventListener('click', () => {
     state.deckCollapsed = !state.deckCollapsed;
-    localStorage.setItem(DECK_COLLAPSED_KEY, String(state.deckCollapsed));
+    safeStorageSet(DECK_COLLAPSED_KEY, String(state.deckCollapsed));
     renderDeckPanel();
     if (document.body.classList.contains('is-controls-compact')) {
       syncCompactMetrics(!state.deckView);
@@ -2583,7 +3384,7 @@ function bindEvents() {
 
   const setMobileSnap = (snap) => {
     state.mobileSnap = snap;
-    localStorage.setItem(MOBILE_SNAP_KEY, String(state.mobileSnap));
+    safeStorageSet(MOBILE_SNAP_KEY, String(state.mobileSnap));
     document.body.classList.toggle('is-mobile-snap', state.mobileSnap);
     dom.toggleMobileSnap.checked = state.mobileSnap;
     dom.btnMobileGrid.classList.toggle('is-active-view', !state.mobileSnap);
@@ -2594,6 +3395,9 @@ function bindEvents() {
   dom.btnMobileGrid.addEventListener('click', () => setMobileSnap(!state.mobileSnap));
 
   const buildExportPayload = (scope) => {
+    syncLibraryToStandard();
+    syncBo3LibraryToActive();
+    syncCollectionsToMain();
     if (scope === 'active-deck') {
       if (state.format === 'bo3') {
         return {
@@ -2612,16 +3416,20 @@ function bindEvents() {
         type: 'decks',
         activeLibraryId: state.activeLibraryId,
         library: state.library,
+        activeBo3LibraryId: state.activeBo3LibraryId,
+        bo3Library: state.bo3Library,
         bo3: state.decks.bo3,
         deckNames: state.deckNames,
       };
     }
     if (scope === 'collection') {
+      const colObj =
+        state.activeCollectionView.startsWith('__') ? getMainCollection() : getActiveCollectionObj();
       return {
         schemaVersion: 2,
         type: 'collection',
-        name: state.deckNames.collection,
-        collection: state.decks.collection,
+        name: colObj.name,
+        collection: colObj.cards,
       };
     }
     return {
@@ -2629,6 +3437,10 @@ function bindEvents() {
       exportedAt: new Date().toISOString(),
       activeLibraryId: state.activeLibraryId,
       library: state.library,
+      activeBo3LibraryId: state.activeBo3LibraryId,
+      bo3Library: state.bo3Library,
+      activeCollectionView: state.activeCollectionView,
+      collections: state.collections,
       bo3: state.decks.bo3,
       collection: state.decks.collection,
       deckNames: state.deckNames,
@@ -2647,61 +3459,125 @@ function bindEvents() {
   };
 
   const mergeCollectionMaps = (target, incoming) => {
-    for (const [id, qty] of Object.entries(incoming)) {
-      const n = Number(qty) || 0;
-      if (n > 0) target[String(id)] = (target[String(id)] || 0) + n;
+    const cleanIncoming = sanitizeCardMap(incoming, 999);
+    for (const [id, qty] of Object.entries(cleanIncoming)) {
+      target[id] = Math.min(999, (target[id] || 0) + qty);
     }
   };
 
+  const applyImportedCollectionMap = (incomingMap, mergeCol, optName) => {
+    const mainCol = getMainCollection();
+    const clean = sanitizeCardMap(incomingMap, 999);
+    if (mergeCol) mergeCollectionMaps(mainCol.cards, clean);
+    else mainCol.cards = clean;
+    if (optName) mainCol.name = sanitizeName(optName, mainCol.name);
+    syncCollectionsToMain();
+  };
+
   const applyImportedJson = (parsed, fromFile = false) => {
+    if (!isPlainObject(parsed)) {
+      dom.ioFeedback.textContent = t('fbImportBadSchema');
+      return;
+    }
     const mergeCol = dom.ioImportMode.value === 'merge';
     let applied = false;
 
-    if (parsed.type === 'collection' && parsed.collection && typeof parsed.collection === 'object') {
-      if (mergeCol) mergeCollectionMaps(state.decks.collection, parsed.collection);
-      else state.decks.collection = { ...parsed.collection };
-      if (parsed.name) state.deckNames.collection = parsed.name;
+    if (parsed.type === 'collection' && isPlainObject(parsed.collection)) {
+      applyImportedCollectionMap(parsed.collection, mergeCol, parsed.name);
       applied = true;
-    } else if (parsed.type === 'deck' && parsed.cards && typeof parsed.cards === 'object') {
+    } else if (parsed.type === 'deck' && isPlainObject(parsed.cards)) {
+      const cleanCards = sanitizeCardMap(parsed.cards, 99);
       if (state.format === 'bo3') {
-        state.decks.bo3[state.activeBo3Index] = { ...parsed.cards };
-        if (parsed.name) state.deckNames.bo3[state.activeBo3Index] = parsed.name;
+        const series = getActiveBo3Series();
+        series.decks[state.activeBo3Index] = cleanCards;
+        if (parsed.name) {
+          series.deckNames[state.activeBo3Index] = sanitizeName(
+            parsed.name,
+            series.deckNames[state.activeBo3Index]
+          );
+        }
+        syncBo3LibraryToActive();
       } else {
         const newId = `deck_${Date.now()}`;
         state.library.push({
           id: newId,
-          name: parsed.name || `${t('newDeckBase')} ${state.library.length + 1}`,
-          cards: { ...parsed.cards },
+          name: sanitizeName(parsed.name, `${t('newDeckBase')} ${state.library.length + 1}`),
+          cards: cleanCards,
         });
         state.activeLibraryId = newId;
+        syncLibraryToStandard();
       }
       applied = true;
     } else if (Array.isArray(parsed.library) && parsed.library.length > 0) {
-      state.library = parsed.library;
-      state.activeLibraryId = parsed.activeLibraryId && parsed.library.some((d) => d.id === parsed.activeLibraryId)
-        ? parsed.activeLibraryId
-        : parsed.library[0].id;
-      if (Array.isArray(parsed.bo3) && parsed.bo3.length === 3) state.decks.bo3 = parsed.bo3;
-      if (parsed.collection && typeof parsed.collection === 'object') {
-        if (mergeCol) mergeCollectionMaps(state.decks.collection, parsed.collection);
-        else state.decks.collection = { ...parsed.collection };
+      const cleanLib = sanitizeLibraryArray(parsed.library);
+      if (cleanLib) {
+        state.library = cleanLib;
+        state.activeLibraryId =
+          typeof parsed.activeLibraryId === 'string' && cleanLib.some((d) => d.id === parsed.activeLibraryId)
+            ? parsed.activeLibraryId
+            : cleanLib[0].id;
+
+        const cleanBo3 = sanitizeBo3LibraryArray(parsed.bo3Library);
+        if (cleanBo3) {
+          state.bo3Library = cleanBo3;
+          state.activeBo3LibraryId =
+            typeof parsed.activeBo3LibraryId === 'string' && cleanBo3.some((b) => b.id === parsed.activeBo3LibraryId)
+              ? parsed.activeBo3LibraryId
+              : cleanBo3[0].id;
+        } else if (Array.isArray(parsed.bo3) && parsed.bo3.length === 3) {
+          state.bo3Library[0].decks = parsed.bo3.map((m) => sanitizeCardMap(m, 99));
+          if (Array.isArray(parsed.deckNames?.bo3)) {
+            state.bo3Library[0].deckNames = [0, 1, 2].map((i) =>
+              sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
+            );
+          }
+        }
+
+        const cleanCols = sanitizeCollectionsArray(parsed.collections);
+        if (cleanCols && !mergeCol) {
+          state.collections = cleanCols;
+          state.activeCollectionView = 'main';
+        } else if (isPlainObject(parsed.collection)) {
+          applyImportedCollectionMap(parsed.collection, mergeCol, parsed.deckNames?.collection);
+        } else if (cleanCols && mergeCol) {
+          const incomingMain = cleanCols.find((c) => c.id === 'main') || cleanCols[0];
+          if (incomingMain) applyImportedCollectionMap(incomingMain.cards, true);
+        }
+
+        syncLibraryToStandard();
+        syncBo3LibraryToActive();
+        syncCollectionsToMain();
+        applied = true;
       }
-      if (parsed.deckNames) state.deckNames = { ...state.deckNames, ...parsed.deckNames };
-      applied = true;
     } else {
-      const decksObj = parsed.decks || parsed;
-      if (decksObj.standard && Array.isArray(decksObj.bo3) && decksObj.bo3.length === 3) {
-        state.library[0].cards = { ...decksObj.standard };
-        state.activeLibraryId = state.library[0].id;
-        state.decks.bo3 = decksObj.bo3;
-        if (decksObj.collection && typeof decksObj.collection === 'object') {
-          if (mergeCol) mergeCollectionMaps(state.decks.collection, decksObj.collection);
-          else state.decks.collection = { ...decksObj.collection };
+      const decksObj = isPlainObject(parsed.decks) ? parsed.decks : parsed;
+      const hasStd = isPlainObject(decksObj.standard);
+      const hasBo3 = Array.isArray(decksObj.bo3) && decksObj.bo3.length === 3;
+      const hasCol = isPlainObject(decksObj.collection);
+
+      if (hasStd || hasBo3 || hasCol) {
+        if (hasStd) {
+          state.library[0].cards = sanitizeCardMap(decksObj.standard, 99);
+          state.activeLibraryId = state.library[0].id;
+          if (parsed.deckNames?.standard) {
+            state.library[0].name = sanitizeName(parsed.deckNames.standard, state.library[0].name);
+          }
         }
-        if (parsed.deckNames) {
-          state.deckNames = { ...state.deckNames, ...parsed.deckNames };
-          if (parsed.deckNames.standard) state.library[0].name = parsed.deckNames.standard;
+        if (hasBo3) {
+          const series = getActiveBo3Series();
+          series.decks = decksObj.bo3.map((m) => sanitizeCardMap(m, 99));
+          if (Array.isArray(parsed.deckNames?.bo3)) {
+            series.deckNames = [0, 1, 2].map((i) =>
+              sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
+            );
+          }
         }
+        if (hasCol) {
+          applyImportedCollectionMap(decksObj.collection, mergeCol, parsed.deckNames?.collection);
+        }
+        syncLibraryToStandard();
+        syncBo3LibraryToActive();
+        syncCollectionsToMain();
         applied = true;
       }
     }
@@ -2714,6 +3590,20 @@ function bindEvents() {
       dom.ioFeedback.textContent = t('fbImportBadSchema');
     }
   };
+
+  const triggerProfileBackupDownload = () => {
+    const jsonText = JSON.stringify(buildExportPayload('full'), null, 2);
+    const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `stcg-ragnarok-full-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+    recordJsonExportTimestamp();
+  };
+
+  dom.btnQuickBackup?.addEventListener('click', triggerProfileBackupDownload);
 
   dom.btnIo.addEventListener('click', () => {
     refreshIoTextarea();
@@ -2742,13 +3632,23 @@ function bindEvents() {
     a.download = `stcg-ragnarok-${dom.ioScope.value}-${new Date().toISOString().slice(0, 10)}.${ext}`;
     a.click();
     URL.revokeObjectURL(url);
+    if (!isDiscord) recordJsonExportTimestamp();
   });
 
   dom.inputImportFile.addEventListener('change', async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > MAX_IMPORT_BYTES) {
+      dom.ioFeedback.textContent = t('fbImportTooLarge');
+      e.target.value = '';
+      return;
+    }
     try {
       const text = await file.text();
+      if (text.length > MAX_IMPORT_BYTES) {
+        dom.ioFeedback.textContent = t('fbImportTooLarge');
+        return;
+      }
       dom.ioFormat.value = 'json';
       dom.ioTextarea.value = text;
       applyImportedJson(JSON.parse(text), true);
@@ -2760,8 +3660,13 @@ function bindEvents() {
   });
 
   dom.btnImportJson.addEventListener('click', () => {
+    const rawText = dom.ioTextarea.value;
+    if (rawText.length > MAX_IMPORT_BYTES) {
+      dom.ioFeedback.textContent = t('fbImportTooLarge');
+      return;
+    }
     try {
-      applyImportedJson(JSON.parse(dom.ioTextarea.value), false);
+      applyImportedJson(JSON.parse(rawText), false);
     } catch {
       dom.ioFeedback.textContent = t('fbImportSyntax');
     }
@@ -2791,10 +3696,20 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.cards = await res.json();
     state.cardsById = new Map(state.cards.map((c) => [String(c.id), c]));
+    purgeUnknownCardIdsInState();
     renderAll();
+    openShareImportModalIfNeeded();
   } catch (err) {
     dom.resultsCount.textContent = 'Error loading cards.json';
-    dom.grid.innerHTML = `<p>Unable to load <code>${CARDS_URL}</code> (${err.message}).</p>`;
+    const errP = document.createElement('p');
+    const codeEl = document.createElement('code');
+    codeEl.textContent = CARDS_URL;
+    errP.append(
+      document.createTextNode('Unable to load '),
+      codeEl,
+      document.createTextNode(` (${err instanceof Error ? err.message : String(err)}).`)
+    );
+    dom.grid.replaceChildren(errP);
   }
 }
 

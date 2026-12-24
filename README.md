@@ -1,6 +1,6 @@
-# STCG: Ragnarok — Card Browser & Deck Builder
+# STCG: Ragnarok — Card Browser & Deck Builder (`v0.2.1`)
 
-An unofficial, zero-dependency web application to browse all **120 cards** of **STCG: Ragnarok (*Dragon's Crystal*)** and build valid decks for **Standard** and **BO3 Competition** formats.
+An unofficial, zero-dependency, offline-ready web application to browse all **120 cards** of **STCG: Ragnarok (*Dragon's Crystal*)**, manage your card collection, and build valid decks for **Standard** and **BO3 Competition** formats.
 
 - **Live Demo:** [https://stcg.michel.re/](https://stcg.michel.re/)
 - **Official Game Website:** [https://s-tcg.com/](https://s-tcg.com/)
@@ -11,21 +11,21 @@ An unofficial, zero-dependency web application to browse all **120 cards** of **
 ## Features
 
 - **Bilingual Interface (EN / FR):** English by default with instant switching to French (persisted in `localStorage`).
-- **Complete 120-Card Catalog (`data/cards.json`):**
-  - Official card codes (`RD: 001` – `RD: 108` + `.1` variants), initial power (`0`–`8`), rank (`1`–`3`, `Replace`, `Summon`), rarity (`Common` / `Legend`), skill text, and 5×5 effect zones in relative coordinates `(-2..+2)`.
+- **100% Self-Hosted & Offline-Ready Assets:**
+  - All **120 official `1st EDITION` card visuals** served locally in optimized `.webp` (`assets/cards/`) alongside self-hosted `Material Symbols Outlined` (`assets/fonts/`), with zero external runtime CDN dependencies.
+- **Reconciled 120-Card Dataset (`data/cards.json`):**
+  - Official card codes (`RD: 001` – `RD: 108` + `.1` variants), 5-digit hardware IDs (`numeric_id`), 16-bit Little-Endian NFC hex codes (`nfc_hex`), voice/SFX references (`voice_line`), initial power (`0`–`8`), rank (`1`–`3`, `Replace`, `Summon`), rarity (`Common` / `Legend`), skill text, and 5×5 relative effect zones `(-2..+2)`.
 - **Advanced Filtering & Sorting:**
-  - Search by card name, `RD` code, or skill text.
-  - Filter by **Rank / Type**, **Rarity**, **Initial Power**, and **Skill Keyword** (`Buff`, `Debuff`, `Shield`, `Bless / Dragonform`, `Eliminate / Destroy`, `Replace`, `Increase Ranks`, `Siphon / Drain`, `Return Damage`, `While in play`).
-  - Sort by `RD` code, name, power, rarity, or rank.
-- **Rule-Enforced Deck Builder:**
-  - **Standard (1 Deck):** Enforces a **16-card Main Deck** (max 2 copies per *Common*, max 1 copy per *Legend*) plus an unlimited separate **Summon Deck**.
-  - **BO3 Competition (3 Decks):** Manages 3 distinct 16-card decks, prevents duplicate decks, and enforces global BO3 limits (max 4 *Common* / max 2 *Legend* across all 3 decks).
-  - **Auto-Summon Management:** Toggle to hide the 16 *Summon* cards (golden pentagram) from the main catalog and automatically add/remove linked *Summon* cards when their base card is added or removed from the deck.
-  - **Rank Curve & Turn-1 Check:** Live bar chart (`R1`, `R2`, `R3`, `Rep`, `Sum`) with a warning if no Rank 1 card is included.
-- **Sharing & Export:**
-  - **Share Link:** Encodes your deck(s) into a shareable `#deck=...` URL.
-  - **Discord Export:** Copies a formatted Markdown decklist ready to paste on Discord.
-  - **JSON Import / Export:** Back up or restore your decks, plus automatic `localStorage` persistence.
+  - Search by card name, `RD` code, 5-digit ID, NFC hex code, or skill text.
+  - Filter by **Rank / Type**, **Rarity**, **Initial Power**, **Skill Keyword**, and **Collection Readiness / Surplus**.
+- **Multi-Deck, Multi-BO3 & Collection Manager:**
+  - **Standard Library:** Create, duplicate, rename, and validate multiple **16-card Main Decks** (max 2 *Common*, max 1 *Legend*) + separate **Summon Deck** with automatic linked-summon management.
+  - **BO3 Series:** Build multiple 3-deck tournament lineups with anti-duplicate deck locking and global BO3 copy limits (max 4 *Common* / max 2 *Legend* across 3 decks).
+  - **Collection Tracking & Feasibility:** Track owned card quantities, filter *Missing Cards* and *Trade Surplus* automatically, cap deckbuilding to owned stock, and check real-time deck buildability against your collection.
+- **Safe Sharing, Backup & Security:**
+  - **Non-Destructive Share Link (`#deck=v2....`):** Preview shared Standard decks or BO3 series (including collection feasibility) and import them into your library in one click without overwriting local data.
+  - **1-Click `.json` Backup Indicator & Discord Export:** Track your last local `.json` backup, export/merge strictly sanitized JSON profiles (`≤ 512 KB`), or copy formatted Discord lists.
+  - **RGAA 4.1 / WCAG 2.1 AA & CSP Hardening:** WCAG AA dark/light contrast ratios (`≥ 4.5:1`), full keyboard navigation across menus/modals, skip-links, `prefers-reduced-motion` support, and a production `.htaccess` with strict `'self'` `Content-Security-Policy`.
 
 ---
 
@@ -33,11 +33,15 @@ An unofficial, zero-dependency web application to browse all **120 cards** of **
 
 ```text
 .
-├── index.html        # Semantic layout, filters, deck panel, native <dialog> modals
-├── styles.css        # Responsive layout, automatic light/dark theme
-├── app.js            # Filtering, deck validation, auto-summon, i18n (EN/FR), URL sharing
+├── index.html        # Semantic SPA layout, skip-links, native <dialog> modals (?v=0.2.1)
+├── styles.css        # Light/dark AA theme, 5-col desktop grid, mobile scroll-snap & touch targets
+├── app.js            # State v2, validation, collections, sanitized I/O, Share Link v2, i18n (EN/FR)
+├── .htaccess         # Apache / o2switch CSP ('self'), security headers, compression & cache rules
+├── assets/
+│   ├── cards/        # 120 local WebP card visuals (001.webp .. 108.webp)
+│   └── fonts/        # Self-hosted Material Symbols Outlined (.woff2)
 ├── data/
-│   └── cards.json    # 120 cards metadata, skills, and relative effect zones
+│   └── cards.json    # 120 reconciled cards (stats, skills, zones, numeric_id, nfc_hex, voice_line)
 └── LICENSE
 ```
 
@@ -45,7 +49,7 @@ An unofficial, zero-dependency web application to browse all **120 cards** of **
 
 ## Run Locally
 
-Because the app fetches `./data/cards.json`, serve the folder over HTTP (opening `file://` directly is blocked by browser CORS policies):
+Serve the folder over HTTP:
 
 ```sh
 python3 -m http.server 8080
@@ -55,7 +59,7 @@ Then open `http://localhost:8080/`.
 
 ## Deployment
 
-This is a 100% static site (`HTML` / `CSS` / `ES Modules`). Upload the contents of this repository to any static host (GitHub Pages, Netlify, Cloudflare Pages, o2switch, etc.) with **HTTPS** enabled so clipboard sharing works across all browsers.
+Upload the contents of this repository (including `.htaccess` and `assets/`) to any static HTTPS host (o2switch, GitHub Pages, Cloudflare Pages, Netlify).
 
 ---
 
