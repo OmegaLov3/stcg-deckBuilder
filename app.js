@@ -534,7 +534,7 @@ const state = {
   format: 'standard',
   deckFormat: 'standard',
   deckView: false,
-  deckCollapsed: false,
+  deckCollapsed: true,
   compactCards: true,
   mobileSnap: true,
   activeBo3Index: 0,
@@ -1003,7 +1003,8 @@ function loadState() {
   if (savedLang === 'en' || savedLang === 'fr') {
     state.lang = savedLang;
   }
-  state.deckCollapsed = safeStorageGet(DECK_COLLAPSED_KEY) === 'true';
+  const savedCollapsed = safeStorageGet(DECK_COLLAPSED_KEY);
+  state.deckCollapsed = savedCollapsed !== null ? savedCollapsed === 'true' : true;
   const savedCompact = safeStorageGet(COMPACT_CARDS_KEY);
   if (savedCompact !== null) state.compactCards = savedCompact === 'true';
   const savedSnap = safeStorageGet(MOBILE_SNAP_KEY);
@@ -1658,7 +1659,7 @@ function formatZoneCoords(zone) {
       if (cell.capture) tags.push('Capture');
       if (cell.effect === 'buff') tags.push('Buff');
       if (cell.effect === 'debuff') tags.push('Debuff');
-      if (cell.crystal) tags.push('Crystal');
+      if (cell.crystal) tags.push('Blessing');
       return `(${dx}, ${dy}) : ${tags.join(' + ')}`;
     })
     .join('  |  ');
@@ -2475,31 +2476,43 @@ function syncCardModal() {
 
   const bType = document.createElement('span');
   bType.className = 'badge';
-  if (card.type.includes('replace')) bType.appendChild(makeIcon('autorenew'));
-  if (card.type.includes('summon')) bType.appendChild(makeIcon('star'));
-  bType.appendChild(document.createTextNode(formatTypeLabel(card.type)));
+  bType.title = formatTypeLabel(card.type);
+  bType.setAttribute('aria-label', formatTypeLabel(card.type));
+  if (card.type === '1' || card.type === '2' || card.type === '3') {
+    bType.classList.add('badge-rank-spheres');
+    const activeCount = Number(card.type);
+    for (let i = 0; i < 3; i += 1) {
+      const dot = document.createElement('span');
+      dot.className = `modal-rank-dot${i < activeCount ? ' is-active' : ''}`;
+      dot.setAttribute('aria-hidden', 'true');
+      bType.appendChild(dot);
+    }
+  } else if (card.type === 'replace') {
+    bType.append(makeIcon('autorenew'), document.createTextNode(t('optRep')));
+  } else if (card.type === 'replace summon') {
+    bType.append(makeIcon('autorenew'), makeIcon('star'), document.createTextNode(t('optRep')));
+  } else {
+    const activeCount = parseInt(card.type, 10) || 0;
+    bType.classList.add('badge-rank-spheres');
+    for (let i = 0; i < 3; i += 1) {
+      const dot = document.createElement('span');
+      dot.className = `modal-rank-dot${i < activeCount ? ' is-active' : ''}`;
+      dot.setAttribute('aria-hidden', 'true');
+      bType.appendChild(dot);
+    }
+    bType.appendChild(makeIcon('star'));
+  }
 
   const bPower = document.createElement('span');
   bPower.className = 'badge';
+  bPower.title = t('initPowerTip', card.power);
   bPower.append(makeIcon('bolt'), document.createTextNode(String(card.power)));
 
   const bRarity = document.createElement('span');
   bRarity.className = `badge ${legend ? 'badge-legend' : 'badge-common'}`;
   bRarity.textContent = legend ? t('legendLabel') : t('commonLabel');
 
-  const bDeck = document.createElement('span');
-  bDeck.className = `badge${isSummon(card) ? ' badge-summon' : ''}`;
-  bDeck.textContent = isSummon(card) ? 'Summon Deck' : 'Main Deck';
-
-  const badgeNodes = [bType, bPower, bRarity, bDeck];
-  if (card.nfc_hex) {
-    const bNfc = document.createElement('span');
-    bNfc.className = 'badge';
-    bNfc.append(makeIcon('nfc'), document.createTextNode(`NFC ${card.nfc_hex}`));
-    if (card.numeric_id) bNfc.title = `ID ${card.numeric_id} • NFC Little-Endian ${card.nfc_hex}`;
-    badgeNodes.push(bNfc);
-  }
-  dom.modalBadges.replaceChildren(...badgeNodes);
+  dom.modalBadges.replaceChildren(bType, bPower, bRarity);
   dom.modalSkill.textContent = card.skill;
   dom.modalZone.textContent = formatZoneCoords(card.zone);
   const linkedNames = (card.linked_summons || [])
