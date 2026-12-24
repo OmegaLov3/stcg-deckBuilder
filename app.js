@@ -3326,56 +3326,12 @@ function bindEvents() {
   dom.btnToggleDeck.addEventListener('click', () => {
     state.deckCollapsed = !state.deckCollapsed;
     safeStorageSet(DECK_COLLAPSED_KEY, String(state.deckCollapsed));
-    if (state.deckCollapsed) {
-      document.body.classList.remove('is-controls-compact');
-      document.documentElement.style.removeProperty('--toolbar-hold');
-    }
+    document.body.classList.remove('is-controls-compact');
+    document.documentElement.style.removeProperty('--toolbar-hold');
     renderDeckPanel();
-    if (!state.deckCollapsed && document.body.classList.contains('is-controls-compact')) {
-      syncCompactMetrics(!state.deckView);
-    }
   });
 
-  // Scroll compression for controls (only needed when deck sidebar is expanded; collapsed bars are pure sticky)
-  let scrollTicking = false;
-  window.addEventListener('scroll', () => {
-    if (scrollTicking) return;
-    scrollTicking = true;
-    requestAnimationFrame(() => {
-      if (suppressScrollCompact) {
-        scrollTicking = false;
-        return;
-      }
-      const body = document.body;
-      if (state.deckCollapsed) {
-        if (body.classList.contains('is-controls-compact')) {
-          body.classList.remove('is-controls-compact');
-          document.documentElement.style.removeProperty('--toolbar-hold');
-        }
-        scrollTicking = false;
-        return;
-      }
-      const gridTop = dom.grid.getBoundingClientRect().top;
-      const isCompact = body.classList.contains('is-controls-compact');
-      const canScrollEnough = document.documentElement.scrollHeight - window.innerHeight >= 100;
-      if (!isCompact && gridTop <= 104 && !state.deckView) {
-        syncCompactMetrics(true);
-        body.classList.add('is-controls-compact');
-      } else if (isCompact && gridTop >= 112 && (!state.deckView || canScrollEnough)) {
-        body.classList.remove('is-controls-compact');
-        document.documentElement.style.removeProperty('--toolbar-hold');
-        dom.filtersDrawer.classList.remove('is-open');
-        dom.btnToggleFilters.setAttribute('aria-expanded', 'false');
-      }
-
-      scrollTicking = false;
-    });
-  }, { passive: true });
-
   window.addEventListener('resize', () => {
-    if (document.body.classList.contains('is-controls-compact')) {
-      syncCompactMetrics(!state.deckView);
-    }
     syncMobileMenuOffset();
   }, { passive: true });
 

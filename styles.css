@@ -430,11 +430,38 @@ button:disabled {
 
 /* When deck panel is collapsed on desktop: toolbar + collapsed deck sit on top row, 5-col cards below */
 @media (min-width: 901px) {
+  .workspace {
+    padding-top: 0;
+  }
+
+  .workspace .toolbar,
+  .workspace .deck-panel {
+    position: sticky;
+    top: 46px;
+    z-index: 20;
+    border: 1px solid var(--border-subtle);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
+    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+    backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  }
+
+  .workspace:not(.is-deck-collapsed) .toolbar {
+    margin: 0 0 1rem;
+    padding: 0.48rem 0.65rem;
+  }
+
+  .workspace:not(.is-deck-collapsed) .deck-panel {
+    margin: 0;
+    padding: 0.48rem 0.85rem 0.85rem;
+    max-height: calc(100dvh - 54px);
+  }
+
   .workspace.is-deck-collapsed {
     grid-template-columns: calc(60% - 4px) calc(40% - 4px);
     grid-template-rows: auto 1fr;
     gap: 1rem 8px;
-    padding-top: 0;
   }
 
   .workspace.is-deck-collapsed .catalog-panel {
@@ -443,18 +470,9 @@ button:disabled {
 
   .workspace.is-deck-collapsed .toolbar,
   .workspace.is-deck-collapsed .deck-panel {
-    position: sticky;
-    top: 46px;
-    z-index: 20;
     margin: 0;
     align-self: start;
     padding: 0.48rem 0.65rem;
-    border: 1px solid var(--border-subtle);
-    border-top: 0;
-    border-radius: 0 0 10px 10px;
-    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
   }
 
   .workspace.is-deck-collapsed .toolbar {
@@ -522,6 +540,7 @@ button:disabled {
     margin-top: 0.15rem;
     padding-top: 0.55rem;
     border-top: 1px solid var(--border-subtle);
+    background-color: transparent;
   }
 
   .workspace.is-deck-collapsed .cards-grid {
@@ -577,45 +596,6 @@ button:disabled {
 
   #card-dialog .modal-nav {
     flex-shrink: 0;
-  }
-
-  /* Deeper scroll (when deck panel is expanded): sticky/fixed toolbar under header */
-  body.is-controls-compact .workspace:not(.is-deck-collapsed) .cards-grid {
-    margin-top: var(--toolbar-hold, 0px);
-  }
-
-  body.is-controls-compact .workspace:not(.is-deck-collapsed) .toolbar {
-    position: fixed;
-    top: 46px;
-    left: var(--tb-left, 24px);
-    width: var(--tb-width, 842px);
-    z-index: 20;
-    padding: 0.45rem 0.65rem;
-    margin: 0;
-    border: 1px solid var(--border-subtle);
-    border-top: 0;
-    border-radius: 0 0 10px 10px;
-    background-color: color-mix(in srgb, var(--bg-surface) 92%, transparent);
-    backdrop-filter: blur(10px);
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
-    justify-content: center;
-  }
-
-  body.is-controls-compact .toolbar .search-wrap input {
-    padding: 0 0.65rem;
-    font-size: 0.85rem;
-  }
-
-  body.is-controls-compact .toolbar .filters-drawer.is-open {
-    display: flex;
-    position: static;
-    margin-top: 0.15rem;
-    padding: 0.55rem 0 0.15rem;
-    border: 0;
-    border-top: 1px solid var(--border-subtle);
-    border-radius: 0;
-    box-shadow: none;
-    background-color: transparent;
   }
 }
 
