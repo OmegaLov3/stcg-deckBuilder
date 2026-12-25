@@ -1,4 +1,4 @@
-# STCG: Ragnarok — Card Browser & Deck Builder (`v0.2.1`)
+# STCG: Ragnarok — Card Browser & Deck Builder (`v0.3`)
 
 An unofficial, zero-dependency, offline-ready web application to browse all **120 cards** of **STCG: Ragnarok (*Dragon's Crystal*)**, manage your card collection, and build valid decks for **Standard** and **BO3 Competition** formats.
 
@@ -20,7 +20,9 @@ An unofficial, zero-dependency, offline-ready web application to browse all **12
   - Filter by **Rank / Type**, **Rarity**, **Initial Power**, **Skill Keyword**, and **Collection Readiness / Surplus**.
 - **Multi-Deck, Multi-BO3 & Collection Manager:**
   - **Standard Library:** Create, duplicate, rename, and validate multiple **16-card Main Decks** (max 2 *Common*, max 1 *Legend*) + separate **Summon Deck** with automatic linked-summon management.
-  - **BO3 Series:** Build multiple 3-deck tournament lineups with anti-duplicate deck locking and global BO3 copy limits (max 4 *Common* / max 2 *Legend* across 3 decks).
+  - **4 Official Starter Decks (`data/starters.json`):** Preview *Odin*, *Thor*, *Blessing*, and *Dragon Knights* in Standard (read-only until duplicated into your library), load them directly into BO3 slots, or toggle their visibility from the Menu.
+  - **5×5 Effect Zone Matrix & Interactive Rules:** Inspect card effect zones visually in `#card-dialog` (double-coded icons + colors + `sr-only` summary), explore the 4-tab Rules & Interactive Keyword Glossary modal, and follow the 5-step Guided Onboarding tour (EN/FR).
+  - **BO3 Series & Triptych View:** Build multiple 3-deck tournament lineups with anti-duplicate deck locking, global BO3 copy limits (max 4 *Common* / max 2 *Legend* across 3 decks), and a 3-column Triptych overview modal.
   - **Collection Tracking & Feasibility:** Track owned card quantities, filter *Missing Cards* and *Trade Surplus* automatically, cap deckbuilding to owned stock, and check real-time deck buildability against your collection.
 - **Safe Sharing, Backup & Security:**
   - **Non-Destructive Share Link (`#deck=v2....`):** Preview shared Standard decks or BO3 series (including collection feasibility) and import them into your library in one click without overwriting local data.
@@ -33,15 +35,17 @@ An unofficial, zero-dependency, offline-ready web application to browse all **12
 
 ```text
 .
-├── index.html        # Semantic SPA layout, skip-links, native <dialog> modals (?v=0.2.1)
+├── index.html        # Semantic SPA layout, skip-links, native <dialog> modals (?v=0.3.0)
 ├── styles.css        # Light/dark AA theme, 5-col desktop grid, mobile scroll-snap & touch targets
 ├── app.js            # State v2, validation, collections, sanitized I/O, Share Link v2, i18n (EN/FR)
+├── modules/          # Dedicated ES Modules (zone-matrix, rules-modal, starters, onboarding, bo3-triptych)
 ├── .htaccess         # Apache / o2switch CSP ('self'), security headers, compression & cache rules
 ├── assets/
 │   ├── cards/        # 120 local WebP card visuals (001.webp .. 108.webp)
 │   └── fonts/        # Self-hosted Material Symbols Outlined (.woff2)
 ├── data/
-│   └── cards.json    # 120 reconciled cards (stats, skills, zones, numeric_id, nfc_hex, voice_line)
+│   ├── cards.json    # 120 reconciled cards (stats, skills, zones, numeric_id, nfc_hex, voice_line)
+│   └── starters.json # 4 official Starter Decks (Odin, Thor, Blessing, Dragon Knights)
 └── LICENSE
 ```
 

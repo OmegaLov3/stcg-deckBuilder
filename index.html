@@ -6,7 +6,7 @@
   <meta name="color-scheme" content="dark light">
   <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
   <link rel="preload" href="./assets/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=0.2.1">
+  <link rel="stylesheet" href="./styles.css?v=0.3.0">
 </head>
 <body>
   <nav class="skip-links" aria-label="Quick navigation">
@@ -54,6 +54,9 @@
           <button type="button" id="btn-rules" class="btn-ghost" command="show-modal" commandfor="rules-dialog" data-i18n="btnRules">
             Rules &amp; Keywords
           </button>
+          <button type="button" id="btn-onboarding" class="btn-ghost menu-action-btn" data-i18n="btnOnboarding">
+            Guided Tour
+          </button>
           <button type="button" id="btn-share" class="btn-secondary" data-i18n="btnShare">
             Share Link
           </button>
@@ -64,6 +67,10 @@
             <input type="checkbox" id="toggle-compact-cards" checked>
             <span data-i18n="toggleCompactCards">Compact cards</span>
           </label>
+          <label class="menu-toggle-item">
+            <input type="checkbox" id="toggle-starter-decks" checked>
+            <span data-i18n="toggleStarterDecks">Starter Decks</span>
+          </label>
         </div>
       </div>
     </div>
@@ -72,7 +79,7 @@
   <main class="workspace">
     <!-- Left column: Filters + Catalog -->
     <section class="catalog-panel" id="catalog-panel" aria-label="Card catalog">
-      <div class="toolbar">
+      <div class="toolbar" id="toolbar">
         <div class="search-bar-row">
           <div class="search-wrap">
             <label for="search-input" class="sr-only" data-i18n="searchLabel">Search a card or skill</label>
@@ -220,6 +227,10 @@
           </select>
         </div>
         <div class="deck-header-actions">
+          <button type="button" id="btn-bo3-triptych" class="btn-secondary deck-icon-btn" hidden aria-label="BO3 Triptych" title="BO3 Triptych">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">view_column</span>
+            <span class="btn-label" data-i18n="btnBo3Triptych">Triptych</span>
+          </button>
           <button type="button" id="btn-deck-view" class="btn-secondary deck-icon-btn" aria-pressed="false" aria-label="Deck View" title="Deck View">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
             <span class="btn-label" data-i18n="btnDeckView">Deck View</span>
@@ -406,7 +417,8 @@
           </div>
           <div class="modal-skill-box">
             <h2 data-i18n="modalZoneTitle">Effect Zone</h2>
-            <p id="modal-card-zone" class="modal-zone-coords"></p>
+            <div id="modal-zone-matrix" class="modal-zone-matrix"></div>
+            <p id="modal-card-zone" class="sr-only"></p>
           </div>
           <p id="modal-card-rule-note" class="modal-note"></p>
           <div class="modal-actions">
@@ -523,6 +535,14 @@
     </div>
   </dialog>
 
-  <script src="./app.js?v=0.2.1" type="module"></script>
+  <!-- BO3 Triptych Overview Modal -->
+  <dialog id="bo3-triptych-dialog" closedby="any" aria-labelledby="bo3-triptych-title">
+    <div class="dialog-content bo3-triptych-modal" id="bo3-triptych-body"></div>
+  </dialog>
+
+  <!-- Guided Onboarding Spotlight Overlay -->
+  <div id="onboarding-overlay" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-desc" hidden></div>
+
+  <script src="./app.js?v=0.3.0" type="module"></script>
 </body>
 </html>

@@ -1,13 +1,23 @@
-const CARDS_URL = './data/cards.json?v=0.2.1';
+import { renderZoneMatrix } from './modules/zone-matrix.js?v=0.3.0';
+import { renderRulesModal, syncGlossaryFilter } from './modules/rules-modal.js?v=0.3.0';
+import { loadStarters, getStarterName, getStarterMergedCards } from './modules/starters.js?v=0.3.0';
+import { createOnboardingController } from './modules/onboarding.js?v=0.3.0';
+import { renderBo3Triptych } from './modules/bo3-triptych.js?v=0.3.0';
+
+const CARDS_URL = './data/cards.json?v=0.3.0';
+const STARTERS_URL = './data/starters.json?v=0.3.0';
 const STORAGE_KEY = 'stcg_ragnarok_data_v2';
 const LEGACY_STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
 const DECK_COLLAPSED_KEY = 'stcg_ragnarok_deck_collapsed';
 const COMPACT_CARDS_KEY = 'stcg_ragnarok_compact_cards';
 const MOBILE_SNAP_KEY = 'stcg_ragnarok_mobile_snap';
+const SHOW_STARTERS_KEY = 'stcg_ragnarok_show_starters';
+const ONBOARDING_DONE_KEY = 'stcg_ragnarok_onboarding_done';
 const LAST_EXPORT_KEY = 'stcg_ragnarok_last_export_at';
 const MAX_IMPORT_BYTES = 512 * 1024;
 const CARD_ID_RE = /^\d{3}(?:\.\d)?$/;
+const STARTER_ID_RE = /^starter_[a-z0-9_]+$/;
 const UNSAFE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 
 const TYPE_ORDER = {
@@ -250,34 +260,154 @@ const I18N = {
     btnAcceptShare: 'Add to my decks',
     footerCreditPrefix: 'STCG: Ragnarok (Unofficial)',
     footerDiscord: 'Official STCG Discord',
-    rulesModalHtml: `
-      <div class="io-header">
-        <h1 id="rules-dialog-title">Deckbuilding Rules &amp; Keywords</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Close"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
-      </div>
-      <h2 class="rules-subhead">Deck Construction</h2>
-      <ul class="rules-bullets">
-        <li><strong>Main Deck (16 cards)</strong>: exactly 16 cards (excluding <em>Summon</em> cards).</li>
-        <li><strong>Summon Deck</strong>: all <em>Summon</em> cards (gold pentagram) go to a separate deck (no hand limit).</li>
-        <li><strong>Common</strong>: max <strong>2 copies</strong> per deck (<strong>4</strong> total in BO3).</li>
-        <li><strong>Legend</strong>: max <strong>1 copy</strong> per deck (<strong>2</strong> total in BO3).</li>
-        <li><strong>BO3 Competition</strong>: 3 <strong>distinct</strong> pre-constructed decks (no duplicates allowed).</li>
-        <li><strong>Turn 1</strong>: only <strong>Rank 1</strong> cards (1 green sphere) can be played on the first turn.</li>
-      </ul>
-      <h2 class="rules-subhead">Skill Keywords Glossary</h2>
-      <ul class="rules-bullets">
-        <li><strong>When played / While in play / When destroyed</strong>: triggers immediately on play, continuously while on board, or upon destruction.</li>
-        <li><strong>Buff (+X) / Debuff (-X)</strong>: increases or decreases target cards' power (destroyed if power &le; 0).</li>
-        <li><strong>Shield (X)</strong>: absorbs up to <em>X</em> points of damage or debuff.</li>
-        <li><strong>Eliminate / Destroy</strong>: immediately destroys target units.</li>
-        <li><strong>Replace</strong>: plays over an existing allied card regardless of slot rank, triggering destruction effects and/or transferring its score.</li>
-        <li><strong>Increase position ranks (+X)</strong>: raises target slot ranks (up to Rank 3).</li>
-        <li><strong>Bless / Dragonform</strong>: blesses target units; allows Awakened humans to summon their Dragonform from the <em>Summon Deck</em>.</li>
-        <li><strong>Siphon / Drain</strong>: steals life from targets and adds it to this card's power.</li>
-        <li><strong>Return damage</strong>: deals back damage equal to the incoming attack value.</li>
-        <li><strong>Graveyard / Spawn / Score bonus</strong>: revives from graveyard, spawns tokens on empty slots, or grants a lane victory score bonus.</li>
-      </ul>
-    `,
+    // Lot 1: Zone Matrix
+    zoneOriginLabel: 'Origin',
+    zoneCaptureLabel: 'Capture',
+    zoneBuffLabel: 'Buff',
+    zoneDebuffLabel: 'Debuff',
+    zoneCrystalLabel: 'Blessing',
+    zoneSrOrigin: 'Origin (0, 0)',
+    zoneSrSummary: (count, details) => `Effect zone (${count}): ${details}`,
+    zoneSrCell: (dx, dy, roles) => `(${dx}, ${dy}): ${roles}`,
+    // Lot 2: Rules & Keywords Modal
+    rulesTitle: 'Rules & Keywords',
+    rulesTabBoard: 'Board & Turn',
+    rulesTabAnatomy: 'Card Anatomy',
+    rulesTabDeckbuilding: 'Deckbuilding & BO3',
+    rulesTabGlossary: 'Keyword Glossary',
+    rulesBoardIntro: 'STCG: Ragnarok is a 2-player tactical area-control card game played on a 3x5 Smart Board (3 battlefronts of 5 slots each).',
+    rulesBoardAlly: 'Ally Initial (R1)',
+    rulesBoardContested: 'Contested Center (3x3)',
+    rulesBoardOpponent: 'Opponent Initial (R1)',
+    rulesBoardSetupTitle: 'Initial Setup',
+    rulesBoardTurnTitle: 'Turn Sequence & Slots',
+    rulesBoardScoreTitle: 'End of Game & Scoring',
+    rulesBoardSetupItems: [
+      'Main Deck: exactly 16 cards placed face down (excluding Summon cards).',
+      'Summon Deck & Graveyard: both are kept face up beside the board; Summon cards have no hand limit.',
+      'Opening Hand & Mulligan: determine turn order by coin toss, draw 6 cards, then replace any unwanted cards and shuffle them back.',
+      'Turn 1 Restriction: only Rank 1 cards can be played on the first turn (initial slots are Rank 1).',
+    ],
+    rulesBoardTurnItems: [
+      'Draw Phase: starting from Turn 2, draw 1 card from your Main Deck each turn (even if you PASS).',
+      'Play or PASS: play 1 card onto an owned slot where Card Rank <= Slot Rank (or play a Replace card onto an ally), or press PASS.',
+      'Summons: draw eligible Summon cards from your Summon Deck whenever their conditions are met.',
+      'Slot Control: capture neutral or opponent slots overlapped by gray capture tiles in your card’s 5x5 zone.',
+    ],
+    rulesBoardScoreItems: [
+      'Game End: the match ends immediately when both players PASS consecutively.',
+      'Independent Fronts: each of the 3 horizontal battlefronts is scored separately.',
+      'Lane Winner Takes Points: only the higher-scoring player on each front adds that front’s points to their grand total.',
+      'Victory: after all 3 fronts are totaled, the player with the highest grand total wins.',
+    ],
+    rulesAnatomyTitle: 'Card Anatomy',
+    rulesAnatomyItems: [
+      'Rank (top-left): 1 to 3 spheres (Rank 1-3), circular arrows for Replace, or a gold star/pentagram for Summon.',
+      'Base Power & Rarity (top-right): initial power value; Silver font = Common (max 2/deck), Gold font = Legend (max 1/deck).',
+      'Current Score (bottom-left): live board power after buffs/debuffs; if reduced to 0 (--), the unit is destroyed and removed.',
+    ],
+    rulesMatrixGuideTitle: '5x5 Effect Zone Guide',
+    rulesSpecialTypesTitle: 'Special Card Types & Mechanics',
+    rulesSpecialTypesItems: [
+      'Replace: plays over an existing allied unit regardless of slot rank, triggering its destruction effects and/or transferring its score.',
+      'Summon: kept in the separate Summon Deck (not counted toward the 16 Main Deck cards) and added to hand when triggered.',
+      'Crystal: 5 elemental crystals (Water, Fire, Lightning, Dark, Ice) that bless nearby Awakened humans.',
+      'Dragonknight: 10 Awakened humans can transform into their Dragonform once blessed by a Dragon Crystal.',
+      'Item & Spell: base power 0 cards that apply buffs or attacks and are discarded after resolution.',
+    ],
+    rulesDeckStdTitle: 'Standard Deckbuilding',
+    rulesDeckStdItems: [
+      'Main Deck: exactly 16 cards (Summon cards are excluded and placed in the separate Summon Deck).',
+      'Summon Deck: unlimited size and no hand-size limit; linked Summons are added automatically in the builder.',
+      'Copy Limits: Common max 2 copies per character; Legend max 1 copy per character.',
+      'Turn 1 Check: include enough Rank 1 cards so you always have a legal play on Turn 1.',
+    ],
+    rulesDeckBo3Title: 'Competitive BO3 & Collection',
+    rulesDeckBo3Items: [
+      '3 Distinct Decks: prepare 3 pre-constructed 16-card Main Decks (duplicate Main Decks are forbidden).',
+      'Global BO3 Limits: across all 3 decks combined, Common max 4 copies and Legend max 2 copies.',
+      'Starter Decks & Stock Cap: load official 16+4 Starter Decks anytime and toggle "Cap to stock" to build strictly from your Collection.',
+    ],
+    rulesGlossarySearchPlaceholder: 'Filter glossary keywords...',
+    rulesGlossaryActiveFilter: (label) => `Catalog filter: ${label}`,
+    rulesGlossaryClearFilter: 'Clear filter',
+    rulesGlossaryCount: (shown, total) => `${shown} / ${total}`,
+    rulesGlossaryEmpty: 'No matching glossary entries found.',
+    rulesGlossaryFilterCatalog: 'Filter catalog',
+    glossaryEntries: [
+      { id: 'buff', keywordKey: 'buff', icon: 'arrow_upward', title: 'Buff (+X) / Boost', desc: 'Increases the power of targeted allied or affected units.' },
+      { id: 'debuff', keywordKey: 'debuff', icon: 'arrow_downward', title: 'Debuff (-X) / Damage', desc: 'Reduces the power of targeted cards. Any unit reduced to 0 power is destroyed.' },
+      { id: 'shield', keywordKey: 'shield', icon: 'shield', title: 'Shield (X)', desc: 'Grants a protective shield that absorbs up to X points of damage or debuff.' },
+      { id: 'eliminate', keywordKey: 'eliminate', icon: 'dangerous', title: 'Eliminate', desc: 'Immediately destroys enemy or target units in the affected slots regardless of power.' },
+      { id: 'destroy', keywordKey: 'destroy', icon: 'delete_forever', title: 'Destroy / When destroyed', desc: 'Triggers when a unit is destroyed or destroys specified cards in the effect zone.' },
+      { id: 'bless', keywordKey: 'bless', icon: 'diamond', title: 'Bless', desc: 'Blesses affected cards via Dragon Crystals or blessing spells to enable Dragonform awakenings.' },
+      { id: 'dragonform', keywordKey: 'dragonform', icon: 'auto_awesome', title: 'Dragonform', desc: 'Allows a blessed Awakened human to summon its Dragonform from the Summon Deck.' },
+      { id: 'replace', keywordKey: 'replace', icon: 'autorenew', title: 'Replace', desc: 'Plays onto an existing allied card regardless of slot rank, triggering destruction effects and/or transferring its score.' },
+      { id: 'ranks', keywordKey: 'ranks', icon: 'trending_up', title: 'Increase Position Ranks', desc: 'Raises the rank of targeted card slots (up to Rank 3) to enable higher-rank plays.' },
+      { id: 'lifesteal', keywordKey: 'lifesteal', icon: 'water_drop', title: 'Lifesteal / Drain', desc: 'Deals damage or siphons life from affected units and adds that amount to this card’s power.' },
+      { id: 'return', keywordKey: 'return', icon: 'replay', title: 'Return Damage', desc: 'Deals back damage to an attacking card equal to the incoming attack value.' },
+      { id: 'scaling', keywordKey: 'scaling', icon: 'show_chart', title: 'Scaling', desc: 'Grows power dynamically based on enhanced/weakened units on the board or power thresholds.' },
+      { id: 'summon-add', keywordKey: 'summon-add', icon: 'add_circle', title: 'Add / Spawn / Draw', desc: 'Adds a specific Summon card to your hand, spawns tokens on empty slots, or draws extra cards.' },
+      { id: 'while', keywordKey: 'while', icon: 'schedule', title: 'While in play', desc: 'Continuous aura effect that remains active as long as the card stays on the board.' },
+      { id: 'no-ability', keywordKey: 'no-ability', icon: 'block', title: 'No Abilities', desc: 'Vanilla unit with high base power and no triggered or continuous skill text.' },
+      { id: 'triggers', keywordKey: null, icon: 'bolt', title: 'Triggers (When played / First destroyed)', desc: 'When played resolves immediately on placement; When first destroyed triggers only the first time the card is slain.' },
+      { id: 'graveyard', keywordKey: null, icon: 'history', title: 'Graveyard', desc: 'Face-up discard pile of destroyed cards; select legends can revive slain allies back into battle.' },
+      { id: 'score-bonus', keywordKey: null, icon: 'emoji_events', title: 'Score Bonus', desc: 'Grants bonus battlefront points at scoring if you win the card’s lane.' },
+    ],
+    // Lot 3: Starter Decks
+    toggleStarterDecks: 'Starter Decks',
+    startersSectionLabel: 'Starter Decks',
+    starterBadge: 'Starter',
+    starterCreateOwn: 'New custom deck',
+    starterLoadedMsg: (name) => `Loaded starter deck "${name}".`,
+    starterMenuHeader: 'Starter Decks',
+    starterReadOnlyMsg: 'Duplicate this starter deck to edit it.',
+    // Lot 4: Guided Onboarding
+    btnOnboarding: 'Guided Tour',
+    onboardingStepCounter: (current, total) => `${current} / ${total}`,
+    onboardingSkip: 'Skip',
+    onboardingPrev: 'Back',
+    onboardingNext: 'Next',
+    onboardingFinish: 'Finish',
+    onboardingCloseAria: 'Close guided tour',
+    onboardingSteps: [
+      {
+        key: 'workspace',
+        title: 'Decks & Collection',
+        desc: 'Switch between the Decks builder (Standard & BO3) and your personal Collection tracker to monitor owned stock and surplus.',
+      },
+      {
+        key: 'filters',
+        title: 'Search & Filters',
+        desc: 'Search by card name, RD code, or skill text, and filter by rank, rarity, power, or ability keyword.',
+      },
+      {
+        key: 'catalog',
+        title: 'Card Inspection & 5x5 Matrix',
+        desc: 'Click any card to inspect its 5x5 capture/buff/debuff/blessing zone, and use + / - buttons to build your deck.',
+      },
+      {
+        key: 'starters',
+        title: 'Starter Decks & Custom Lists',
+        desc: 'Load any of the 4 official 16+4 Starter Decks in one click or create your own custom Standard decks.',
+      },
+      {
+        key: 'bo3',
+        title: 'BO3 Competition & Rules',
+        desc: 'Prepare 3 distinct decks in BO3 mode with the side-by-side Triptych view, export backups, or review full game rules in the Menu.',
+      },
+    ],
+    // Lot 5: BO3 Triptych
+    btnBo3Triptych: 'BO3 Triptych',
+    triptychTitle: (seriesName) => `${seriesName || 'BO3'} — BO3 Triptych`,
+    triptychSlotLabel: (num) => `#${num}`,
+    triptychEmptySlot: 'Empty slot — click a BO3 tab to assign a deck.',
+    triptychMainLabel: 'Main Deck',
+    triptychSummonLabel: 'Summon Deck',
+    triptychValid: 'Valid',
+    triptychIncomplete: 'Incomplete',
+    triptychDupWarning: 'Duplicate deck in this BO3 series.',
+    triptychCopyDiscord: 'Copy for Discord',
   },
   fr: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
@@ -490,34 +620,154 @@ const I18N = {
     btnAcceptShare: 'Ajouter à mes decks',
     footerCreditPrefix: 'STCG: Ragnarok (Non-officiel)',
     footerDiscord: 'Discord officiel STCG',
-    rulesModalHtml: `
-      <div class="io-header">
-        <h1 id="rules-dialog-title">Règles de construction &amp; Mots-clés</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="rules-dialog" aria-label="Fermer"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
-      </div>
-      <h2 class="rules-subhead">Construction de deck</h2>
-      <ul class="rules-bullets">
-        <li><strong>Main Deck (16 cartes)</strong> : exactement 16 cartes (hors <em>Summon</em>).</li>
-        <li><strong>Summon Deck</strong> : toutes les cartes <em>Summon</em> (pentagramme doré) vont dans un deck séparé (sans limite de main).</li>
-        <li><strong>Commune</strong> : max <strong>2 exemplaires</strong> par deck (<strong>4</strong> au total en BO3).</li>
-        <li><strong>Légendaire</strong> : max <strong>1 exemplaire</strong> par deck (<strong>2</strong> au total en BO3).</li>
-        <li><strong>Compétition BO3</strong> : 3 decks pré-construits <strong>distincts</strong> (aucun doublon autorisé).</li>
-        <li><strong>Tour 1</strong> : seules les cartes de <strong>Rang 1</strong> (1 sphère verte) peuvent être jouées au premier tour.</li>
-      </ul>
-      <h2 class="rules-subhead">Glossaire des mots-clés</h2>
-      <ul class="rules-bullets">
-        <li><strong>When played / While in play / When destroyed</strong> : déclencheur immédiat à la pose, continu tant que la carte est en jeu, ou à la destruction.</li>
-        <li><strong>Buff (+X) / Debuff (-X)</strong> : augmente ou réduit la puissance des cartes ciblées (détruite si puissance &le; 0).</li>
-        <li><strong>Shield (X)</strong> : absorbe jusqu'à <em>X</em> points de dégâts ou d'affaiblissement.</li>
-        <li><strong>Eliminate / Destroy</strong> : détruit immédiatement les unités ciblées.</li>
-        <li><strong>Replace</strong> : remplace une carte alliée existante quel que soit le rang du slot, déclenchant ses effets de destruction et/ou transférant son score.</li>
-        <li><strong>Increase position ranks (+X)</strong> : augmente le rang des emplacements ciblés (jusqu'au Rang 3).</li>
-        <li><strong>Bless / Dragonform</strong> : bénit les unités ciblées ; permet aux humains éveillés d'invoquer leur forme Dragon depuis le <em>Summon Deck</em>.</li>
-        <li><strong>Siphon / Drain</strong> : vole des points de vie aux cibles et les ajoute à sa propre puissance.</li>
-        <li><strong>Return damage</strong> : renvoie à l'attaquant des dégâts égaux à l'attaque subie.</li>
-        <li><strong>Graveyard / Spawn / Score bonus</strong> : réanime depuis le cimetière, invoque sur des slots vides, ou accorde un bonus de score en fin de front.</li>
-      </ul>
-    `,
+    // Lot 1: Zone Matrix
+    zoneOriginLabel: 'Origine',
+    zoneCaptureLabel: 'Capture',
+    zoneBuffLabel: 'Buff',
+    zoneDebuffLabel: 'Debuff',
+    zoneCrystalLabel: 'Bénédiction',
+    zoneSrOrigin: 'Origine (0, 0)',
+    zoneSrSummary: (count, details) => `Zone d'effet (${count}) : ${details}`,
+    zoneSrCell: (dx, dy, roles) => `(${dx}, ${dy}) : ${roles}`,
+    // Lot 2: Rules & Keywords Modal
+    rulesTitle: 'Règles & Mots-clés',
+    rulesTabBoard: 'Plateau & Tour',
+    rulesTabAnatomy: 'Anatomie',
+    rulesTabDeckbuilding: 'Decks & BO3',
+    rulesTabGlossary: 'Glossaire',
+    rulesBoardIntro: 'STCG: Ragnarok est un jeu de cartes tactique de contrôle de zone pour 2 joueurs sur un Smart Board 3x5 (3 fronts de 5 emplacements).',
+    rulesBoardAlly: 'Initial allié (R1)',
+    rulesBoardContested: 'Centre contesté (3x3)',
+    rulesBoardOpponent: 'Initial adverse (R1)',
+    rulesBoardSetupTitle: 'Mise en place initiale',
+    rulesBoardTurnTitle: 'Séquence de tour & Emplacements',
+    rulesBoardScoreTitle: 'Fin de partie & Score',
+    rulesBoardSetupItems: [
+      'Main Deck : exactement 16 cartes face cachée (hors cartes Summon).',
+      'Summon Deck & Cimetière : gardés face visible à côté du plateau ; aucune limite de main pour les Summons.',
+      'Main de départ & Mulligan : ordre du tour à pile ou face, pioche de 6 cartes, puis remplacement des cartes non désirées avant mélange.',
+      'Restriction du Tour 1 : seules les cartes de Rang 1 peuvent être jouées au premier tour (les emplacements initiaux sont Rang 1).',
+    ],
+    rulesBoardTurnItems: [
+      'Phase de pioche : à partir du Tour 2, piochez 1 carte de votre Main Deck chaque tour (même si vous faites PASS).',
+      'Jouer ou PASS : posez 1 carte sur un emplacement possédé où Rang carte <= Rang emplacement (ou une carte Replace sur un allié), ou passez.',
+      'Invocations : piochez les cartes Summon éligibles depuis votre Summon Deck dès que leurs conditions sont remplies.',
+      'Contrôle de case : capturez les emplacements neutres ou adverses recouverts par les tuiles grises de la zone 5x5.',
+    ],
+    rulesBoardScoreItems: [
+      'Fin de partie : la partie se termine immédiatement lorsque les deux joueurs font PASS consécutivement.',
+      'Fronts indépendants : chacun des 3 fronts horizontaux est scoré séparément.',
+      'Le vainqueur du front prend les points : seul le joueur ayant le score le plus élevé sur un front ajoute ces points à son total général.',
+      'Victoire : après décompte des 3 fronts, le joueur au total général le plus élevé l’emporte.',
+    ],
+    rulesAnatomyTitle: 'Anatomie d’une carte',
+    rulesAnatomyItems: [
+      'Rang (haut-gauche) : 1 à 3 sphères (Rang 1-3), flèches circulaires pour Replace, ou pentagramme doré pour Summon.',
+      'Puissance de base & Rareté (haut-droite) : valeur initiale ; police argentée = Commune (max 2/deck), dorée = Légendaire (max 1/deck).',
+      'Score courant (bas-gauche) : puissance actuelle sur le plateau après buffs/affaiblissements ; à 0 (--), l’unité est détruite.',
+    ],
+    rulesMatrixGuideTitle: 'Guide de la zone d’effet 5x5',
+    rulesSpecialTypesTitle: 'Types spéciaux & Mécaniques',
+    rulesSpecialTypesItems: [
+      'Replace : se joue par-dessus une unité alliée existante quel que soit le rang du slot, déclenchant ses effets de destruction et/ou absorbant son score.',
+      'Summon : placée dans le Summon Deck séparé (hors des 16 cartes du Main Deck) et ajoutée en main lors du déclenchement.',
+      'Cristal : 5 cristaux élémentaires (Eau, Feu, Foudre, Ténèbres, Glace) qui bénissent les humains éveillés à proximité.',
+      'Dragonknight : 10 humains éveillés peuvent se transformer en Dragonform une fois bénis par un Dragon Crystal.',
+      'Objet & Sort : cartes de puissance 0 qui appliquent des buffs ou attaques puis sont défaussées après résolution.',
+    ],
+    rulesDeckStdTitle: 'Construction Standard',
+    rulesDeckStdItems: [
+      'Main Deck : exactement 16 cartes (les cartes Summon sont exclues et vont dans le Summon Deck).',
+      'Summon Deck : taille illimitée et aucune limite de main ; les Summons liées sont ajoutées automatiquement dans le builder.',
+      'Limites d’exemplaires : Commune max 2 copies par personnage ; Légendaire max 1 copie par personnage.',
+      'Vérification Tour 1 : incluez assez de cartes Rang 1 pour toujours avoir un coup légal au Tour 1.',
+    ],
+    rulesDeckBo3Title: 'Compétition BO3 & Collection',
+    rulesDeckBo3Items: [
+      '3 decks distincts : préparez 3 Main Decks pré-construits de 16 cartes (doublons strictement interdits).',
+      'Limites globales BO3 : sur les 3 decks réunis, Commune max 4 copies et Légendaire max 2 copies.',
+      'Starters & Max stock : chargez les 4 Starter Decks officiels (16+4) et activez « Max stock » pour construire selon votre Collection.',
+    ],
+    rulesGlossarySearchPlaceholder: 'Filtrer les mots-clés du glossaire...',
+    rulesGlossaryActiveFilter: (label) => `Filtre catalogue : ${label}`,
+    rulesGlossaryClearFilter: 'Effacer le filtre',
+    rulesGlossaryCount: (shown, total) => `${shown} / ${total}`,
+    rulesGlossaryEmpty: 'Aucune entrée de glossaire correspondante.',
+    rulesGlossaryFilterCatalog: 'Filtrer le catalogue',
+    glossaryEntries: [
+      { id: 'buff', keywordKey: 'buff', icon: 'arrow_upward', title: 'Buff (+X) / Boost', desc: 'Augmente la puissance des unités alliées ou ciblées dans la zone d’effet.' },
+      { id: 'debuff', keywordKey: 'debuff', icon: 'arrow_downward', title: 'Debuff (-X) / Dégâts', desc: 'Réduit la puissance des cartes ciblées. Toute unité réduite à 0 est détruite.' },
+      { id: 'shield', keywordKey: 'shield', icon: 'shield', title: 'Shield / Bouclier (X)', desc: 'Confère un bouclier absorbant jusqu’à X points de dégâts ou d’affaiblissement.' },
+      { id: 'eliminate', keywordKey: 'eliminate', icon: 'dangerous', title: 'Eliminate / Éliminer', desc: 'Détruit immédiatement les unités ennemies ou ciblées quelle que soit leur puissance.' },
+      { id: 'destroy', keywordKey: 'destroy', icon: 'delete_forever', title: 'Destroy / À la destruction', desc: 'Se déclenche lorsqu’une unité est détruite ou détruit les cartes désignées.' },
+      { id: 'bless', keywordKey: 'bless', icon: 'diamond', title: 'Bless / Bénir', desc: 'Bénit les cartes via les Dragon Crystals ou sorts de bénédiction pour permettre l’éveil Dragonform.' },
+      { id: 'dragonform', keywordKey: 'dragonform', icon: 'auto_awesome', title: 'Dragonform', desc: 'Permet à un humain éveillé béni d’invoquer sa forme Dragon depuis le Summon Deck.' },
+      { id: 'replace', keywordKey: 'replace', icon: 'autorenew', title: 'Replace', desc: 'Se pose sur une carte alliée quel que soit le rang du slot, déclenchant ses effets de destruction et/ou transférant son score.' },
+      { id: 'ranks', keywordKey: 'ranks', icon: 'trending_up', title: 'Augmenter le rang des slots', desc: 'Élève le rang des emplacements ciblés (jusqu’au Rang 3) pour jouer des cartes plus fortes.' },
+      { id: 'lifesteal', keywordKey: 'lifesteal', icon: 'water_drop', title: 'Vol de vie / Drain', desc: 'Inflige des dégâts ou draine la vie des unités affectées et ajoute ce montant à sa puissance.' },
+      { id: 'return', keywordKey: 'return', icon: 'replay', title: 'Return Damage / Renvoi', desc: 'Renvoie à l’attaquant des dégâts égaux à la valeur de l’attaque subie.' },
+      { id: 'scaling', keywordKey: 'scaling', icon: 'show_chart', title: 'Scaling / Évolutif', desc: 'Gagne dynamiquement en puissance selon les unités renforcées/affaiblies ou des seuils de score.' },
+      { id: 'summon-add', keywordKey: 'summon-add', icon: 'add_circle', title: 'Ajout / Spawn / Pioche', desc: 'Ajoute une carte Summon en main, invoque des jetons sur des cases vides ou fait piocher.' },
+      { id: 'while', keywordKey: 'while', icon: 'schedule', title: 'While in play / Tant qu’en jeu', desc: 'Effet d’aura continu actif tant que la carte reste présente sur le plateau.' },
+      { id: 'no-ability', keywordKey: 'no-ability', icon: 'block', title: 'Sans capacité', desc: 'Unité sans texte de compétence, dotée d’une puissance de base élevée.' },
+      { id: 'triggers', keywordKey: null, icon: 'bolt', title: 'Déclencheurs (When played / First destroyed)', desc: 'When played s’active à la pose ; When first destroyed ne se déclenche qu’à la première destruction.' },
+      { id: 'graveyard', keywordKey: null, icon: 'history', title: 'Graveyard / Cimetière', desc: 'Défausse face visible des cartes détruites ; certaines légendes peuvent réanimer un allié.' },
+      { id: 'score-bonus', keywordKey: null, icon: 'emoji_events', title: 'Score Bonus', desc: 'Accorde un bonus de points au décompte si vous remportez le front de la carte.' },
+    ],
+    // Lot 3: Starter Decks
+    toggleStarterDecks: 'Starter Decks',
+    startersSectionLabel: 'Starter Decks',
+    starterBadge: 'Starter',
+    starterCreateOwn: 'Nouveau deck perso',
+    starterLoadedMsg: (name) => `Starter « ${name} » chargé.`,
+    starterMenuHeader: 'Starter Decks',
+    starterReadOnlyMsg: 'Dupliquez ce deck starter pour le modifier.',
+    // Lot 4: Guided Onboarding
+    btnOnboarding: 'Visite guidée',
+    onboardingStepCounter: (current, total) => `${current} / ${total}`,
+    onboardingSkip: 'Passer',
+    onboardingPrev: 'Précédent',
+    onboardingNext: 'Suivant',
+    onboardingFinish: 'Terminer',
+    onboardingCloseAria: 'Fermer la visite guidée',
+    onboardingSteps: [
+      {
+        key: 'workspace',
+        title: 'Decks & Collection',
+        desc: 'Basculez entre le constructeur de Decks (Standard & BO3) et le suivi de votre Collection pour contrôler votre stock et vos surplus.',
+      },
+      {
+        key: 'filters',
+        title: 'Recherche & Filtres',
+        desc: 'Recherchez par nom, code RD ou compétence, et filtrez par rang, rareté, puissance ou mot-clé.',
+      },
+      {
+        key: 'catalog',
+        title: 'Inspection & Matrice 5x5',
+        desc: 'Cliquez sur une carte pour inspecter sa zone 5x5 (capture, buff, debuff, bénédiction) et utilisez + / - pour construire votre deck.',
+      },
+      {
+        key: 'starters',
+        title: 'Starter Decks & Decks perso',
+        desc: 'Chargez l’un des 4 Starter Decks officiels (16+4) en un clic ou créez vos propres decks Standard.',
+      },
+      {
+        key: 'bo3',
+        title: 'Compétition BO3 & Règles',
+        desc: 'Préparez 3 decks distincts en BO3 avec la vue Triptyque côte à côte, exportez vos sauvegardes ou consultez les règles depuis le Menu.',
+      },
+    ],
+    // Lot 5: BO3 Triptych
+    btnBo3Triptych: 'Triptyque BO3',
+    triptychTitle: (seriesName) => `${seriesName || 'BO3'} — Triptyque BO3`,
+    triptychSlotLabel: (num) => `#${num}`,
+    triptychEmptySlot: 'Slot vide — cliquez sur un onglet BO3 pour assigner un deck.',
+    triptychMainLabel: 'Main Deck',
+    triptychSummonLabel: 'Summon Deck',
+    triptychValid: 'Valide',
+    triptychIncomplete: 'Incomplet',
+    triptychDupWarning: 'Deck en double dans cette série BO3.',
+    triptychCopyDiscord: 'Copier pour Discord',
   },
 };
 
@@ -531,6 +781,11 @@ const state = {
   lang: 'en',
   cards: [],
   cardsById: new Map(),
+  starters: [],
+  showStarterDecks: true,
+  rulesActiveTab: 'board',
+  rulesSearchQuery: '',
+  onboardingRestoreState: null,
   format: 'standard',
   deckFormat: 'standard',
   deckView: false,
@@ -539,6 +794,7 @@ const state = {
   mobileSnap: true,
   activeBo3Index: 0,
   activeLibraryId: 'deck_1',
+  activeStarterId: null,
   library: [
     { id: 'deck_1', name: 'My Ragnarok Deck', cards: {} },
   ],
@@ -651,11 +907,19 @@ function sanitizeLibraryArray(rawLib) {
     let id = sanitizeItemId(item.id, 'deck', i + 1);
     if (seen.has(id)) id = `${id}_${i + 1}`;
     seen.add(id);
-    out.push({
+    const entry = {
       id,
       name: sanitizeName(item.name, `Deck ${i + 1}`),
       cards: sanitizeCardMap(item.cards, 99),
-    });
+    };
+    if (
+      typeof item.starterId === 'string' &&
+      !UNSAFE_KEYS.has(item.starterId) &&
+      STARTER_ID_RE.test(item.starterId)
+    ) {
+      entry.starterId = item.starterId;
+    }
+    out.push(entry);
   }
   return out.length > 0 ? out : null;
 }
@@ -854,6 +1118,7 @@ const dom = {
   toggleOnlyOwned: document.getElementById('toggle-only-owned'),
   toggleLimitCollection: document.getElementById('toggle-limit-collection'),
   toggleCompactCards: document.getElementById('toggle-compact-cards'),
+  toggleStarterDecks: document.getElementById('toggle-starter-decks'),
   multiDeckBar: document.getElementById('multi-deck-bar'),
   deckSelector: document.getElementById('deck-selector'),
   deckSelectorLabel: document.getElementById('deck-selector-label'),
@@ -903,12 +1168,15 @@ const dom = {
   workspace: document.querySelector('.workspace'),
   deckPanel: document.querySelector('.deck-panel'),
   btnDeckView: document.getElementById('btn-deck-view'),
+  btnBo3Triptych: document.getElementById('btn-bo3-triptych'),
   btnToggleDeck: document.getElementById('btn-toggle-deck'),
   btnClearDeck: document.getElementById('btn-clear-deck'),
   confirmClearDialog: document.getElementById('confirm-clear-dialog'),
   confirmClearTitle: document.getElementById('confirm-clear-title'),
   confirmClearDesc: document.getElementById('confirm-clear-desc'),
   btnShare: document.getElementById('btn-share'),
+  btnRules: document.getElementById('btn-rules'),
+  btnOnboarding: document.getElementById('btn-onboarding'),
   btnHeaderMenu: document.getElementById('btn-header-menu'),
   headerMenuPanel: document.getElementById('header-menu-panel'),
   btnToggleFilters: document.getElementById('btn-toggle-filters'),
@@ -920,6 +1188,7 @@ const dom = {
   modalTitle: document.getElementById('modal-card-title'),
   modalBadges: document.getElementById('modal-card-badges'),
   modalSkill: document.getElementById('modal-card-skill'),
+  modalZoneMatrix: document.getElementById('modal-zone-matrix'),
   modalZone: document.getElementById('modal-card-zone'),
   modalRuleNote: document.getElementById('modal-card-rule-note'),
   modalBtnAdd: document.getElementById('modal-btn-add'),
@@ -939,7 +1208,11 @@ const dom = {
   btnDownloadJson: document.getElementById('btn-download-json'),
   inputImportFile: document.getElementById('input-import-file'),
   btnImportJson: document.getElementById('btn-import-json'),
+  rulesDialog: document.getElementById('rules-dialog'),
   rulesDialogBody: document.getElementById('rules-dialog-body'),
+  bo3TriptychDialog: document.getElementById('bo3-triptych-dialog'),
+  bo3TriptychBody: document.getElementById('bo3-triptych-body'),
+  onboardingOverlay: document.getElementById('onboarding-overlay'),
   backupBar: document.getElementById('backup-bar'),
   backupStatusText: document.getElementById('backup-status-text'),
   btnQuickBackup: document.getElementById('btn-quick-backup'),
@@ -952,6 +1225,42 @@ const dom = {
   btnDismissShare: document.getElementById('btn-dismiss-share'),
   btnAcceptShare: document.getElementById('btn-accept-share'),
 };
+
+let onboardingCtrl = null;
+
+function isMobileViewport() {
+  return window.matchMedia('(max-width: 900px)').matches;
+}
+
+function renderRulesDialogContent() {
+  if (!dom.rulesDialogBody) return;
+  const existingSearch = dom.rulesDialogBody.querySelector('#glossary-search');
+  if (existingSearch) {
+    state.rulesSearchQuery = existingSearch.value;
+  }
+  renderRulesModal(dom.rulesDialogBody, {
+    activeTab: state.rulesActiveTab,
+    keywordFilter: state.filters.keyword,
+    searchQuery: state.rulesSearchQuery,
+    t,
+    onTabChange: (tabId) => {
+      state.rulesActiveTab = tabId;
+    },
+    onSelectKeyword: (kw, { closeDialog = true } = {}) => {
+      state.filters.keyword = kw || 'all';
+      if (dom.filterKeyword) dom.filterKeyword.value = state.filters.keyword;
+      if (state.filters.keyword !== 'all') {
+        state.deckView = false;
+      }
+      renderCatalog();
+      renderDeckPanel();
+      syncGlossaryFilter(dom.rulesDialogBody, state.filters.keyword, undefined, t);
+      if (closeDialog && dom.rulesDialog?.open) {
+        dom.rulesDialog.close();
+      }
+    },
+  });
+}
 
 function applyLanguage() {
   document.documentElement.lang = state.lang;
@@ -969,7 +1278,8 @@ function applyLanguage() {
 
   dom.searchInput.placeholder = t('searchPlaceholder');
   dom.deckNameInput.placeholder = t('deckNamePlaceholder');
-  dom.rulesDialogBody.innerHTML = t('rulesModalHtml');
+  renderRulesDialogContent();
+  onboardingCtrl?.refresh();
 
   // Dynamic bilingual ARIA labels
   document.querySelector('.skip-links')?.setAttribute('aria-label', t('skipLinksAria'));
@@ -992,6 +1302,10 @@ function applyLanguage() {
   dom.filterCollection?.setAttribute('aria-label', t('lblCollectionFilter'));
   dom.btnClearDeck?.setAttribute('aria-label', t('btnClear'));
   dom.btnClearDeck.title = t('btnClear');
+  if (dom.btnBo3Triptych) {
+    dom.btnBo3Triptych.setAttribute('aria-label', t('btnBo3Triptych'));
+    dom.btnBo3Triptych.title = t('btnBo3Triptych');
+  }
   dom.deckSelector?.setAttribute('aria-label', t('selectDeckAria'));
   document.querySelectorAll('.dialog-close').forEach((btn) => {
     btn.setAttribute('aria-label', t('closeAria'));
@@ -1009,6 +1323,8 @@ function loadState() {
   if (savedCompact !== null) state.compactCards = savedCompact === 'true';
   const savedSnap = safeStorageGet(MOBILE_SNAP_KEY);
   if (savedSnap !== null) state.mobileSnap = savedSnap === 'true';
+  const savedShowStarters = safeStorageGet(SHOW_STARTERS_KEY);
+  state.showStarterDecks = savedShowStarters !== null ? savedShowStarters === 'true' : true;
   state.lastExportAt = safeStorageGet(LAST_EXPORT_KEY) || null;
 
   if (location.hash.startsWith('#deck=')) {
@@ -1101,6 +1417,15 @@ function loadState() {
 
 function getActiveLibraryDeck() {
   return state.library.find((d) => d.id === state.activeLibraryId) || state.library[0];
+}
+
+function getActiveStarterPreview() {
+  if (state.format !== 'standard' || !state.showStarterDecks || !state.activeStarterId) return null;
+  return state.starters.find((s) => s.id === state.activeStarterId) || null;
+}
+
+function isStarterPreviewActive() {
+  return Boolean(getActiveStarterPreview());
 }
 
 function syncLibraryToStandard() {
@@ -1237,7 +1562,11 @@ function getActiveDeckMap() {
     }
     return getActiveCollectionObj().cards;
   }
-  if (state.format === 'standard') return getActiveLibraryDeck().cards;
+  if (state.format === 'standard') {
+    const starter = getActiveStarterPreview();
+    if (starter) return sanitizeCardMap(getStarterMergedCards(starter), 99);
+    return getActiveLibraryDeck().cards;
+  }
   return state.decks.bo3[state.activeBo3Index];
 }
 
@@ -1298,6 +1627,9 @@ function canAddCard(card) {
   if (state.format === 'collection') {
     return { ok: true, reason: '' };
   }
+  if (isStarterPreviewActive()) {
+    return { ok: false, reason: t('starterReadOnlyMsg') };
+  }
   const deck = getActiveDeckMap();
   const currentInDeck = deck[card.id] || 0;
   const perDeckMax = deckCopyLimit(card);
@@ -1335,11 +1667,20 @@ function canAddCard(card) {
   return { ok: true, reason: '' };
 }
 
+function selectStarterInStandard(starter) {
+  if (!starter || !starter.id) return;
+  state.activeStarterId = starter.id;
+  state.deckFormat = 'standard';
+  state.format = 'standard';
+  renderAll();
+}
+
 function createNewDeck() {
   const num = state.library.length + 1;
   const newId = `deck_${Date.now()}`;
   const name = `${t('newDeckBase')} ${num}`;
   state.library.push({ id: newId, name, cards: {} });
+  state.activeStarterId = null;
   state.activeLibraryId = newId;
   state.deckView = false;
   saveState();
@@ -1349,13 +1690,24 @@ function createNewDeck() {
 }
 
 function duplicateActiveDeck() {
-  const src = getActiveLibraryDeck();
+  const starter = getActiveStarterPreview();
   const newId = `deck_${Date.now()}`;
-  state.library.push({
-    id: newId,
-    name: `${src.name} ${t('copySuffix')}`.slice(0, 40),
-    cards: { ...src.cards },
-  });
+  if (starter) {
+    const baseName = sanitizeName(getStarterName(starter, state.lang), starter.id);
+    state.library.push({
+      id: newId,
+      name: baseName.slice(0, 40),
+      cards: sanitizeCardMap(getStarterMergedCards(starter), 99),
+    });
+    state.activeStarterId = null;
+  } else {
+    const src = getActiveLibraryDeck();
+    state.library.push({
+      id: newId,
+      name: `${src.name} ${t('copySuffix')}`.slice(0, 40),
+      cards: { ...src.cards },
+    });
+  }
   state.activeLibraryId = newId;
   saveState();
   renderAll();
@@ -1512,6 +1864,7 @@ function addCard(cardId) {
 }
 
 function removeCard(cardId) {
+  if (isStarterPreviewActive()) return;
   const deck = getActiveDeckMap();
   const key = String(cardId);
   if (!deck[key]) return;
@@ -1649,22 +2002,6 @@ function formatTypeLabel(type) {
   return type;
 }
 
-function formatZoneCoords(zone) {
-  if (!zone || !zone.length) return t('noZone');
-  return zone
-    .map((cell) => {
-      const dx = cell.dx > 0 ? `+${cell.dx}` : `${cell.dx}`;
-      const dy = cell.dy > 0 ? `+${cell.dy}` : `${cell.dy}`;
-      const tags = [];
-      if (cell.capture) tags.push('Capture');
-      if (cell.effect === 'buff') tags.push('Buff');
-      if (cell.effect === 'debuff') tags.push('Debuff');
-      if (cell.crystal) tags.push('Blessing');
-      return `(${dx}, ${dy}) : ${tags.join(' + ')}`;
-    })
-    .join('  |  ');
-}
-
 function renderCatalog() {
   const list = getFilteredSortedCards();
   dom.deckFormatDesc.hidden = !dom.deckFormatDesc.textContent;
@@ -1781,7 +2118,7 @@ function renderCatalog() {
     btnRem.type = 'button';
     btnRem.className = 'qty-btn';
     btnRem.appendChild(makeIcon('remove'));
-    btnRem.disabled = inDeck === 0;
+    btnRem.disabled = inDeck === 0 || isStarterPreviewActive();
     btnRem.setAttribute('aria-label', t('remAria', card.name));
     btnRem.addEventListener('click', () => removeCard(card.id));
 
@@ -1995,15 +2332,17 @@ function renderDeckSelectorMenu() {
       })
     );
   } else {
+    const starterPreview = getActiveStarterPreview();
     for (const d of state.library) {
       const { mainCount } = getDeckCounts(d.cards);
       rows.push(
         makeRow({
           name: d.name,
           countText: `${mainCount}/16`,
-          selected: state.activeLibraryId === d.id,
+          selected: !starterPreview && state.activeLibraryId === d.id,
           editable: true,
           onSelect: () => {
+            state.activeStarterId = null;
             state.activeLibraryId = d.id;
             saveState();
             renderAll();
@@ -2023,6 +2362,23 @@ function renderDeckSelectorMenu() {
         onSelect: () => createNewDeck(),
       })
     );
+    if (state.showStarterDecks && state.starters.length > 0) {
+      const secHeader = document.createElement('div');
+      secHeader.className = 'deck-menu-section-label';
+      secHeader.textContent = t('starterMenuHeader');
+      rows.push(secHeader);
+      for (const starter of state.starters) {
+        rows.push(
+          makeRow({
+            name: getStarterName(starter, state.lang),
+            countText: '16/16',
+            selected: starterPreview?.id === starter.id,
+            editable: false,
+            onSelect: () => selectStarterInStandard(starter),
+          })
+        );
+      }
+    }
   }
 
   dom.deckSelectorMenu.replaceChildren(...rows);
@@ -2047,11 +2403,13 @@ function renderDeckPanel() {
   dom.wrapOnlyOwned.hidden = isCol;
   dom.wrapLimitCollection.hidden = isCol;
   dom.btnDeckView.hidden = isCol;
+  if (dom.btnBo3Triptych) dom.btnBo3Triptych.hidden = !isBo3;
   dom.curveBox.hidden = isCol;
   dom.collectionSummaryBox.hidden = !isCol;
 
   dom.toggleOnlyOwned.checked = state.filters.onlyOwned;
   dom.toggleLimitCollection.checked = state.filters.limitCollection;
+  if (dom.toggleStarterDecks) dom.toggleStarterDecks.checked = state.showStarterDecks;
 
   if (isCol) {
     if (state.activeCollectionView === '__missing__') {
@@ -2082,10 +2440,16 @@ function renderDeckPanel() {
     dom.btnDelDeck.title = t('delBo3Aria');
     dom.btnDelDeck.setAttribute('aria-label', t('delBo3Aria'));
   } else {
-    const d = getActiveLibraryDeck();
-    const { mainCount } = getDeckCounts(d.cards);
-    dom.deckSelectorLabel.textContent = `${d.name} (${mainCount}/16)`;
-    dom.btnDelDeck.disabled = state.library.length <= 1;
+    const starterPreview = getActiveStarterPreview();
+    if (starterPreview) {
+      dom.deckSelectorLabel.textContent = `${getStarterName(starterPreview, state.lang)} (16/16)`;
+      dom.btnDelDeck.disabled = true;
+    } else {
+      const d = getActiveLibraryDeck();
+      const { mainCount } = getDeckCounts(d.cards);
+      dom.deckSelectorLabel.textContent = `${d.name} (${mainCount}/16)`;
+      dom.btnDelDeck.disabled = state.library.length <= 1;
+    }
     dom.btnNewDeck.title = t('newDeckAria');
     dom.btnNewDeck.setAttribute('aria-label', t('newDeckAria'));
     dom.btnDupDeck.title = t('dupDeckAria');
@@ -2125,7 +2489,9 @@ function renderDeckPanel() {
 
   dom.fmtButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.format === state.format));
 
-  dom.deckNameInput.disabled = isAutoCol;
+  const starterPreview = getActiveStarterPreview();
+  dom.deckNameInput.disabled = isAutoCol || Boolean(starterPreview);
+  if (dom.btnClearDeck) dom.btnClearDeck.disabled = Boolean(starterPreview);
   if (isCol) {
     if (state.activeCollectionView === '__missing__') {
       dom.deckNameInput.value = t('colAutoMissing');
@@ -2150,7 +2516,9 @@ function renderDeckPanel() {
       span.classList.toggle('is-valid', mainCount === 16);
     });
   } else {
-    dom.deckNameInput.value = getActiveLibraryDeck().name || t('defaultDeckName');
+    dom.deckNameInput.value = starterPreview
+      ? getStarterName(starterPreview, state.lang)
+      : getActiveLibraryDeck().name || t('defaultDeckName');
     dom.deckFormatDesc.textContent = t('descStandard');
   }
 
@@ -2370,6 +2738,7 @@ function renderDeckPanel() {
     btnMinus.type = 'button';
     btnMinus.className = 'mini-btn';
     btnMinus.appendChild(makeIcon('remove'));
+    btnMinus.disabled = isStarterPreviewActive();
     btnMinus.setAttribute('aria-label', t('remAria', card.name));
     btnMinus.addEventListener('click', () => removeCard(card.id));
 
@@ -2514,7 +2883,7 @@ function syncCardModal() {
 
   dom.modalBadges.replaceChildren(bType, bPower, bRarity);
   dom.modalSkill.textContent = card.skill;
-  dom.modalZone.textContent = formatZoneCoords(card.zone);
+  renderZoneMatrix(dom.modalZoneMatrix, card.zone, t, dom.modalZone);
   const linkedNames = (card.linked_summons || [])
     .map((id) => state.cardsById.get(String(id))?.name)
     .filter(Boolean)
@@ -2528,7 +2897,7 @@ function syncCardModal() {
     bo3GlobalLimit(card)
   );
 
-  dom.modalBtnRemove.disabled = inDeck === 0;
+  dom.modalBtnRemove.disabled = inDeck === 0 || isStarterPreviewActive();
   dom.modalBtnAdd.disabled = !check.ok;
 
   dom.modalBtnPrev.setAttribute('aria-label', t('prevAria'));
@@ -2550,11 +2919,34 @@ function navigateModal(delta) {
   syncCardModal();
 }
 
+function renderBo3TriptychView() {
+  if (!dom.bo3TriptychBody) return;
+  const series = getActiveBo3Series();
+  renderBo3Triptych(dom.bo3TriptychBody, {
+    series,
+    starters: state.starters,
+    cardsById: state.cardsById,
+    lang: state.lang,
+    getDeckCounts,
+    isSummon,
+    isLegend,
+    rdNum,
+    mainDeckFingerprint,
+    getMissingCards: (decks) => getMissingCardsForMaps(decks),
+    t,
+    onInspectCard: (cardId) => openCardModal(cardId),
+    onCopyDiscord: async () => {
+      await navigator.clipboard.writeText(formatDiscordText('bo3'));
+    },
+  });
+}
+
 function renderAll() {
   applyLanguage();
   renderCatalog();
   renderDeckPanel();
   renderBackupBar();
+  if (dom.bo3TriptychDialog?.open) renderBo3TriptychView();
   if (dom.cardDialog.open) syncCardModal();
   if (dom.shareImportDialog?.open) syncShareImportModal();
 }
@@ -2701,6 +3093,7 @@ function bindEvents() {
   dom.filterKeyword.addEventListener('change', (e) => {
     state.filters.keyword = e.target.value;
     renderCatalog();
+    syncGlossaryFilter(dom.rulesDialogBody, state.filters.keyword, undefined, t);
   });
   dom.filterCollection.addEventListener('change', (e) => {
     state.filters.collection = e.target.value;
@@ -2720,6 +3113,7 @@ function bindEvents() {
   });
   dom.btnResetFilters.addEventListener('click', () => {
     state.filters = { search: '', type: 'all', rarity: 'all', power: 'all', keyword: 'all', collection: 'all', hideSummon: true, onlyOwned: false, limitCollection: false, sort: 'id-asc' };
+    state.rulesSearchQuery = '';
     dom.searchInput.value = '';
     dom.filterType.value = 'all';
     dom.filterRarity.value = 'all';
@@ -2731,6 +3125,7 @@ function bindEvents() {
     dom.toggleLimitCollection.checked = false;
     dom.sortBy.value = 'id-asc';
     renderAll();
+    syncGlossaryFilter(dom.rulesDialogBody, 'all', '', t);
   });
 
   dom.spaceButtons.forEach((btn) => {
@@ -2988,6 +3383,55 @@ function bindEvents() {
     });
     items.push(newBtn);
 
+    if (state.showStarterDecks && state.starters.length > 0) {
+      const secHeader = document.createElement('div');
+      secHeader.className = 'bo3-slot-section-label';
+      secHeader.textContent = t('starterMenuHeader');
+      items.push(secHeader);
+
+      for (const starter of state.starters) {
+        const mergedCards = sanitizeCardMap(getStarterMergedCards(starter), 99);
+        const fp = mainDeckFingerprint(mergedCards);
+        const usedOtherIdx = [0, 1, 2].find((otherIdx) => {
+          if (otherIdx === idx) return false;
+          if (series.sourceIds[otherIdx] === starter.id) return true;
+          return fp.length > 0 && fp === mainDeckFingerprint(state.decks.bo3[otherIdx]);
+        });
+        const isLocked = usedOtherIdx !== undefined;
+        const isCurrent = series.sourceIds[idx] === starter.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `bo3-slot-option${isCurrent ? ' is-selected' : ''}`;
+        btn.disabled = isLocked;
+
+        const titleSpan = document.createElement('span');
+        titleSpan.textContent = getStarterName(starter, state.lang);
+
+        const metaSpan = document.createElement('span');
+        metaSpan.className = 'bo3-slot-meta';
+        const { mainCount } = getDeckCounts(mergedCards);
+        metaSpan.textContent = `${mainCount}/16`;
+
+        if (isLocked) {
+          metaSpan.prepend(makeIcon('lock'));
+        } else if (isCurrent) {
+          metaSpan.prepend(makeIcon('check'));
+        }
+
+        btn.append(titleSpan, metaSpan);
+        btn.addEventListener('click', () => {
+          state.decks.bo3[idx] = { ...mergedCards };
+          state.deckNames.bo3[idx] = getStarterName(starter, state.lang);
+          series.sourceIds[idx] = starter.id;
+          closeBo3SlotMenu();
+          saveState();
+          renderAll();
+        });
+        items.push(btn);
+      }
+    }
+
     dom.bo3SlotMenu.replaceChildren(...items);
     dom.bo3SlotMenu.hidden = false;
     dom.bo3TabButtons.forEach((b, i) => b.setAttribute('aria-expanded', String(i === idx)));
@@ -3040,10 +3484,14 @@ function bindEvents() {
   });
 
   dom.btnColDiscord.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(formatDiscordText('collection'));
-    const prev = dom.btnColDiscord.textContent;
-    dom.btnColDiscord.textContent = t('fbCopied');
-    setTimeout(() => { dom.btnColDiscord.textContent = prev; }, 1600);
+    try {
+      await navigator.clipboard.writeText(formatDiscordText('collection'));
+      const prev = dom.btnColDiscord.textContent;
+      dom.btnColDiscord.textContent = t('fbCopied');
+      setTimeout(() => { dom.btnColDiscord.textContent = prev; }, 1600);
+    } catch {
+      // Clipboard write may be denied in restricted contexts.
+    }
   });
 
   dom.bo3TabButtons.forEach((btn) => {
@@ -3095,6 +3543,7 @@ function bindEvents() {
   });
 
   dom.btnClearDeck.addEventListener('click', () => {
+    if (isStarterPreviewActive()) return;
     const active = getActiveDeckMap();
     if (Object.keys(active).length === 0) return;
     pendingConfirmAction = 'clear';
@@ -3201,11 +3650,44 @@ function bindEvents() {
   });
 
   dom.btnShare.addEventListener('click', async () => {
-    const encoded = encodeSharePayload();
-    const url = `${location.origin}${location.pathname}#deck=${encoded}`;
-    await navigator.clipboard.writeText(url);
-    dom.btnShare.textContent = t('linkCopied');
-    setTimeout(() => { dom.btnShare.textContent = t('btnShare'); }, 1800);
+    try {
+      const encoded = encodeSharePayload();
+      const url = `${location.origin}${location.pathname}#deck=${encoded}`;
+      await navigator.clipboard.writeText(url);
+      dom.btnShare.textContent = t('linkCopied');
+      setTimeout(() => { dom.btnShare.textContent = t('btnShare'); }, 1800);
+    } catch {
+      // Clipboard write may be denied in restricted contexts.
+    }
+  });
+
+  dom.btnRules?.addEventListener('click', () => {
+    const searchEl = dom.rulesDialogBody?.querySelector('#glossary-search');
+    syncGlossaryFilter(
+      dom.rulesDialogBody,
+      state.filters.keyword,
+      searchEl ? searchEl.value : state.rulesSearchQuery,
+      t
+    );
+    if (!('commandForElement' in HTMLButtonElement.prototype) && !dom.rulesDialog?.open) {
+      dom.rulesDialog?.showModal();
+    }
+  });
+
+  dom.btnOnboarding?.addEventListener('click', () => {
+    closeHeaderMenu();
+    setMobileOverlay(null);
+    onboardingCtrl?.start({
+      force: true,
+      triggerEl: isMobileViewport() ? dom.btnMobileMenu : dom.btnHeaderMenu,
+    });
+  });
+
+  dom.btnBo3Triptych?.addEventListener('click', () => {
+    renderBo3TriptychView();
+    if (!dom.bo3TriptychDialog?.open) {
+      dom.bo3TriptychDialog?.showModal();
+    }
   });
 
   const dismissSharedPayload = () => {
@@ -3323,6 +3805,12 @@ function bindEvents() {
     state.compactCards = e.target.checked;
     safeStorageSet(COMPACT_CARDS_KEY, String(state.compactCards));
     renderCatalog();
+  });
+  dom.toggleStarterDecks?.addEventListener('change', (e) => {
+    state.showStarterDecks = e.target.checked;
+    if (!state.showStarterDecks) state.activeStarterId = null;
+    safeStorageSet(SHOW_STARTERS_KEY, String(state.showStarterDecks));
+    renderAll();
   });
   dom.btnToggleDeck.addEventListener('click', () => {
     state.deckCollapsed = !state.deckCollapsed;
@@ -3600,8 +4088,12 @@ function bindEvents() {
   dom.ioFormat.addEventListener('change', refreshIoTextarea);
 
   dom.btnCopyIo.addEventListener('click', async () => {
-    await navigator.clipboard.writeText(dom.ioTextarea.value);
-    dom.ioFeedback.textContent = t('fbCopied');
+    try {
+      await navigator.clipboard.writeText(dom.ioTextarea.value);
+      dom.ioFeedback.textContent = t('fbCopied');
+    } catch {
+      // Clipboard write may be denied in restricted contexts.
+    }
   });
 
   dom.btnDownloadJson.addEventListener('click', () => {
@@ -3670,8 +4162,95 @@ function bindEvents() {
   }
 }
 
+function initOnboarding() {
+  if (!dom.onboardingOverlay) return;
+  const isVisibleTarget = (el) => {
+    if (!el || el.hidden) return false;
+    const rect = el.getBoundingClientRect?.();
+    return Boolean(rect && rect.width > 0 && rect.height > 0);
+  };
+  const firstVisible = (...candidates) => candidates.find((el) => isVisibleTarget(el)) || null;
+
+  onboardingCtrl = createOnboardingController({
+    overlayEl: dom.onboardingOverlay,
+    t,
+    getLang: () => state.lang,
+    onLangChange: (nextLang) => {
+      if (nextLang !== 'en' && nextLang !== 'fr') return;
+      state.lang = nextLang;
+      safeStorageSet(LANG_KEY, state.lang);
+      applyLanguage();
+    },
+    storageGet: safeStorageGet,
+    storageSet: safeStorageSet,
+    storageKey: ONBOARDING_DONE_KEY,
+    getRestoreFocusEl: () => (isMobileViewport() ? dom.btnMobileMenu : dom.btnHeaderMenu),
+    getSteps: () => [
+      {
+        key: 'workspace',
+        resolveTarget: () =>
+          firstVisible(document.querySelector('.space-switch'), document.querySelector('.app-header')),
+      },
+      {
+        key: 'filters',
+        resolveTarget: () =>
+          firstVisible(
+            document.querySelector('.toolbar .search-bar-row'),
+            document.getElementById('toolbar') || dom.toolbar,
+            dom.btnMobileMenu
+          ),
+      },
+      {
+        key: 'catalog',
+        resolveTarget: () =>
+          firstVisible(document.querySelector('#cards-grid .card-tile'), dom.grid),
+      },
+      {
+        key: 'starters',
+        resolveTarget: () =>
+          isMobileViewport()
+            ? firstVisible(dom.btnMobileDeck, dom.deckPanel)
+            : firstVisible(dom.multiDeckBar, dom.deckSelector),
+      },
+      {
+        key: 'bo3',
+        resolveTarget: () =>
+          firstVisible(dom.deckSubmodeBar, dom.btnHeaderMenu, dom.btnMobileDeck),
+      },
+    ],
+    onStepChange: (step) => {
+      if (step?.key === 'starters' && !isMobileViewport()) {
+        if (state.format !== 'standard' || state.deckCollapsed) {
+          if (!state.onboardingRestoreState) {
+            state.onboardingRestoreState = {
+              format: state.format,
+              deckFormat: state.deckFormat,
+              deckCollapsed: state.deckCollapsed,
+            };
+          }
+          state.format = 'standard';
+          state.deckFormat = 'standard';
+          state.deckCollapsed = false;
+          renderDeckPanel();
+        }
+      }
+    },
+    onClose: () => {
+      if (state.onboardingRestoreState) {
+        const prev = state.onboardingRestoreState;
+        state.onboardingRestoreState = null;
+        state.format = prev.format;
+        state.deckFormat = prev.deckFormat;
+        state.deckCollapsed = prev.deckCollapsed;
+        renderDeckPanel();
+      }
+    },
+  });
+}
+
 async function init() {
   loadState();
+  initOnboarding();
   bindEvents();
   applyLanguage();
   try {
@@ -3679,9 +4258,17 @@ async function init() {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.cards = await res.json();
     state.cardsById = new Map(state.cards.map((c) => [String(c.id), c]));
+    try {
+      state.starters = await loadStarters(STARTERS_URL, state.cardsById);
+    } catch {
+      state.starters = [];
+    }
     purgeUnknownCardIdsInState();
     renderAll();
     openShareImportModalIfNeeded();
+    if (!state.pendingSharedPayload && onboardingCtrl?.shouldAutoStart()) {
+      onboardingCtrl.start();
+    }
   } catch (err) {
     dom.resultsCount.textContent = 'Error loading cards.json';
     const errP = document.createElement('p');
