@@ -5,8 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
   <title>STCG: Ragnarok — Card Browser &amp; Deck Builder</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Ctext x='16' y='21' font-family='sans-serif' font-size='12' font-weight='800' text-anchor='middle' fill='%23ffffff'%3ERDB%3C/text%3E%3C/svg%3E">
   <link rel="preload" href="./assets/fonts/material-symbols-outlined.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="./styles.css?v=0.3.0">
+  <link rel="stylesheet" href="./styles.css?v=0.4.0">
 </head>
 <body>
   <nav class="skip-links" aria-label="Quick navigation">
@@ -20,6 +21,18 @@
       <div>
         <h1><span class="brand-full">Ragnarok &mdash; Deck Builder</span><span class="brand-mobile">Deck Builder</span></h1>
       </div>
+    </div>
+
+    <div id="shared-header-bar" class="shared-header-bar" hidden>
+      <span class="shared-mode-badge">
+        <span class="material-symbols-outlined" aria-hidden="true">visibility</span>
+        <span class="shared-mode-label" data-i18n="sharedModeBadge">Shared view</span>
+      </span>
+      <button type="button" id="btn-exit-share" class="btn-primary shared-exit-btn">
+        <span class="material-symbols-outlined btn-icon" aria-hidden="true">logout</span>
+        <span class="shared-exit-full" data-i18n="btnExitShare">Exit shared view</span>
+        <span class="shared-exit-short" data-i18n="btnExitShareShort">Exit</span>
+      </button>
     </div>
 
     <div class="mobile-bar-actions">
@@ -57,8 +70,11 @@
           <button type="button" id="btn-onboarding" class="btn-ghost menu-action-btn" data-i18n="btnOnboarding">
             Guided Tour
           </button>
+          <button type="button" id="btn-diy-plan" class="btn-ghost menu-action-btn" data-i18n="btnDiyPlan">
+            DIY Plan
+          </button>
           <button type="button" id="btn-share" class="btn-secondary" data-i18n="btnShare">
-            Share Link
+            Share
           </button>
           <button type="button" id="btn-io" class="btn-secondary" command="show-modal" commandfor="io-dialog" data-i18n="btnIo">
             Import / Export
@@ -70,6 +86,10 @@
           <label class="menu-toggle-item">
             <input type="checkbox" id="toggle-starter-decks" checked>
             <span data-i18n="toggleStarterDecks">Starter Decks</span>
+          </label>
+          <label class="menu-toggle-item">
+            <input type="checkbox" id="toggle-diy-features" checked>
+            <span data-i18n="toggleDiyFeatures">DIY Features</span>
           </label>
         </div>
       </div>
@@ -174,6 +194,23 @@
             </select>
           </div>
 
+          <div class="filter-field" id="collection-filter-field" hidden>
+            <select id="filter-collection" aria-label="Collection">
+              <button type="button">
+                <span class="select-placeholder" data-i18n="lblCollectionFilter">Collection</span>
+                <selectedcontent></selectedcontent>
+              </button>
+              <option value="all" data-i18n="colAll">All</option>
+              <option value="owned" data-i18n="colOwned">Owned (&ge; 1)</option>
+              <option value="missing" data-i18n="colMissing">Missing (0)</option>
+              <option value="std-ready" data-i18n="colStdReady">Standard Ready (&ge;2 C / &ge;1 L)</option>
+              <option value="bo3-ready" data-i18n="colBo3Ready">BO3 Ready (&ge;4 C / &ge;2 L)</option>
+              <option value="both-ready" data-i18n="colBothReady">BO3 + Standard Ready (&ge;6 C / &ge;3 L)</option>
+              <option value="surplus-bo3" data-i18n="colSurplusBo3">Surplus (&gt; BO3: &gt;4 C / &gt;2 L)</option>
+              <option value="surplus-6" data-i18n="colSurplus6">Surplus (&gt; BO3+Std: &gt;6 C / &gt;3 L)</option>
+            </select>
+          </div>
+
           <button type="button" id="btn-reset-filters" class="btn-ghost" data-i18n="btnReset">Reset</button>
         </div>
 
@@ -210,22 +247,6 @@
           <button type="button" class="fmt-btn is-active" data-format="standard" data-i18n="fmtStandard">Standard</button>
           <button type="button" class="fmt-btn" data-format="bo3" data-i18n="fmtBo3">BO3</button>
         </div>
-        <div class="filter-field" id="collection-filter-field" hidden>
-          <select id="filter-collection" aria-label="Collection">
-            <button type="button">
-              <span class="select-placeholder" data-i18n="lblCollectionFilter">Collection</span>
-              <selectedcontent></selectedcontent>
-            </button>
-            <option value="all" data-i18n="colAll">All</option>
-            <option value="owned" data-i18n="colOwned">Owned (&ge; 1)</option>
-            <option value="missing" data-i18n="colMissing">Missing (0)</option>
-            <option value="std-ready" data-i18n="colStdReady">Standard Ready (&ge;2 C / &ge;1 L)</option>
-            <option value="bo3-ready" data-i18n="colBo3Ready">BO3 Ready (&ge;4 C / &ge;2 L)</option>
-            <option value="both-ready" data-i18n="colBothReady">BO3 + Standard Ready (&ge;6 C / &ge;3 L)</option>
-            <option value="surplus-bo3" data-i18n="colSurplusBo3">Surplus (&gt; BO3: &gt;4 C / &gt;2 L)</option>
-            <option value="surplus-6" data-i18n="colSurplus6">Surplus (&gt; BO3+Std: &gt;6 C / &gt;3 L)</option>
-          </select>
-        </div>
         <div class="deck-header-actions">
           <button type="button" id="btn-bo3-triptych" class="btn-secondary deck-icon-btn" hidden aria-label="BO3 Triptych" title="BO3 Triptych">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">view_column</span>
@@ -234,6 +255,10 @@
           <button type="button" id="btn-deck-view" class="btn-secondary deck-icon-btn" aria-pressed="false" aria-label="Deck View" title="Deck View">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">grid_view</span>
             <span class="btn-label" data-i18n="btnDeckView">Deck View</span>
+          </button>
+          <button type="button" id="btn-deck-share" class="btn-secondary deck-icon-btn" aria-label="Share" title="Share">
+            <span class="material-symbols-outlined btn-icon" aria-hidden="true">share</span>
+            <span class="btn-label" data-i18n="btnShare">Share</span>
           </button>
           <button type="button" id="btn-clear-deck" class="btn-danger-ghost deck-icon-btn" aria-label="Clear" title="Clear">
             <span class="material-symbols-outlined btn-icon" aria-hidden="true">delete_sweep</span>
@@ -247,6 +272,11 @@
         </div>
       </div>
 
+      <div id="shared-instance-notice" class="shared-instance-notice" hidden>
+        <span class="material-symbols-outlined shared-notice-icon" aria-hidden="true">info</span>
+        <span id="shared-instance-notice-text"></span>
+      </div>
+
       <div id="multi-deck-bar" class="multi-deck-bar">
         <div class="deck-dropdown-wrap">
           <button type="button" id="deck-selector" class="deck-selector" aria-expanded="false" aria-controls="deck-selector-menu">
@@ -255,15 +285,17 @@
           </button>
           <div id="deck-selector-menu" class="deck-selector-menu" hidden></div>
         </div>
-        <button type="button" id="btn-new-deck" class="mini-btn" aria-label="New deck" title="New">
-          <span class="material-symbols-outlined" aria-hidden="true">add</span>
-        </button>
-        <button type="button" id="btn-dup-deck" class="mini-btn" aria-label="Duplicate deck" title="Duplicate">
-          <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
-        </button>
-        <button type="button" id="btn-del-deck" class="mini-btn" aria-label="Delete deck" title="Delete">
-          <span class="material-symbols-outlined" aria-hidden="true">delete</span>
-        </button>
+        <span class="deck-crud-actions">
+          <button type="button" id="btn-new-deck" class="mini-btn" aria-label="New deck" title="New">
+            <span class="material-symbols-outlined" aria-hidden="true">add</span>
+          </button>
+          <button type="button" id="btn-dup-deck" class="mini-btn" aria-label="Duplicate deck" title="Duplicate">
+            <span class="material-symbols-outlined" aria-hidden="true">content_copy</span>
+          </button>
+          <button type="button" id="btn-del-deck" class="mini-btn" aria-label="Delete deck" title="Delete">
+            <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+          </button>
+        </span>
       </div>
 
       <div id="bo3-tabs" class="bo3-tabs" hidden>
@@ -282,12 +314,6 @@
         <div id="bo3-slot-menu" class="bo3-slot-menu" hidden></div>
       </div>
 
-      <div id="deck-title-wrap" class="deck-title-wrap">
-        <label for="deck-name-input" class="sr-only" data-i18n="deckNameLabel">Deck name</label>
-        <input id="deck-name-input" class="deck-name-input" type="text" maxlength="40" placeholder="Deck name..." value="My Ragnarok Deck">
-        <p id="deck-format-desc" class="deck-subtitle"></p>
-      </div>
-
       <div id="deck-stats" class="deck-stats">
         <div class="stat-box">
           <span class="stat-label">Main Deck</span>
@@ -303,15 +329,15 @@
         </div>
       </div>
 
-      <div class="status-row">
-        <div class="progress-track" aria-hidden="true">
-          <div id="main-progress-bar" class="progress-fill"></div>
+      <div id="deck-title-wrap" class="deck-title-wrap">
+        <label for="deck-name-input" class="sr-only" data-i18n="deckNameLabel">Deck name</label>
+        <div class="deck-title-row">
+          <input id="deck-name-input" class="deck-name-input" type="text" maxlength="40" placeholder="Deck name..." value="My Ragnarok Deck" readonly tabindex="-1">
+          <button type="button" id="btn-edit-bo3-name" class="deck-menu-edit-btn deck-title-edit-btn" aria-label="Rename deck" title="Rename deck">
+            <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+          </button>
         </div>
-        <span id="deck-status-badge" class="status-badge is-invalid">Incomplete</span>
-      </div>
-
-      <div id="feasibility-bar" class="feasibility-bar" hidden>
-        <span id="feasibility-text"></span>
+        <p id="deck-format-desc" class="deck-subtitle"></p>
       </div>
 
       <!-- Rank Curve -->
@@ -341,6 +367,28 @@
           <span class="curve-val" id="curve-v-sum">0</span>
           <span class="curve-lbl">Sum</span>
         </div>
+      </div>
+
+      <div class="status-row" hidden>
+        <div class="progress-track" aria-hidden="true">
+          <div id="main-progress-bar" class="progress-fill"></div>
+        </div>
+        <span id="deck-status-badge" class="status-badge is-invalid">Incomplete</span>
+      </div>
+
+      <div id="diy-feasibility-control" class="diy-feasibility-control">
+        <label class="toggle-chip" id="wrap-include-diy" for="toggle-include-diy">
+          <input type="checkbox" id="toggle-include-diy">
+          <span data-i18n="toggleIncludeDiy">Include DIY stock</span>
+        </label>
+        <button type="button" id="btn-deck-diy-plan" class="btn-secondary diy-plan-inline-btn" aria-label="DIY Plan" title="DIY Plan">
+          <span class="material-symbols-outlined btn-icon" aria-hidden="true">memory</span>
+          <span class="btn-label" data-i18n="btnDiyPlan">DIY Plan</span>
+        </button>
+      </div>
+
+      <div id="feasibility-bar" class="feasibility-bar" hidden>
+        <span id="feasibility-text"></span>
       </div>
 
       <div id="collection-summary-box" class="collection-summary-box" hidden>
@@ -421,6 +469,21 @@
             <p id="modal-card-zone" class="sr-only"></p>
           </div>
           <p id="modal-card-rule-note" class="modal-note"></p>
+          <div id="modal-diy-box" class="modal-diy-box">
+            <span class="modal-diy-title">
+              <span class="material-symbols-outlined" aria-hidden="true">memory</span>
+              <span class="modal-diy-label" data-i18n="modalDiyStockLabel">DIY Stock</span>
+            </span>
+            <div class="modal-diy-controls">
+              <button type="button" id="modal-diy-remove" class="qty-btn" aria-label="Remove DIY copy">
+                <span class="material-symbols-outlined" aria-hidden="true">remove</span>
+              </button>
+              <span id="modal-diy-qty" class="modal-diy-qty">0</span>
+              <button type="button" id="modal-diy-add" class="qty-btn add" aria-label="Add DIY copy">
+                <span class="material-symbols-outlined" aria-hidden="true">add</span>
+              </button>
+            </div>
+          </div>
           <div class="modal-actions">
             <button type="button" id="modal-btn-remove" class="btn-secondary modal-qty-action">
               <span class="material-symbols-outlined btn-icon" aria-hidden="true">remove</span>
@@ -447,56 +510,17 @@
 
   <!-- Import / Export Modal -->
   <dialog id="io-dialog" closedby="any" aria-labelledby="io-dialog-title">
-    <div class="dialog-content io-modal">
-      <div class="io-header">
-        <h1 id="io-dialog-title" data-i18n="ioTitle">Share / Import / Export</h1>
-        <button type="button" class="dialog-close" command="close" commandfor="io-dialog" aria-label="Close">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div class="io-controls-grid">
-        <label class="filter-field">
-          <span data-i18n="ioScopeLabel">Scope</span>
-          <select id="io-scope">
-            <option value="full" data-i18n="ioScopeFull">Full Profile (Collection + Decks)</option>
-            <option value="active-deck" data-i18n="ioScopeActive">Active Deck only</option>
-            <option value="all-decks" data-i18n="ioScopeDecks">All Decks (Library + BO3)</option>
-            <option value="collection" data-i18n="ioScopeCollection">Collection only</option>
-          </select>
-        </label>
-        <label class="filter-field">
-          <span data-i18n="ioFormatLabel">Format</span>
-          <select id="io-format">
-            <option value="json">JSON</option>
-            <option value="discord" data-i18n="ioFmtDiscord">Discord / Text</option>
-          </select>
-        </label>
-        <label class="filter-field" id="io-merge-wrap">
-          <span data-i18n="ioImportModeLabel">Collection Import</span>
-          <select id="io-import-mode">
-            <option value="replace" data-i18n="ioModeReplace">Replace</option>
-            <option value="merge" data-i18n="ioModeMerge">Add / Merge</option>
-          </select>
-        </label>
-      </div>
-      <p class="modal-note" data-i18n="ioNote" hidden></p>
-      <textarea id="io-textarea" rows="9" spellcheck="false" aria-label="Decks JSON"></textarea>
-      <p id="io-feedback" class="io-feedback" aria-live="polite"></p>
-      <div class="modal-actions">
-        <button type="button" id="btn-copy-io" class="btn-secondary" data-i18n="btnCopy">Copy</button>
-        <button type="button" id="btn-download-json" class="btn-secondary" data-i18n="btnDownloadJson">Download .json</button>
-        <label class="btn-secondary file-import-lbl">
-          <span data-i18n="btnUploadJson">Import .json file</span>
-          <input type="file" id="input-import-file" accept=".json,application/json" hidden>
-        </label>
-        <button type="button" id="btn-import-json" class="btn-primary" data-i18n="btnImportJson">Import Text</button>
-      </div>
-    </div>
+    <div class="dialog-content io-modal" id="io-dialog-body"></div>
   </dialog>
 
   <!-- Rules & Keywords Modal -->
   <dialog id="rules-dialog" closedby="any" aria-labelledby="rules-dialog-title">
     <div class="dialog-content" id="rules-dialog-body"></div>
+  </dialog>
+
+  <!-- Granular Share Modal (Link & Discord) -->
+  <dialog id="share-dialog" closedby="any" aria-labelledby="share-dialog-title">
+    <div class="dialog-content share-modal" id="share-dialog-body"></div>
   </dialog>
 
   <!-- Shared Deck Import Preview Modal -->
@@ -540,9 +564,17 @@
     <div class="dialog-content bo3-triptych-modal" id="bo3-triptych-body"></div>
   </dialog>
 
+  <!-- DIY NFC Allocation Plan Modal -->
+  <dialog id="diy-plan-dialog" closedby="any" aria-labelledby="diy-plan-title">
+    <div class="dialog-content diy-plan-modal" id="diy-plan-body"></div>
+  </dialog>
+
   <!-- Guided Onboarding Spotlight Overlay -->
   <div id="onboarding-overlay" class="onboarding-overlay" role="dialog" aria-modal="true" aria-labelledby="onboarding-title" aria-describedby="onboarding-desc" hidden></div>
 
-  <script src="./app.js?v=0.3.0" type="module"></script>
+  <!-- Local A4 Print Sheet Container -->
+  <section id="print-sheet" class="print-sheet" aria-hidden="true"></section>
+
+  <script src="./app.js?v=0.4.0" type="module"></script>
 </body>
 </html>
