@@ -1,11 +1,49 @@
-import { renderZoneMatrix } from './modules/zone-matrix.js?v=0.3.0';
-import { renderRulesModal, syncGlossaryFilter } from './modules/rules-modal.js?v=0.3.0';
-import { loadStarters, getStarterName, getStarterMergedCards } from './modules/starters.js?v=0.3.0';
-import { createOnboardingController } from './modules/onboarding.js?v=0.3.0';
-import { renderBo3Triptych } from './modules/bo3-triptych.js?v=0.3.0';
+import { renderZoneMatrix } from './modules/zone-matrix.js?v=0.4.0';
+import { renderRulesModal, syncGlossaryFilter } from './modules/rules-modal.js?v=0.4.0';
+import { loadStarters, getStarterName, getStarterMergedCards } from './modules/starters.js?v=0.4.0';
+import { createOnboardingController } from './modules/onboarding.js?v=0.4.0';
+import { renderBo3Triptych } from './modules/bo3-triptych.js?v=0.4.0';
+import {
+  DIY_MAX_SLOTS,
+  formatDiyStockBadge,
+  getCombinedStock,
+  computeDeckFeasibility,
+  computeOfficialTradeSurplus,
+} from './modules/diy-helpers.js?v=0.4.0';
+import {
+  sanitizeDiyPlan,
+  collectSourceCardDemands,
+  generateDiyPlanEntries,
+  addManualDiySlot,
+  toggleDiySlotStatus,
+  releaseDiySlot,
+  updateDiySlotNote,
+  clearDiyPlan,
+  renderDiyPlanModal,
+} from './modules/diy-plan.js?v=0.4.0';
+import { triggerPrintSheet } from './modules/diy-print.js?v=0.4.0';
+import {
+  createCurrentViewShareSelection,
+  normalizeShareSelection,
+  encodeShareBundleAsync,
+  parseShareUrlHashAsync,
+  buildSharedInstanceCollections,
+  buildShareDiscordText,
+  renderShareModal,
+} from './modules/share-modal.js?v=0.4.0';
+import {
+  createCurrentViewExportSelection,
+  normalizeExportSelection,
+  isFullProfileExportSelection,
+  buildSelectedExportPayload,
+  parseImportCandidate,
+  createDefaultImportSelection,
+  normalizeImportSelection,
+  renderIoModal,
+} from './modules/io-modal.js?v=0.4.0';
 
-const CARDS_URL = './data/cards.json?v=0.3.0';
-const STARTERS_URL = './data/starters.json?v=0.3.0';
+const CARDS_URL = './data/cards.json?v=0.4.0';
+const STARTERS_URL = './data/starters.json?v=0.4.0';
 const STORAGE_KEY = 'stcg_ragnarok_data_v2';
 const LEGACY_STORAGE_KEY = 'stcg_ragnarok_decks_v4';
 const LANG_KEY = 'stcg_ragnarok_lang';
@@ -13,6 +51,7 @@ const DECK_COLLAPSED_KEY = 'stcg_ragnarok_deck_collapsed';
 const COMPACT_CARDS_KEY = 'stcg_ragnarok_compact_cards';
 const MOBILE_SNAP_KEY = 'stcg_ragnarok_mobile_snap';
 const SHOW_STARTERS_KEY = 'stcg_ragnarok_show_starters';
+const SHOW_DIY_KEY = 'stcg_ragnarok_show_diy';
 const ONBOARDING_DONE_KEY = 'stcg_ragnarok_onboarding_done';
 const LAST_EXPORT_KEY = 'stcg_ragnarok_last_export_at';
 const MAX_IMPORT_BYTES = 512 * 1024;
@@ -135,7 +174,7 @@ const I18N = {
     confirmClearTitle: 'Clear this deck?',
     confirmClearTitleCol: 'Clear your entire collection?',
     confirmClearDesc: 'This action will remove all cards from the active deck. Unsaved changes cannot be recovered.',
-    confirmClearDescCol: 'This action will reset all owned card quantities in your collection to 0.',
+    confirmClearDescCol: 'This action will reset all official and DIY card quantities in this collection to 0.',
     confirmDelDeckTitle: (name) => `Delete "${name}"?`,
     confirmDelDeckDesc: (bo3List) =>
       bo3List.length
@@ -159,7 +198,7 @@ const I18N = {
     btnCancel: 'Cancel',
     btnConfirmClear: 'Yes, clear all',
     btnRules: 'Rules & Keywords',
-    btnShare: 'Share Link',
+    btnShare: 'Share',
     linkCopied: 'Link copied!',
     btnIo: 'Import / Export',
     searchLabel: 'Search a card or skill',
@@ -207,6 +246,7 @@ const I18N = {
     defaultDeckName: 'My Ragnarok Deck',
     btnClear: 'Clear',
     lblTotalPower: 'Total Power',
+    lblRatio: 'Ratio',
     statusValid: 'Valid',
     statusInvalid: 'Incomplete',
     descStandard: '',
@@ -239,7 +279,28 @@ const I18N = {
       `In active deck: ${inDeck} / ${max} copy(ies).` +
       (linked ? ` Linked Summon (auto-add): ${linked}.` : '') +
       (bo3Total != null ? ` BO3 total: ${bo3Total} / ${bo3Max}.` : ''),
-    ioTitle: 'Share / Import / Export',
+    ioTitle: 'Import / Export',
+    loadingCatalog: 'Loading cards\u2026',
+    ioSecDiyData: 'DIY Data',
+    ioDiyAll: 'All DIY data',
+    ioTabExport: 'Export',
+    ioTabImport: 'Import',
+    ioExportSubtitle: 'Select exactly which collections, DIY data, decks, or BO3 series to export as JSON.',
+    ioImportSubtitle: 'Load a .json file or paste JSON text, then choose which items to import.',
+    ioSecCollectionDiy: 'Collection & DIY',
+    ioColDiyAll: 'All collection & DIY data',
+    ioOptOfficial: 'Official collection stock',
+    ioOptDiyStock: 'DIY programmed stock',
+    ioOptDiyPlan: 'DIY allocation plan (#001\u2013#120)',
+    ioPreviewJsonSummary: 'Inspect generated JSON',
+    ioBtnCopyJson: 'Copy JSON',
+    ioBtnPreviewJson: 'Analyze JSON',
+    ioPastePlaceholder: 'Paste a RDB .json export here...',
+    ioStdAllDetected: 'All Standard decks in file',
+    ioBo3AllDetected: 'All BO3 series in file',
+    ioBtnImportSelected: 'Import selection',
+    fbImportEmptySelection: 'Select at least one item to import.',
+    fbImportedSelection: (n) => `Imported ${n} item(s) successfully.`,
     btnCopyDiscord: 'Copy for Discord',
     btnCopyJson: 'Copy JSON',
     fbDiscord: 'Discord summary copied to clipboard.',
@@ -356,6 +417,7 @@ const I18N = {
     ],
     // Lot 3: Starter Decks
     toggleStarterDecks: 'Starter Decks',
+    toggleDiyFeatures: 'DIY Features',
     startersSectionLabel: 'Starter Decks',
     starterBadge: 'Starter',
     starterCreateOwn: 'New custom deck',
@@ -408,6 +470,95 @@ const I18N = {
     triptychIncomplete: 'Incomplete',
     triptychDupWarning: 'Duplicate deck in this BO3 series.',
     triptychCopyDiscord: 'Copy for Discord',
+    // v0.4.0: DIY Stock, Plan & Local A4 Print
+    btnDiyPlan: 'DIY Plan',
+    toggleIncludeDiy: 'Include DIY stock',
+    diyStockTooltip: (off, diy) => `Official: ${off} + DIY: ${diy}`,
+    modalDiyStockLabel: 'DIY Stock',
+    modalDiyAddAria: (name) => `Add DIY copy of ${name}`,
+    modalDiyRemAria: (name) => `Remove DIY copy of ${name}`,
+    feasibilityOkDiy: (off, diy) => `Collection: 100% buildable (${off} official + ${diy} DIY)`,
+    diyPlanTitle: 'DIY NFC Allocation Plan',
+    diyPlanSlotsUsed: (used, max) => `${used} / ${max} slots`,
+    diyPlanEmpty: 'No DIY slots planned yet. Generate from a deck or add a card manually.',
+    diyGenTitle: '1-Click Generation',
+    diyGenStandard: 'Standard Deck',
+    diyGenBo3: 'BO3 Series',
+    diyGenMissing: 'Missing Cards',
+    diyGenClear: 'Clear list',
+    diyGenIgnoreOwned: 'Ignore already owned copies (official + DIY)',
+    diyGenFeedback: (added, skippedOwned, skippedOverflow) => {
+      const parts = [`Added ${added} slot(s)`];
+      if (skippedOwned > 0) parts.push(`${skippedOwned} already owned`);
+      if (skippedOverflow > 0) parts.push(`${skippedOverflow} skipped (slot limit)`);
+      return parts.join(' \u00b7 ');
+    },
+    diyFilterAll: 'All',
+    diyFilterPlanned: 'Planned',
+    diyFilterWritten: 'Written',
+    diySearchPlaceholder: 'Search card, RD, numeric ID, NFC hex, #slot...',
+    diySearchAria: 'Search DIY plan',
+    diyManualLabel: 'Add card manually',
+    diyManualAddBtn: 'Add',
+    diyManualFullMsg: 'All 120 DIY slots are occupied. Release a slot before adding.',
+    diyStatusPlanned: 'Planned',
+    diyStatusWritten: 'Written',
+    diyToggleStatusAria: (slot, nextLabel) => `Slot ${slot}: mark as ${nextLabel}`,
+    diyCopyHexAria: (hex) => `Copy NFC hex ${hex}`,
+    diyNotePlaceholder: 'Note (max 40)...',
+    diyNoteAria: (slot) => `Note for slot ${slot}`,
+    diyReleaseSlotAria: (slot) => `Release slot ${slot}`,
+    diyExportCsv: 'Export CSV',
+    diyPrintTech: 'Print Technical Sheet (A4)',
+    diyPrintProxies: 'Print Proxies (3\u00d73)',
+    diyProxySizeLabel: 'Proxy size',
+    diyProxySize63: '63 \u00d7 88 mm (Standard)',
+    diyProxySize60: '60 \u00d7 86 mm (Small)',
+    diyProxyStyleLabel: 'Proxy style',
+    diyProxyStylePure: 'Pure Art',
+    diyProxyStyleMarker: 'Art + DIY Marker',
+    diyClearPlan: 'Clear DIY Plan',
+    confirmClearDiyTitle: 'Clear DIY plan?',
+    confirmClearDiyDesc: 'This action will remove all planned slots (#001\u2013#120). Your DIY collection stock will remain untouched.',
+    diyPrintEmptyMsg: 'Your DIY plan is empty. Add at least one slot before printing.',
+    shareModalTitle: 'Share Lists & Decks',
+    shareModalSubtitle: 'Choose what to share via a read-only web link or as formatted text for Discord.',
+    sharePresetCurrent: 'Current view',
+    sharePresetAll: 'Select all',
+    sharePresetNone: 'Clear',
+    shareSecCollection: 'Collection',
+    shareSourceCollectionLabel: 'Source list',
+    shareColAll: 'All collection lists',
+    shareOptOwned: 'Owned cards (in collection)',
+    shareOptMissing: 'Missing cards',
+    shareOptSurplus: 'Surplus cards (trade)',
+    shareCardCountMeta: (u, c) => `${u} cards \u00b7 ${c}\u00d7`,
+    shareSurplusCountMeta: (u, c) => `${u} cards \u00b7 +${c}`,
+    shareSecStandard: 'Standard Decks',
+    shareStdAll: 'All Standard decks',
+    shareSecBo3: 'BO3 Series',
+    shareBo3All: 'All BO3 series',
+    shareSummaryEmpty: 'Select at least one item to share.',
+    shareSummaryCount: (n) => `${n} item(s) selected`,
+    shareBtnCopyLink: 'Copy Share Link',
+    shareBtnCopyDiscord: 'Copy for Discord',
+    shareFbLinkCopied: 'Share link copied to clipboard.',
+    shareFbDiscordCopied: 'Discord text copied to clipboard.',
+    shareFbCopyFallback: 'Automatic copy blocked \u2014 select and copy below.',
+    shareFallbackAria: 'Generated share content',
+    shareLinkInstanceHint: 'The link opens a read-only viewer without modifying or exposing the recipient\u2019s collection.',
+    shareDiscordEmpty: 'Empty',
+    shareDiscordOwnedTitle: (colName) => `${colName} \u2014 Owned Cards`,
+    shareDiscordMissingTitle: (colName) => `${colName} \u2014 Missing Cards`,
+    shareDiscordSurplusTitle: (colName) => `${colName} \u2014 Surplus to Trade`,
+    shareSliceOwned: (colName) => `Owned \u2014 ${colName}`,
+    shareSliceMissing: (colName) => `Missing \u2014 ${colName}`,
+    shareSliceSurplus: (colName) => `Surplus \u2014 ${colName}`,
+    sharedModeBadge: 'Shared view',
+    btnExitShare: 'Exit shared view',
+    btnExitShareShort: 'Exit',
+    sharedInstanceNotice: 'Read-only shared view \u2014 your personal collection is unavailable until you exit.',
+    sharedReadOnlyMsg: 'Read-only shared view.',
   },
   fr: {
     pageTitle: 'STCG: Ragnarok — Card Browser & Deck Builder',
@@ -495,7 +646,7 @@ const I18N = {
     confirmClearTitle: 'Vider ce deck ?',
     confirmClearTitleCol: 'Vider toute votre collection ?',
     confirmClearDesc: 'Cette action va retirer toutes les cartes du deck actif. Sans export, elles seront perdues.',
-    confirmClearDescCol: 'Cette action va remettre à 0 toutes les quantités de votre collection.',
+    confirmClearDescCol: 'Cette action va remettre à 0 toutes les quantités officielles et DIY de cette collection.',
     confirmDelDeckTitle: (name) => `Supprimer « ${name} » ?`,
     confirmDelDeckDesc: (bo3List) =>
       bo3List.length
@@ -519,7 +670,7 @@ const I18N = {
     btnCancel: 'Annuler',
     btnConfirmClear: 'Oui, tout vider',
     btnRules: 'Règles & Mots-clés',
-    btnShare: 'Partager le lien',
+    btnShare: 'Partager',
     linkCopied: 'Lien copié !',
     btnIo: 'Import / Export',
     searchLabel: 'Rechercher une carte ou une compétence',
@@ -567,6 +718,7 @@ const I18N = {
     defaultDeckName: 'Mon Deck Ragnarok',
     btnClear: 'Vider',
     lblTotalPower: 'Puissance tot.',
+    lblRatio: 'Ratio',
     statusValid: 'Valide',
     statusInvalid: 'Incomplet',
     descStandard: '',
@@ -599,7 +751,28 @@ const I18N = {
       `Dans le deck actif : ${inDeck} / ${max} exemplaire(s).` +
       (linked ? ` Summon lié (ajout auto) : ${linked}.` : '') +
       (bo3Total != null ? ` Total BO3 : ${bo3Total} / ${bo3Max}.` : ''),
-    ioTitle: 'Partager / Importer / Exporter',
+    ioTitle: 'Import / Export',
+    ioTabExport: 'Export',
+    ioTabImport: 'Import',
+    ioExportSubtitle: 'Choisissez exactement les collections, données DIY, decks ou séries BO3 à exporter en JSON.',
+    ioImportSubtitle: 'Chargez un fichier .json ou collez du JSON, puis choisissez les éléments à importer.',
+    ioSecCollectionDiy: 'Collection & DIY',
+    ioColDiyAll: 'Toutes les données collection & DIY',
+    ioOptOfficial: 'Stock officiel (collection)',
+    ioOptDiyStock: 'Stock DIY programmé',
+    ioOptDiyPlan: 'Plan d\u2019allocation DIY (#001\u2013#120)',
+    ioPreviewJsonSummary: 'Inspecter le JSON généré',
+    ioBtnCopyJson: 'Copier JSON',
+    ioBtnPreviewJson: 'Analyser le JSON',
+    ioPastePlaceholder: 'Collez un export .json RDB ici...',
+    ioStdAllDetected: 'Tous les decks Standard du fichier',
+    ioBo3AllDetected: 'Toutes les séries BO3 du fichier',
+    ioBtnImportSelected: 'Importer la sélection',
+    loadingCatalog: 'Chargement des cartes\u2026',
+    ioSecDiyData: 'Données DIY',
+    ioDiyAll: 'Toutes les données DIY',
+    fbImportEmptySelection: 'Sélectionnez au moins un élément à importer.',
+    fbImportedSelection: (n) => `${n} élément(s) importé(s) avec succès.`,
     btnCopyDiscord: 'Copier pour Discord',
     btnCopyJson: 'Copier le JSON',
     fbDiscord: 'Résumé Discord copié dans le presse-papiers.',
@@ -716,6 +889,7 @@ const I18N = {
     ],
     // Lot 3: Starter Decks
     toggleStarterDecks: 'Starter Decks',
+    toggleDiyFeatures: 'Fonctions DIY',
     startersSectionLabel: 'Starter Decks',
     starterBadge: 'Starter',
     starterCreateOwn: 'Nouveau deck perso',
@@ -768,6 +942,95 @@ const I18N = {
     triptychIncomplete: 'Incomplet',
     triptychDupWarning: 'Deck en double dans cette série BO3.',
     triptychCopyDiscord: 'Copier pour Discord',
+    // v0.4.0: DIY Stock, Plan & Local A4 Print
+    btnDiyPlan: 'Plan DIY',
+    toggleIncludeDiy: 'Inclure le stock DIY',
+    diyStockTooltip: (off, diy) => `Officiel : ${off} + DIY : ${diy}`,
+    modalDiyStockLabel: 'Stock DIY',
+    modalDiyAddAria: (name) => `Ajouter un exemplaire DIY de ${name}`,
+    modalDiyRemAria: (name) => `Retirer un exemplaire DIY de ${name}`,
+    feasibilityOkDiy: (off, diy) => `Collection : 100 % constructible (${off} officiel + ${diy} DIY)`,
+    diyPlanTitle: "Plan d'allocation NFC DIY",
+    diyPlanSlotsUsed: (used, max) => `${used} / ${max} slots`,
+    diyPlanEmpty: 'Aucun slot DIY planifié. Générez depuis un deck ou ajoutez une carte manuellement.',
+    diyGenTitle: 'Génération en 1 clic',
+    diyGenStandard: 'Deck Standard',
+    diyGenBo3: 'Série BO3',
+    diyGenMissing: 'Cartes manquantes',
+    diyGenClear: 'Vider la liste',
+    diyGenIgnoreOwned: 'Ignorer les exemplaires déjà possédés (officiel + DIY)',
+    diyGenFeedback: (added, skippedOwned, skippedOverflow) => {
+      const parts = [`${added} slot(s) ajouté(s)`];
+      if (skippedOwned > 0) parts.push(`${skippedOwned} déjà possédé(s)`);
+      if (skippedOverflow > 0) parts.push(`${skippedOverflow} ignoré(s) (limite 120)`);
+      return parts.join(' \u00b7 ');
+    },
+    diyFilterAll: 'Tous',
+    diyFilterPlanned: 'À faire',
+    diyFilterWritten: 'Programmées',
+    diySearchPlaceholder: 'Rechercher carte, RD, ID numérique, NFC hex, #slot...',
+    diySearchAria: 'Rechercher dans le plan DIY',
+    diyManualLabel: 'Ajouter une carte manuellement',
+    diyManualAddBtn: 'Ajouter',
+    diyManualFullMsg: "Les 120 slots DIY sont occupés. Libérez un slot avant d'ajouter.",
+    diyStatusPlanned: 'À faire',
+    diyStatusWritten: 'Programmée',
+    diyToggleStatusAria: (slot, nextLabel) => `Slot ${slot} : passer à ${nextLabel}`,
+    diyCopyHexAria: (hex) => `Copier le hex NFC ${hex}`,
+    diyNotePlaceholder: 'Note (40 car. max)...',
+    diyNoteAria: (slot) => `Note pour le slot ${slot}`,
+    diyReleaseSlotAria: (slot) => `Libérer le slot ${slot}`,
+    diyExportCsv: 'Exporter CSV',
+    diyPrintTech: 'Imprimer planche technique (A4)',
+    diyPrintProxies: 'Imprimer proxies (3\u00d73)',
+    diyProxySizeLabel: 'Format proxy',
+    diyProxySize63: '63 \u00d7 88 mm (Standard)',
+    diyProxySize60: '60 \u00d7 86 mm (Petit)',
+    diyProxyStyleLabel: 'Style proxy',
+    diyProxyStylePure: 'Pur visuel',
+    diyProxyStyleMarker: 'Visuel + repère DIY',
+    diyClearPlan: 'Vider le plan DIY',
+    confirmClearDiyTitle: 'Vider le plan DIY ?',
+    confirmClearDiyDesc: 'Cette action va supprimer tous les slots planifiés (#001\u2013#120). Votre stock DIY en collection reste intact.',
+    diyPrintEmptyMsg: "Votre plan DIY est vide. Ajoutez au moins un slot avant d'imprimer.",
+    shareModalTitle: 'Partager listes & decks',
+    shareModalSubtitle: 'Choisissez les éléments à partager via un lien de consultation ou en texte formaté pour Discord.',
+    sharePresetCurrent: 'Vue actuelle',
+    sharePresetAll: 'Tout cocher',
+    sharePresetNone: 'Tout décocher',
+    shareSecCollection: 'Collection',
+    shareSourceCollectionLabel: 'Liste source',
+    shareColAll: 'Toutes les listes de collection',
+    shareOptOwned: 'Cartes possédées (dans la collection)',
+    shareOptMissing: 'Cartes manquantes',
+    shareOptSurplus: 'Cartes en surplus (échange)',
+    shareCardCountMeta: (u, c) => `${u} cartes \u00b7 ${c}\u00d7`,
+    shareSurplusCountMeta: (u, c) => `${u} cartes \u00b7 +${c}`,
+    shareSecStandard: 'Decks Standard',
+    shareStdAll: 'Tous mes decks Standard',
+    shareSecBo3: 'Séries BO3',
+    shareBo3All: 'Toutes mes séries BO3',
+    shareSummaryEmpty: 'Sélectionnez au moins un élément à partager.',
+    shareSummaryCount: (n) => `${n} élément(s) sélectionné(s)`,
+    shareBtnCopyLink: 'Copier le lien',
+    shareBtnCopyDiscord: 'Copier pour Discord',
+    shareFbLinkCopied: 'Lien de partage copié dans le presse-papiers.',
+    shareFbDiscordCopied: 'Texte Discord copié dans le presse-papiers.',
+    shareFbCopyFallback: 'Copie automatique bloquée \u2014 copiez le texte ci-dessous.',
+    shareFallbackAria: 'Contenu de partage généré',
+    shareLinkInstanceHint: 'Le lien ouvre une instance en lecture seule sans modifier ni afficher la collection du destinataire.',
+    shareDiscordEmpty: 'Vide',
+    shareDiscordOwnedTitle: (colName) => `${colName} \u2014 Cartes possédées`,
+    shareDiscordMissingTitle: (colName) => `${colName} \u2014 Cartes manquantes`,
+    shareDiscordSurplusTitle: (colName) => `${colName} \u2014 Surplus à échanger`,
+    shareSliceOwned: (colName) => `Possédées \u2014 ${colName}`,
+    shareSliceMissing: (colName) => `Manquantes \u2014 ${colName}`,
+    shareSliceSurplus: (colName) => `Surplus \u2014 ${colName}`,
+    sharedModeBadge: 'Partage',
+    btnExitShare: 'Quitter le partage',
+    btnExitShareShort: 'Quitter',
+    sharedInstanceNotice: 'Consultation d\u2019un partage (lecture seule) \u2014 votre collection personnelle est indisponible tant que vous ne quittez pas.',
+    sharedReadOnlyMsg: 'Consultation d\u2019un partage en lecture seule.',
   },
 };
 
@@ -781,8 +1044,10 @@ const state = {
   lang: 'en',
   cards: [],
   cardsById: new Map(),
+  cardsLoaded: false,
   starters: [],
   showStarterDecks: true,
+  showDiyFeatures: true,
   rulesActiveTab: 'board',
   rulesSearchQuery: '',
   onboardingRestoreState: null,
@@ -809,7 +1074,7 @@ const state = {
   ],
   activeCollectionView: 'main',
   collections: [
-    { id: 'main', name: 'My Collection', cards: {} },
+    { id: 'main', name: 'My Collection', cards: {}, diyCollection: {} },
   ],
   deckNames: {
     standard: 'My Ragnarok Deck',
@@ -820,6 +1085,17 @@ const state = {
     standard: {},
     bo3: [{}, {}, {}],
     collection: {},
+    diyCollection: {},
+  },
+  diyPlan: [],
+  includeDiyInFeasibility: false,
+  diyPlanUi: {
+    ignoreOwned: true,
+    statusFilter: 'all',
+    searchQuery: '',
+    proxySize: '63x88',
+    proxyStyle: 'pure',
+    feedbackMessage: '',
   },
   filters: {
     search: '',
@@ -837,7 +1113,23 @@ const state = {
   storageOk: true,
   lastExportAt: null,
   pendingSharedPayload: null,
+  shareSelection: null,
+  sharedSession: null,
+  ioUi: {
+    activeTab: 'export',
+    exportSelection: null,
+    importMode: 'merge',
+    importRawText: '',
+    importCandidate: null,
+    importSelection: null,
+    feedbackMessage: '',
+    feedbackIsError: false,
+  },
 };
+
+function isSharedMode() {
+  return Boolean(state.sharedSession);
+}
 
 function safeStorageGet(key) {
   try {
@@ -965,10 +1257,11 @@ function sanitizeCollectionsArray(rawCols) {
       id,
       name: sanitizeName(item.name, id === 'main' ? 'My Collection' : `Custom List ${i + 1}`),
       cards: sanitizeCardMap(item.cards, 999),
+      diyCollection: sanitizeCardMap(item.diyCollection, 999),
     });
   }
   if (!out.some((c) => c.id === 'main')) {
-    out.unshift({ id: 'main', name: 'My Collection', cards: {} });
+    out.unshift({ id: 'main', name: 'My Collection', cards: {}, diyCollection: {} });
   }
   return out;
 }
@@ -976,7 +1269,11 @@ function sanitizeCollectionsArray(rawCols) {
 function purgeUnknownCardIdsInState() {
   for (const d of state.library) d.cards = sanitizeCardMap(d.cards, 99);
   for (const b of state.bo3Library) b.decks = b.decks.map((m) => sanitizeCardMap(m, 99));
-  for (const c of state.collections) c.cards = sanitizeCardMap(c.cards, 999);
+  for (const c of state.collections) {
+    c.cards = sanitizeCardMap(c.cards, 999);
+    c.diyCollection = sanitizeCardMap(c.diyCollection, 999);
+  }
+  state.diyPlan = sanitizeDiyPlan(state.diyPlan, state.cardsById);
   syncLibraryToStandard();
   syncBo3LibraryToActive();
   syncCollectionsToMain();
@@ -1119,6 +1416,7 @@ const dom = {
   toggleLimitCollection: document.getElementById('toggle-limit-collection'),
   toggleCompactCards: document.getElementById('toggle-compact-cards'),
   toggleStarterDecks: document.getElementById('toggle-starter-decks'),
+  toggleDiyFeatures: document.getElementById('toggle-diy-features'),
   multiDeckBar: document.getElementById('multi-deck-bar'),
   deckSelector: document.getElementById('deck-selector'),
   deckSelectorLabel: document.getElementById('deck-selector-label'),
@@ -1128,7 +1426,10 @@ const dom = {
   btnDelDeck: document.getElementById('btn-del-deck'),
   bo3SlotMenu: document.getElementById('bo3-slot-menu'),
   deckTitleWrap: document.getElementById('deck-title-wrap'),
+  btnEditBo3Name: document.getElementById('btn-edit-bo3-name'),
   deckStats: document.getElementById('deck-stats'),
+  diyFeasibilityControl: document.getElementById('diy-feasibility-control'),
+  toggleIncludeDiy: document.getElementById('toggle-include-diy'),
   feasibilityBar: document.getElementById('feasibility-bar'),
   feasibilityText: document.getElementById('feasibility-text'),
   toggleMobileSnap: document.getElementById('toggle-mobile-snap'),
@@ -1167,7 +1468,14 @@ const dom = {
   summonDeckList: document.getElementById('summon-deck-list'),
   workspace: document.querySelector('.workspace'),
   deckPanel: document.querySelector('.deck-panel'),
+  deckTopRow: document.querySelector('.deck-top-row'),
+  sharedHeaderBar: document.getElementById('shared-header-bar'),
+  btnExitShare: document.getElementById('btn-exit-share'),
+  sharedInstanceNotice: document.getElementById('shared-instance-notice'),
+  sharedInstanceNoticeText: document.getElementById('shared-instance-notice-text'),
   btnDeckView: document.getElementById('btn-deck-view'),
+  btnDeckDiyPlan: document.getElementById('btn-deck-diy-plan'),
+  btnDeckShare: document.getElementById('btn-deck-share'),
   btnBo3Triptych: document.getElementById('btn-bo3-triptych'),
   btnToggleDeck: document.getElementById('btn-toggle-deck'),
   btnClearDeck: document.getElementById('btn-clear-deck'),
@@ -1177,6 +1485,7 @@ const dom = {
   btnShare: document.getElementById('btn-share'),
   btnRules: document.getElementById('btn-rules'),
   btnOnboarding: document.getElementById('btn-onboarding'),
+  btnDiyPlan: document.getElementById('btn-diy-plan'),
   btnHeaderMenu: document.getElementById('btn-header-menu'),
   headerMenuPanel: document.getElementById('header-menu-panel'),
   btnToggleFilters: document.getElementById('btn-toggle-filters'),
@@ -1191,31 +1500,31 @@ const dom = {
   modalZoneMatrix: document.getElementById('modal-zone-matrix'),
   modalZone: document.getElementById('modal-card-zone'),
   modalRuleNote: document.getElementById('modal-card-rule-note'),
+  modalDiyBox: document.getElementById('modal-diy-box'),
+  modalDiyQty: document.getElementById('modal-diy-qty'),
+  modalDiyAdd: document.getElementById('modal-diy-add'),
+  modalDiyRemove: document.getElementById('modal-diy-remove'),
   modalBtnAdd: document.getElementById('modal-btn-add'),
   modalBtnRemove: document.getElementById('modal-btn-remove'),
   modalBtnPrev: document.getElementById('modal-btn-prev'),
   modalBtnNext: document.getElementById('modal-btn-next'),
   modalNavPos: document.getElementById('modal-nav-pos'),
   ioDialog: document.getElementById('io-dialog'),
+  ioDialogBody: document.getElementById('io-dialog-body'),
   btnIo: document.getElementById('btn-io'),
-  ioScope: document.getElementById('io-scope'),
-  ioFormat: document.getElementById('io-format'),
-  ioMergeWrap: document.getElementById('io-merge-wrap'),
-  ioImportMode: document.getElementById('io-import-mode'),
-  ioTextarea: document.getElementById('io-textarea'),
-  ioFeedback: document.getElementById('io-feedback'),
-  btnCopyIo: document.getElementById('btn-copy-io'),
-  btnDownloadJson: document.getElementById('btn-download-json'),
-  inputImportFile: document.getElementById('input-import-file'),
-  btnImportJson: document.getElementById('btn-import-json'),
   rulesDialog: document.getElementById('rules-dialog'),
   rulesDialogBody: document.getElementById('rules-dialog-body'),
   bo3TriptychDialog: document.getElementById('bo3-triptych-dialog'),
   bo3TriptychBody: document.getElementById('bo3-triptych-body'),
+  diyPlanDialog: document.getElementById('diy-plan-dialog'),
+  diyPlanBody: document.getElementById('diy-plan-body'),
+  printSheet: document.getElementById('print-sheet'),
   onboardingOverlay: document.getElementById('onboarding-overlay'),
   backupBar: document.getElementById('backup-bar'),
   backupStatusText: document.getElementById('backup-status-text'),
   btnQuickBackup: document.getElementById('btn-quick-backup'),
+  shareDialog: document.getElementById('share-dialog'),
+  shareDialogBody: document.getElementById('share-dialog-body'),
   shareImportDialog: document.getElementById('share-import-dialog'),
   shareImportDesc: document.getElementById('share-import-desc'),
   shareImportFeasibility: document.getElementById('share-import-feasibility'),
@@ -1227,6 +1536,7 @@ const dom = {
 };
 
 let onboardingCtrl = null;
+let pendingConfirmAction = 'clear';
 
 function isMobileViewport() {
   return window.matchMedia('(max-width: 900px)').matches;
@@ -1290,7 +1600,6 @@ function applyLanguage() {
   dom.deckSubmodeBar?.setAttribute('aria-label', t('fmtGroupAria'));
   dom.curveBox?.setAttribute('aria-label', t('curveBoxAria'));
   document.querySelector('.modal-nav')?.setAttribute('aria-label', t('cardNavAria'));
-  dom.ioTextarea?.setAttribute('aria-label', t('ioTextareaAria'));
   dom.btnMobileGrid?.setAttribute('aria-label', t('mobileGridAria'));
   dom.btnMobileGrid.title = t('mobileGridAria');
   dom.btnMobileMenu?.setAttribute('aria-label', t('mobileMenuAria'));
@@ -1302,6 +1611,14 @@ function applyLanguage() {
   dom.filterCollection?.setAttribute('aria-label', t('lblCollectionFilter'));
   dom.btnClearDeck?.setAttribute('aria-label', t('btnClear'));
   dom.btnClearDeck.title = t('btnClear');
+  if (dom.btnDeckDiyPlan) {
+    dom.btnDeckDiyPlan.setAttribute('aria-label', t('btnDiyPlan'));
+    dom.btnDeckDiyPlan.title = t('btnDiyPlan');
+  }
+  if (dom.btnDeckShare) {
+    dom.btnDeckShare.setAttribute('aria-label', t('btnShare'));
+    dom.btnDeckShare.title = t('btnShare');
+  }
   if (dom.btnBo3Triptych) {
     dom.btnBo3Triptych.setAttribute('aria-label', t('btnBo3Triptych'));
     dom.btnBo3Triptych.title = t('btnBo3Triptych');
@@ -1325,11 +1642,9 @@ function loadState() {
   if (savedSnap !== null) state.mobileSnap = savedSnap === 'true';
   const savedShowStarters = safeStorageGet(SHOW_STARTERS_KEY);
   state.showStarterDecks = savedShowStarters !== null ? savedShowStarters === 'true' : true;
+  const savedShowDiy = safeStorageGet(SHOW_DIY_KEY);
+  state.showDiyFeatures = savedShowDiy !== null ? savedShowDiy === 'true' : true;
   state.lastExportAt = safeStorageGet(LAST_EXPORT_KEY) || null;
-
-  if (location.hash.startsWith('#deck=')) {
-    state.pendingSharedPayload = parseShareHash(location.hash);
-  }
 
   try {
     const raw = safeStorageGet(STORAGE_KEY) || safeStorageGet(LEGACY_STORAGE_KEY);
@@ -1369,12 +1684,18 @@ function loadState() {
           reqView === '__missing__' || reqView === '__surplus__' || cleanCols.some((c) => c.id === reqView)
             ? reqView
             : 'main';
+        if (isPlainObject(parsed.diyCollection) && Object.keys(getMainCollection().diyCollection).length === 0) {
+          getMainCollection().diyCollection = sanitizeCardMap(parsed.diyCollection, 999);
+        }
       } else if (isPlainObject(parsed.collection)) {
         state.collections[0].cards = sanitizeCardMap(parsed.collection, 999);
+        state.collections[0].diyCollection = sanitizeCardMap(parsed.diyCollection, 999);
         if (parsed.deckNames?.collection) {
           state.collections[0].name = sanitizeName(parsed.deckNames.collection, 'My Collection');
         }
       }
+      state.diyPlan = sanitizeDiyPlan(parsed.diyPlan, state.cardsById);
+      state.includeDiyInFeasibility = Boolean(parsed.includeDiyInFeasibility);
       syncLibraryToStandard();
       syncBo3LibraryToActive();
       syncCollectionsToMain();
@@ -1420,6 +1741,7 @@ function getActiveLibraryDeck() {
 }
 
 function getActiveStarterPreview() {
+  if (isSharedMode()) return null;
   if (state.format !== 'standard' || !state.showStarterDecks || !state.activeStarterId) return null;
   return state.starters.find((s) => s.id === state.activeStarterId) || null;
 }
@@ -1458,20 +1780,35 @@ function getActiveCollectionObj() {
   return state.collections.find((c) => c.id === state.activeCollectionView) || getMainCollection();
 }
 
+function getDiyTargetCollection() {
+  if (
+    state.format === 'collection' &&
+    state.activeCollectionView !== '__missing__' &&
+    state.activeCollectionView !== '__surplus__'
+  ) {
+    return getActiveCollectionObj();
+  }
+  return getMainCollection();
+}
+
 function syncCollectionsToMain() {
   const mainCol = getMainCollection();
   if (mainCol) {
+    if (!isPlainObject(mainCol.diyCollection)) mainCol.diyCollection = {};
     state.decks.collection = mainCol.cards;
+    state.decks.diyCollection = mainCol.diyCollection;
     state.deckNames.collection = mainCol.name;
   }
 }
 
-function getAutoCollectionMap(viewType) {
-  const mainCards = getMainCollection().cards;
+function computeAutoMapForCollection(colObj, viewType) {
+  const mainCards = colObj?.cards || {};
+  const mainDiy = colObj?.diyCollection || {};
   const out = {};
   for (const card of state.cards) {
-    const owned = mainCards[card.id] || 0;
+    const official = mainCards[card.id] || 0;
     if (viewType === '__missing__') {
+      const effective = getCombinedStock(mainCards, mainDiy, card.id, getEffectiveIncludeDiy());
       const target =
         state.filters.collection === 'std-ready'
           ? deckCopyLimit(card)
@@ -1480,16 +1817,31 @@ function getAutoCollectionMap(viewType) {
             : state.filters.collection === 'both-ready'
               ? (isLegend(card) ? 3 : 6)
               : 1;
-      if (owned < target) out[card.id] = target - owned;
+      if (effective < target) out[card.id] = target - effective;
     } else if (viewType === '__surplus__') {
       const limit = state.filters.collection === 'surplus-6' ? (isLegend(card) ? 3 : 6) : bo3GlobalLimit(card);
-      if (owned > limit) out[card.id] = owned - limit;
+      if (official > limit) out[card.id] = official - limit;
     }
   }
   return out;
 }
 
+function getAutoCollectionMap(viewType) {
+  return computeAutoMapForCollection(getMainCollection(), viewType);
+}
+
+function getCollectionSlicesForShare(collectionId) {
+  const colObj = state.collections.find((c) => c.id === collectionId) || getMainCollection();
+  return {
+    collectionName: colObj.name || 'My Collection',
+    ownedMap: sanitizeCardMap(colObj.cards, 999),
+    missingMap: computeAutoMapForCollection(colObj, '__missing__'),
+    surplusMap: computeAutoMapForCollection(colObj, '__surplus__'),
+  };
+}
+
 function saveState() {
+  if (isSharedMode()) return;
   syncLibraryToStandard();
   syncBo3LibraryToActive();
   syncCollectionsToMain();
@@ -1506,6 +1858,9 @@ function saveState() {
       collections: state.collections,
       bo3: state.decks.bo3,
       collection: state.decks.collection,
+      diyCollection: state.decks.diyCollection,
+      diyPlan: state.diyPlan,
+      includeDiyInFeasibility: state.includeDiyInFeasibility,
       deckNames: state.deckNames,
     })
   );
@@ -1514,6 +1869,8 @@ function saveState() {
 
 function hasAnyUserSavedData() {
   if (Object.values(getMainCollection().cards).some((q) => q > 0)) return true;
+  if (Object.values(getMainCollection().diyCollection || {}).some((q) => q > 0)) return true;
+  if (state.diyPlan.length > 0) return true;
   if (state.library.some((d) => Object.values(d.cards).some((q) => q > 0))) return true;
   if (state.bo3Library.some((b) => b.decks.some((d) => Object.values(d).some((q) => q > 0)))) return true;
   return false;
@@ -1577,11 +1934,9 @@ function getBo3TotalCount(cardId) {
 function getBo3UsageForDeck(deck) {
   const fp = mainDeckFingerprint(deck.cards);
   const usedIn = [];
+  if (!fp.length) return usedIn;
   for (const series of state.bo3Library) {
-    const matched = [0, 1, 2].some((i) => {
-      if (series.sourceIds?.[i] === deck.id) return true;
-      return fp.length > 0 && fp === mainDeckFingerprint(series.decks[i]);
-    });
+    const matched = [0, 1, 2].some((i) => fp === mainDeckFingerprint(series.decks[i]));
     if (matched) usedIn.push(series.name);
   }
   return usedIn;
@@ -1591,6 +1946,27 @@ function getOwnedStock(cardId) {
   return state.decks.collection[String(cardId)] || 0;
 }
 
+function getDiyStock(cardId) {
+  return state.decks.diyCollection?.[String(cardId)] || 0;
+}
+
+function isDiyEnabled() {
+  return Boolean(state.showDiyFeatures) && !isSharedMode();
+}
+
+function getEffectiveIncludeDiy() {
+  return isDiyEnabled() && Boolean(state.includeDiyInFeasibility);
+}
+
+function getEffectiveStock(cardId) {
+  return getCombinedStock(
+    state.decks.collection,
+    state.decks.diyCollection,
+    cardId,
+    getEffectiveIncludeDiy()
+  );
+}
+
 function getUsedInFormat(cardId) {
   if (state.format === 'bo3') return getBo3TotalCount(cardId);
   if (state.format === 'standard') return getActiveDeckMap()[cardId] || 0;
@@ -1598,32 +1974,24 @@ function getUsedInFormat(cardId) {
 }
 
 function getFormatMissingCards() {
-  const missing = [];
-  const usedIds = new Set();
-  if (state.format === 'bo3') {
-    for (const d of state.decks.bo3) {
-      for (const [id, q] of Object.entries(d)) {
-        if (q > 0) usedIds.add(String(id));
-      }
-    }
-  } else if (state.format === 'standard') {
-    for (const [id, q] of Object.entries(getActiveDeckMap())) {
-      if (q > 0) usedIds.add(String(id));
-    }
-  }
-  for (const id of usedIds) {
-    const card = state.cardsById.get(id);
-    if (!card) continue;
-    const used = getUsedInFormat(id);
-    const owned = getOwnedStock(id);
-    if (used > owned) {
-      missing.push({ card, missing: used - owned });
-    }
-  }
-  return missing.sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
+  const deckMaps = state.format === 'bo3'
+    ? state.decks.bo3
+    : state.format === 'standard'
+      ? [getActiveDeckMap()]
+      : [];
+  return computeDeckFeasibility(
+    deckMaps,
+    state.cardsById,
+    getMainCollection().cards,
+    getMainCollection().diyCollection,
+    { includeDiy: getEffectiveIncludeDiy(), rdNum }
+  ).missing;
 }
 
 function canAddCard(card) {
+  if (isSharedMode()) {
+    return { ok: false, reason: t('sharedReadOnlyMsg') };
+  }
   if (state.format === 'collection') {
     return { ok: true, reason: '' };
   }
@@ -1657,7 +2025,7 @@ function canAddCard(card) {
   }
 
   if (state.filters.limitCollection) {
-    const owned = getOwnedStock(card.id);
+    const owned = getEffectiveStock(card.id);
     const used = getUsedInFormat(card.id);
     if (used >= owned) {
       return { ok: false, reason: t('limitCollectionMsg', owned) };
@@ -1676,6 +2044,7 @@ function selectStarterInStandard(starter) {
 }
 
 function createNewDeck() {
+  if (isSharedMode()) return;
   const num = state.library.length + 1;
   const newId = `deck_${Date.now()}`;
   const name = `${t('newDeckBase')} ${num}`;
@@ -1690,6 +2059,7 @@ function createNewDeck() {
 }
 
 function duplicateActiveDeck() {
+  if (isSharedMode()) return;
   const starter = getActiveStarterPreview();
   const newId = `deck_${Date.now()}`;
   if (starter) {
@@ -1714,6 +2084,7 @@ function duplicateActiveDeck() {
 }
 
 function deleteActiveDeck() {
+  if (isSharedMode()) return;
   if (state.library.length <= 1) return;
   const idx = state.library.findIndex((d) => d.id === state.activeLibraryId);
   state.library.splice(idx, 1);
@@ -1723,6 +2094,7 @@ function deleteActiveDeck() {
 }
 
 function createNewBo3Series() {
+  if (isSharedMode()) return;
   const num = state.bo3Library.length + 1;
   const newId = `bo3_${Date.now()}`;
   state.bo3Library.push({
@@ -1738,6 +2110,7 @@ function createNewBo3Series() {
 }
 
 function duplicateActiveBo3Series() {
+  if (isSharedMode()) return;
   const src = getActiveBo3Series();
   const newId = `bo3_${Date.now()}`;
   state.bo3Library.push({
@@ -1752,6 +2125,7 @@ function duplicateActiveBo3Series() {
 }
 
 function deleteActiveBo3Series() {
+  if (isSharedMode()) return;
   if (state.bo3Library.length <= 1) return;
   const idx = state.bo3Library.findIndex((b) => b.id === state.activeBo3LibraryId);
   state.bo3Library.splice(idx, 1);
@@ -1760,13 +2134,15 @@ function deleteActiveBo3Series() {
   renderAll();
 }
 
-function createNewCollection(initialCards = {}) {
+function createNewCollection(initialCards = {}, initialDiy = {}) {
+  if (isSharedMode()) return;
   const num = state.collections.length + 1;
   const newId = `col_${Date.now()}`;
   state.collections.push({
     id: newId,
     name: `${t('newCollectionBase')} ${num}`,
-    cards: { ...initialCards },
+    cards: sanitizeCardMap(initialCards, 999),
+    diyCollection: sanitizeCardMap(initialDiy, 999),
   });
   state.activeCollectionView = newId;
   saveState();
@@ -1776,7 +2152,9 @@ function createNewCollection(initialCards = {}) {
 }
 
 function duplicateActiveCollection() {
+  if (isSharedMode()) return;
   let cardsToCopy;
+  let diyToCopy = {};
   let baseName;
   if (state.activeCollectionView === '__missing__' || state.activeCollectionView === '__surplus__') {
     cardsToCopy = getAutoCollectionMap(state.activeCollectionView);
@@ -1784,6 +2162,7 @@ function duplicateActiveCollection() {
   } else {
     const src = getActiveCollectionObj();
     cardsToCopy = { ...src.cards };
+    diyToCopy = sanitizeCardMap(src.diyCollection, 999);
     baseName = src.name;
   }
   const newId = `col_${Date.now()}`;
@@ -1791,6 +2170,7 @@ function duplicateActiveCollection() {
     id: newId,
     name: `${baseName} ${t('copySuffix')}`.slice(0, 40),
     cards: cardsToCopy,
+    diyCollection: diyToCopy,
   });
   state.activeCollectionView = newId;
   saveState();
@@ -1798,6 +2178,7 @@ function duplicateActiveCollection() {
 }
 
 function deleteActiveCollection() {
+  if (isSharedMode()) return;
   if (state.activeCollectionView === 'main' || state.activeCollectionView.startsWith('__')) return;
   const idx = state.collections.findIndex((c) => c.id === state.activeCollectionView);
   if (idx <= 0) return;
@@ -1842,7 +2223,17 @@ function mainDeckFingerprint(deckMap) {
     .join('|');
 }
 
+function expandDeckPanelIfCollapsed() {
+  if (state.format !== 'collection' && !isSharedMode() && !isMobileViewport() && state.deckCollapsed) {
+    state.deckCollapsed = false;
+    safeStorageSet(DECK_COLLAPSED_KEY, 'false');
+    document.body.classList.remove('is-controls-compact');
+    document.documentElement.style.removeProperty('--toolbar-hold');
+  }
+}
+
 function addCard(cardId) {
+  if (isSharedMode()) return;
   const card = state.cardsById.get(String(cardId));
   if (!card) return;
   if (!canAddCard(card).ok) return;
@@ -1859,12 +2250,13 @@ function addCard(cardId) {
     }
   }
 
+  expandDeckPanelIfCollapsed();
   saveState();
   renderAll();
 }
 
 function removeCard(cardId) {
-  if (isStarterPreviewActive()) return;
+  if (isSharedMode() || isStarterPreviewActive()) return;
   const deck = getActiveDeckMap();
   const key = String(cardId);
   if (!deck[key]) return;
@@ -1882,6 +2274,7 @@ function removeCard(cardId) {
       }
     }
   }
+  expandDeckPanelIfCollapsed();
   saveState();
   renderAll();
 }
@@ -1928,14 +2321,16 @@ function getFilteredSortedCards() {
       if (fn && !fn(c.skill || '')) return false;
     }
     if (state.format !== 'collection' && state.filters.onlyOwned) {
-      const owned = getOwnedStock(c.id);
+      const owned = getEffectiveStock(c.id);
       if (owned <= 0) return false;
       if (state.filters.limitCollection && getUsedInFormat(c.id) >= owned && (activeDeck[c.id] || 0) === 0) {
         return false;
       }
     }
     if (state.format === 'collection') {
-      if (state.activeCollectionView === '__missing__' || state.activeCollectionView === '__surplus__') {
+      if (isSharedMode()) {
+        if ((activeDeck[c.id] || 0) <= 0) return false;
+      } else if (state.activeCollectionView === '__missing__' || state.activeCollectionView === '__surplus__') {
         const autoMap = getAutoCollectionMap(state.activeCollectionView);
         if (!autoMap[c.id]) return false;
       } else if (state.filters.collection !== 'all') {
@@ -2003,6 +2398,10 @@ function formatTypeLabel(type) {
 }
 
 function renderCatalog() {
+  if (!state.cardsLoaded) {
+    dom.resultsCount.textContent = t('loadingCatalog');
+    return;
+  }
   const list = getFilteredSortedCards();
   dom.deckFormatDesc.hidden = !dom.deckFormatDesc.textContent;
 
@@ -2052,11 +2451,29 @@ function renderCatalog() {
 
     if (state.format === 'collection') {
       const bo3Max = bo3GlobalLimit(card);
-      if (inDeck > bo3Max) {
+      const sharedCol = isSharedMode() ? getActiveCollectionObj() : null;
+      if (sharedCol?.sliceKind === 'surplus' && inDeck > 0) {
+        const surPill = document.createElement('span');
+        surPill.className = 'surplus-pill';
+        surPill.textContent = t('surplusTag', inDeck);
+        thumbBtn.append(surPill);
+      } else if (sharedCol?.sliceKind !== 'missing' && inDeck > bo3Max) {
         const surPill = document.createElement('span');
         surPill.className = 'surplus-pill';
         surPill.textContent = t('surplusTag', inDeck - bo3Max);
         thumbBtn.append(surPill);
+      }
+      if (!state.deckView && isDiyEnabled()) {
+        const targetCol = state.activeCollectionView.startsWith('__') ? getMainCollection() : getActiveCollectionObj();
+        const diyQty = targetCol.diyCollection?.[card.id] || 0;
+        const badgeText = formatDiyStockBadge(inDeck, diyQty);
+        if (badgeText) {
+          const diyBadge = document.createElement('span');
+          diyBadge.className = 'diy-stock-badge';
+          diyBadge.title = t('diyStockTooltip', inDeck, diyQty);
+          diyBadge.append(makeIcon('memory', 'diy-badge-icon'), document.createTextNode(badgeText));
+          thumbBtn.append(diyBadge);
+        }
       }
     }
 
@@ -2118,22 +2535,34 @@ function renderCatalog() {
     btnRem.type = 'button';
     btnRem.className = 'qty-btn';
     btnRem.appendChild(makeIcon('remove'));
-    btnRem.disabled = inDeck === 0 || isStarterPreviewActive();
+    btnRem.disabled = inDeck === 0 || isStarterPreviewActive() || isSharedMode();
     btnRem.setAttribute('aria-label', t('remAria', card.name));
     btnRem.addEventListener('click', () => removeCard(card.id));
 
     const readout = document.createElement('span');
     readout.className = 'qty-readout';
     if (state.format === 'collection') {
-      if (state.activeCollectionView === '__missing__' || state.activeCollectionView === '__surplus__') {
+      if (isSharedMode()) {
+        const sliceKind = getActiveCollectionObj()?.sliceKind;
+        if (sliceKind === 'missing') readout.textContent = `\u2212${inDeck}`;
+        else if (sliceKind === 'surplus') readout.textContent = `+${inDeck}`;
+        else readout.textContent = `${inDeck}\u00d7`;
+      } else if (state.activeCollectionView === '__missing__' || state.activeCollectionView === '__surplus__') {
         const autoQty = getAutoCollectionMap(state.activeCollectionView)[card.id] || 0;
-        const tag = state.activeCollectionView === '__missing__' ? `−${autoQty}` : `+${autoQty}`;
-        readout.textContent = `${inDeck}× (${tag})`;
+        const tag = state.activeCollectionView === '__missing__' ? `\u2212${autoQty}` : `+${autoQty}`;
+        readout.textContent = `${inDeck}\u00d7 (${tag})`;
       } else {
-        readout.textContent = `${inDeck}×`;
+        readout.textContent = `${inDeck}\u00d7`;
       }
+    } else if (isSharedMode()) {
+      const used = getUsedInFormat(card.id);
+      readout.textContent = state.format === 'bo3'
+        ? `${inDeck}/${perDeckMax} (BO3: ${used}/${bo3GlobalLimit(card)})`
+        : `${inDeck} / ${perDeckMax}`;
     } else {
-      const owned = getOwnedStock(card.id);
+      const official = getOwnedStock(card.id);
+      const diy = getDiyStock(card.id);
+      const owned = getEffectiveStock(card.id);
       const used = getUsedInFormat(card.id);
       const short = used > owned;
       readout.textContent = state.format === 'bo3'
@@ -2142,7 +2571,13 @@ function renderCatalog() {
 
       const stockChip = document.createElement('span');
       stockChip.className = `stock-chip ${short ? 'is-short' : owned === 0 ? 'is-empty' : 'is-ok'}`;
-      stockChip.title = short ? `${used} / ${owned}` : t('stockLabel', owned);
+      if (getEffectiveIncludeDiy() && diy > 0) {
+        stockChip.title = short
+          ? `${used} / ${owned} (${t('diyStockTooltip', official, diy)})`
+          : t('diyStockTooltip', official, diy);
+      } else {
+        stockChip.title = short ? `${used} / ${owned}` : t('stockLabel', owned);
+      }
       const stockIcon = document.createElement('span');
       stockIcon.className = 'material-symbols-outlined stock-icon';
       stockIcon.setAttribute('aria-hidden', 'true');
@@ -2252,6 +2687,8 @@ function renderDeckSelectorMenu() {
     return row;
   };
 
+  const shared = isSharedMode();
+
   if (isCol) {
     for (const c of state.collections) {
       const count = Object.values(c.cards).filter((q) => q > 0).length;
@@ -2260,7 +2697,7 @@ function renderDeckSelectorMenu() {
           name: c.name,
           countText: `(${count})`,
           selected: state.activeCollectionView === c.id,
-          editable: true,
+          editable: !shared,
           onSelect: () => {
             state.activeCollectionView = c.id;
             saveState();
@@ -2273,34 +2710,36 @@ function renderDeckSelectorMenu() {
         })
       );
     }
-    rows.push(
-      makeRow({
-        name: t('colAutoMissing'),
-        selected: state.activeCollectionView === '__missing__',
-        editable: false,
-        onSelect: () => {
-          state.activeCollectionView = '__missing__';
-          saveState();
-          renderAll();
-        },
-      }),
-      makeRow({
-        name: t('colAutoSurplus'),
-        selected: state.activeCollectionView === '__surplus__',
-        editable: false,
-        onSelect: () => {
-          state.activeCollectionView = '__surplus__';
-          saveState();
-          renderAll();
-        },
-      }),
-      makeRow({
-        name: t('newCollectionOption'),
-        selected: false,
-        editable: false,
-        onSelect: () => createNewCollection(),
-      })
-    );
+    if (!shared) {
+      rows.push(
+        makeRow({
+          name: t('colAutoMissing'),
+          selected: state.activeCollectionView === '__missing__',
+          editable: false,
+          onSelect: () => {
+            state.activeCollectionView = '__missing__';
+            saveState();
+            renderAll();
+          },
+        }),
+        makeRow({
+          name: t('colAutoSurplus'),
+          selected: state.activeCollectionView === '__surplus__',
+          editable: false,
+          onSelect: () => {
+            state.activeCollectionView = '__surplus__';
+            saveState();
+            renderAll();
+          },
+        }),
+        makeRow({
+          name: t('newCollectionOption'),
+          selected: false,
+          editable: false,
+          onSelect: () => createNewCollection(),
+        })
+      );
+    }
   } else if (isBo3) {
     for (const b of state.bo3Library) {
       const ready = b.decks.filter((d) => getDeckCounts(d).mainCount === 16).length;
@@ -2309,9 +2748,10 @@ function renderDeckSelectorMenu() {
           name: b.name,
           countText: `${ready}/3`,
           selected: state.activeBo3LibraryId === b.id,
-          editable: true,
+          editable: !shared,
           onSelect: () => {
             state.activeBo3LibraryId = b.id;
+            if (shared) state.activeBo3Index = 0;
             syncBo3LibraryToActive();
             saveState();
             renderAll();
@@ -2323,14 +2763,16 @@ function renderDeckSelectorMenu() {
         })
       );
     }
-    rows.push(
-      makeRow({
-        name: t('newBo3Option'),
-        selected: false,
-        editable: false,
-        onSelect: () => createNewBo3Series(),
-      })
-    );
+    if (!shared) {
+      rows.push(
+        makeRow({
+          name: t('newBo3Option'),
+          selected: false,
+          editable: false,
+          onSelect: () => createNewBo3Series(),
+        })
+      );
+    }
   } else {
     const starterPreview = getActiveStarterPreview();
     for (const d of state.library) {
@@ -2340,10 +2782,11 @@ function renderDeckSelectorMenu() {
           name: d.name,
           countText: `${mainCount}/16`,
           selected: !starterPreview && state.activeLibraryId === d.id,
-          editable: true,
+          editable: false,
           onSelect: () => {
             state.activeStarterId = null;
             state.activeLibraryId = d.id;
+            syncLibraryToStandard();
             saveState();
             renderAll();
           },
@@ -2354,29 +2797,31 @@ function renderDeckSelectorMenu() {
         })
       );
     }
-    rows.push(
-      makeRow({
-        name: t('newDeckOption'),
-        selected: false,
-        editable: false,
-        onSelect: () => createNewDeck(),
-      })
-    );
-    if (state.showStarterDecks && state.starters.length > 0) {
-      const secHeader = document.createElement('div');
-      secHeader.className = 'deck-menu-section-label';
-      secHeader.textContent = t('starterMenuHeader');
-      rows.push(secHeader);
-      for (const starter of state.starters) {
-        rows.push(
-          makeRow({
-            name: getStarterName(starter, state.lang),
-            countText: '16/16',
-            selected: starterPreview?.id === starter.id,
-            editable: false,
-            onSelect: () => selectStarterInStandard(starter),
-          })
-        );
+    if (!shared) {
+      rows.push(
+        makeRow({
+          name: t('newDeckOption'),
+          selected: false,
+          editable: false,
+          onSelect: () => createNewDeck(),
+        })
+      );
+      if (state.showStarterDecks && state.starters.length > 0) {
+        const secHeader = document.createElement('div');
+        secHeader.className = 'deck-menu-section-label';
+        secHeader.textContent = t('starterMenuHeader');
+        rows.push(secHeader);
+        for (const starter of state.starters) {
+          rows.push(
+            makeRow({
+              name: getStarterName(starter, state.lang),
+              countText: '16/16',
+              selected: starterPreview?.id === starter.id,
+              editable: false,
+              onSelect: () => selectStarterInStandard(starter),
+            })
+          );
+        }
       }
     }
   }
@@ -2385,31 +2830,114 @@ function renderDeckSelectorMenu() {
 }
 
 function renderDeckPanel() {
+  const shared = isSharedMode();
   const isBo3 = state.format === 'bo3';
   const isCol = state.format === 'collection';
   const isAutoCol = isCol && state.activeCollectionView.startsWith('__');
 
-  dom.spaceButtons.forEach((b) =>
-    b.classList.toggle('is-active', b.dataset.space === (isCol ? 'collection' : 'decks'))
-  );
-  dom.deckSubmodeBar.hidden = isCol;
+  if (shared && state.sharedSession.hasCollection) {
+    const colName = state.sharedSession.collectionName;
+    for (const c of state.collections) {
+      if (c.sliceKind === 'owned') c.name = t('shareSliceOwned', colName);
+      else if (c.sliceKind === 'missing') c.name = t('shareSliceMissing', colName);
+      else if (c.sliceKind === 'surplus') c.name = t('shareSliceSurplus', colName);
+    }
+  }
+
+  if (dom.sharedHeaderBar) dom.sharedHeaderBar.hidden = !shared;
+  if (dom.sharedInstanceNotice) {
+    dom.sharedInstanceNotice.hidden = !shared;
+    if (shared && dom.sharedInstanceNoticeText) {
+      dom.sharedInstanceNoticeText.textContent = t('sharedInstanceNotice');
+    }
+  }
+  if (dom.btnOnboarding) dom.btnOnboarding.hidden = shared;
+  if (dom.btnDiyPlan) dom.btnDiyPlan.hidden = !isDiyEnabled();
+  if (dom.btnShare) dom.btnShare.hidden = shared;
+  if (dom.btnIo) dom.btnIo.hidden = shared;
+  const starterToggleLabel = dom.toggleStarterDecks?.closest('label');
+  if (starterToggleLabel) starterToggleLabel.hidden = shared;
+  const diyToggleLabel = dom.toggleDiyFeatures?.closest('label');
+  if (diyToggleLabel) diyToggleLabel.hidden = shared;
+
+  dom.spaceButtons.forEach((b) => {
+    if (b.dataset.space === 'decks') {
+      b.hidden = shared && !state.sharedSession.hasDecks;
+    } else if (b.dataset.space === 'collection') {
+      b.hidden = shared && !state.sharedSession.hasCollection;
+    }
+    b.classList.toggle('is-active', b.dataset.space === (isCol ? 'collection' : 'decks'));
+  });
+  dom.deckSubmodeBar.hidden = isCol || (shared && (!state.sharedSession.hasStandard || !state.sharedSession.hasBo3));
   dom.multiDeckBar.hidden = false;
+  dom.deckPanel?.classList.toggle('is-collection', isCol);
+  dom.deckPanel?.classList.toggle('is-bo3', isBo3);
+  if (dom.deckTopRow && dom.multiDeckBar) {
+    if (isCol) {
+      if (dom.multiDeckBar.parentElement !== dom.deckTopRow) {
+        dom.deckTopRow.prepend(dom.multiDeckBar);
+      }
+    } else if (dom.multiDeckBar.parentElement === dom.deckTopRow) {
+      const insertAfter = dom.sharedInstanceNotice || dom.deckTopRow;
+      insertAfter.after(dom.multiDeckBar);
+    }
+  }
   dom.bo3Tabs.hidden = !isBo3;
-  if ((!isBo3 || state.deckCollapsed) && dom.bo3SlotMenu) dom.bo3SlotMenu.hidden = true;
-  dom.deckTitleWrap.hidden = true;
-  dom.deckStats.hidden = isBo3;
-  dom.collectionFilterField.hidden = !isCol;
+  if ((!isBo3 || (state.deckCollapsed && !dom.filtersDrawer?.classList.contains('is-open')) || shared) && dom.bo3SlotMenu) {
+    dom.bo3SlotMenu.hidden = true;
+  }
+  dom.deckTitleWrap.hidden = isCol;
+  if (dom.btnEditBo3Name) {
+    const starterActive = Boolean(getActiveStarterPreview());
+    dom.btnEditBo3Name.hidden = isCol || shared || starterActive;
+    const curName = isBo3
+      ? (state.deckNames.bo3[state.activeBo3Index] || `Deck ${state.activeBo3Index + 1}`)
+      : (getActiveLibraryDeck().name || t('defaultDeckName'));
+    const renameLbl = t('renameItemAria', curName);
+    dom.btnEditBo3Name.setAttribute('aria-label', renameLbl);
+    dom.btnEditBo3Name.title = renameLbl;
+  }
+  if (dom.deckNameInput && dom.deckNameInput.dataset.editing !== 'true') {
+    dom.deckNameInput.readOnly = true;
+    dom.deckNameInput.tabIndex = -1;
+  }
+  dom.deckStats.hidden = false;
+  dom.collectionFilterField.hidden = !isCol || shared;
   dom.wrapHideSummon.hidden = false;
-  dom.wrapOnlyOwned.hidden = isCol;
-  dom.wrapLimitCollection.hidden = isCol;
+  dom.wrapOnlyOwned.hidden = isCol || shared;
+  dom.wrapLimitCollection.hidden = isCol || shared;
   dom.btnDeckView.hidden = isCol;
   if (dom.btnBo3Triptych) dom.btnBo3Triptych.hidden = !isBo3;
+  if (dom.btnDeckDiyPlan) {
+    const diyOn = isDiyEnabled();
+    dom.btnDeckDiyPlan.hidden = !diyOn;
+    if (isCol && dom.btnColDiscord) {
+      if (dom.btnDeckDiyPlan.parentElement !== dom.collectionSummaryBox) {
+        dom.btnColDiscord.before(dom.btnDeckDiyPlan);
+      }
+      dom.btnDeckDiyPlan.classList.add('col-diy-plan-btn');
+    } else if (dom.diyFeasibilityControl) {
+      if (dom.btnDeckDiyPlan.parentElement !== dom.diyFeasibilityControl) {
+        dom.diyFeasibilityControl.appendChild(dom.btnDeckDiyPlan);
+      }
+      dom.btnDeckDiyPlan.classList.remove('col-diy-plan-btn');
+    }
+  }
+  if (dom.btnDeckShare) dom.btnDeckShare.hidden = shared;
+  if (dom.btnClearDeck) dom.btnClearDeck.hidden = shared;
+  dom.btnNewDeck.hidden = shared;
+  dom.btnDupDeck.hidden = shared;
+  dom.btnDelDeck.hidden = shared;
+  if (dom.diyFeasibilityControl) dom.diyFeasibilityControl.hidden = isCol || !isDiyEnabled();
+  if (dom.backupBar) dom.backupBar.hidden = shared;
   dom.curveBox.hidden = isCol;
   dom.collectionSummaryBox.hidden = !isCol;
 
   dom.toggleOnlyOwned.checked = state.filters.onlyOwned;
   dom.toggleLimitCollection.checked = state.filters.limitCollection;
+  if (dom.toggleIncludeDiy) dom.toggleIncludeDiy.checked = state.includeDiyInFeasibility;
   if (dom.toggleStarterDecks) dom.toggleStarterDecks.checked = state.showStarterDecks;
+  if (dom.toggleDiyFeatures) dom.toggleDiyFeatures.checked = state.showDiyFeatures;
 
   if (isCol) {
     if (state.activeCollectionView === '__missing__') {
@@ -2487,11 +3015,15 @@ function renderDeckPanel() {
   dom.btnDeckView.classList.toggle('is-active-view', state.deckView);
   dom.btnDeckView.setAttribute('aria-pressed', String(state.deckView));
 
-  dom.fmtButtons.forEach((b) => b.classList.toggle('is-active', b.dataset.format === state.format));
+  dom.fmtButtons.forEach((b) => {
+    if (b.dataset.format === 'standard') b.hidden = shared && !state.sharedSession.hasStandard;
+    if (b.dataset.format === 'bo3') b.hidden = shared && !state.sharedSession.hasBo3;
+    b.classList.toggle('is-active', b.dataset.format === state.format);
+  });
 
   const starterPreview = getActiveStarterPreview();
-  dom.deckNameInput.disabled = isAutoCol || Boolean(starterPreview);
-  if (dom.btnClearDeck) dom.btnClearDeck.disabled = Boolean(starterPreview);
+  dom.deckNameInput.disabled = isAutoCol || Boolean(starterPreview) || shared;
+  if (dom.btnClearDeck) dom.btnClearDeck.disabled = Boolean(starterPreview) || shared;
   if (isCol) {
     if (state.activeCollectionView === '__missing__') {
       dom.deckNameInput.value = t('colAutoMissing');
@@ -2534,7 +3066,6 @@ function renderDeckPanel() {
     let cUniq = 0, cQty = 0, cTot = 0;
     let lUniq = 0, lQty = 0, lTot = 0;
     let sUniq = 0, sQty = 0, sTot = 0;
-    let surplusTot = 0;
     const refMap = isAutoCol ? getMainCollection().cards : activeDeck;
     for (const c of state.cards) {
       const q = refMap[c.id] || 0;
@@ -2548,34 +3079,69 @@ function renderDeckPanel() {
         cTot += 1;
         if (q > 0) { cUniq += 1; cQty += q; }
       }
-      surplusTot += Math.max(0, q - bo3GlobalLimit(c));
     }
-    dom.colSumCommon.textContent = `${cUniq}/${cTot} (${cQty}×)`;
-    dom.colSumLegend.textContent = `${lUniq}/${lTot} (${lQty}×)`;
-    dom.colSumSummon.textContent = `${sUniq}/${sTot} (${sQty}×)`;
-    dom.colSumSurplus.textContent = `+${surplusTot}`;
+    const activeColObj = getActiveCollectionObj();
+    let surplusTot = 0;
+    if (shared && activeColObj?.sliceKind === 'surplus') {
+      surplusTot = Object.values(refMap).reduce((sum, q) => sum + (q > 0 ? q : 0), 0);
+    } else if (shared && activeColObj?.sliceKind === 'missing') {
+      surplusTot = 0;
+    } else {
+      surplusTot = computeOfficialTradeSurplus(refMap, state.cards, bo3GlobalLimit).totalSurplus;
+    }
+    dom.colSumCommon.textContent = state.cardsLoaded ? `${cUniq}/${cTot} (${cQty}\u00d7)` : '…';
+    dom.colSumLegend.textContent = state.cardsLoaded ? `${lUniq}/${lTot} (${lQty}\u00d7)` : '…';
+    dom.colSumSummon.textContent = state.cardsLoaded ? `${sUniq}/${sTot} (${sQty}\u00d7)` : '…';
+    dom.colSumSurplus.textContent = state.cardsLoaded ? `+${surplusTot}` : '…';
   }
 
   const statLabels = document.querySelectorAll('.deck-stats .stat-label');
+  const mainStatBox = dom.mainCount.closest('.stat-box');
   if (isCol) {
+    mainStatBox?.classList.remove('is-complete', 'is-incomplete');
     statLabels[0].textContent = t('lblUnique');
     statLabels[1].textContent = t('lblTotalCards');
     statLabels[2].textContent = t('lblSurplus');
-    const surplusCount = Object.entries(activeDeck).reduce((acc, [id, q]) => {
-      const c = state.cardsById.get(String(id));
-      if (!c) return acc;
-      return acc + Math.max(0, q - bo3GlobalLimit(c));
-    }, 0);
-    dom.mainCount.textContent = `${uniqueOwned} / ${state.cards.length}`;
+    const activeColObj = getActiveCollectionObj();
+    let surplusCount = 0;
+    if (shared && activeColObj?.sliceKind === 'surplus') {
+      surplusCount = totalCopies;
+    } else if (shared && activeColObj?.sliceKind === 'missing') {
+      surplusCount = 0;
+    } else {
+      surplusCount = computeOfficialTradeSurplus(activeDeck, state.cards, bo3GlobalLimit).totalSurplus;
+    }
+    dom.mainCount.textContent = state.cardsLoaded ? `${uniqueOwned} / ${state.cards.length}` : '…';
     dom.summonCount.textContent = `${totalCopies}`;
     dom.totalPower.textContent = `${surplusCount}`;
     dom.mobileDeckLabel.textContent = `Col. ${totalCopies}`;
   } else {
+    mainStatBox?.classList.toggle('is-complete', mainCount === 16);
+    mainStatBox?.classList.toggle('is-incomplete', mainCount !== 16);
+
+    let legMain = 0;
+    let comMain = 0;
+    for (const [idStr, qty] of Object.entries(displayDeckMap)) {
+      const card = state.cardsById.get(String(idStr));
+      if (!card || qty <= 0 || isSummon(card)) continue;
+      if (isLegend(card)) legMain += qty;
+      else comMain += qty;
+    }
+
     statLabels[0].textContent = 'Main Deck';
-    statLabels[1].textContent = 'Summon';
+    statLabels[1].textContent = t('lblRatio');
     statLabels[2].textContent = t('lblTotalPower');
     dom.mainCount.textContent = `${mainCount} / 16`;
-    dom.summonCount.textContent = `${summonCount}`;
+    const legSpan = document.createElement('span');
+    legSpan.className = 'ratio-legend';
+    legSpan.textContent = String(legMain);
+    const sepSpan = document.createElement('span');
+    sepSpan.className = 'ratio-sep';
+    sepSpan.textContent = '/';
+    const comSpan = document.createElement('span');
+    comSpan.className = 'ratio-common';
+    comSpan.textContent = String(comMain);
+    dom.summonCount.replaceChildren(legSpan, sepSpan, comSpan);
     dom.totalPower.textContent = `${totalPower}`;
     dom.mobileDeckLabel.textContent = `Deck ${mainCount}/16`;
   }
@@ -2608,14 +3174,11 @@ function renderDeckPanel() {
     dom.deckStatusBadge.textContent = t('colStatusOk');
     dom.deckStatusBadge.className = 'status-badge is-valid';
   } else {
-    if (mainCount < 16) {
-      allValid = false;
-      messages.push({ type: 'warn', text: t('valMissing', 16 - mainCount) });
-    } else if (mainCount > 16) {
+    if (mainCount > 16) {
       allValid = false;
       messages.push({ type: 'error', text: t('valOver', mainCount) });
-    } else {
-      messages.push({ type: 'ok', text: t('valComplete') });
+    } else if (mainCount < 16) {
+      allValid = false;
     }
 
     if (mainCount > 0 && curve.r1 === 0) {
@@ -2629,13 +3192,6 @@ function renderDeckPanel() {
       if (hasDuplicates) {
         allValid = false;
         messages.push({ type: 'error', text: t('valBo3Dup') });
-      }
-      const incompleteCount = state.decks.bo3.filter((d) => getDeckCounts(d).mainCount !== 16).length;
-      if (incompleteCount > 0) {
-        allValid = false;
-        messages.push({ type: 'warn', text: t('valBo3Inc', incompleteCount) });
-      } else if (!hasDuplicates) {
-        messages.push({ type: 'ok', text: t('valBo3Ok') });
       }
     }
 
@@ -2652,26 +3208,38 @@ function renderDeckPanel() {
     })
   );
 
+  const statusRow = dom.deckStatusBadge?.closest('.status-row');
+  if (statusRow) statusRow.hidden = !isCol;
+
   const hasAnyUsed = isBo3
     ? state.decks.bo3.some((d) => Object.values(d).some((q) => q > 0))
     : totalCopies > 0;
-  if (isCol || !hasAnyUsed) {
-    dom.feasibilityBar.hidden = true;
-  } else {
+  // Unified compact layout: feasibility is surfaced per-card via stock chips (e.g. 1/0).
+  dom.feasibilityBar.hidden = true;
+  if (false) {
     dom.feasibilityBar.hidden = false;
-    const missing = getFormatMissingCards();
-    if (missing.length === 0) {
+    const deckMaps = isBo3 ? state.decks.bo3 : [getActiveDeckMap()];
+    const feas = computeDeckFeasibility(
+      deckMaps,
+      state.cardsById,
+      getMainCollection().cards,
+      getMainCollection().diyCollection,
+      { includeDiy: getEffectiveIncludeDiy(), rdNum }
+    );
+    if (feas.isBuildable) {
       dom.feasibilityBar.classList.remove('is-missing');
-      dom.feasibilityText.textContent = t('feasibilityOk');
+      dom.feasibilityText.textContent =
+        getEffectiveIncludeDiy() && feas.diyCovered > 0
+          ? t('feasibilityOkDiy', feas.officialCovered, feas.diyCovered)
+          : t('feasibilityOk');
     } else {
       dom.feasibilityBar.classList.add('is-missing');
       const listStr =
-        missing
+        feas.missing
           .slice(0, 4)
           .map((m) => `${m.missing}× ${m.card.name}`)
-          .join(', ') + (missing.length > 4 ? ` (+${missing.length - 4})` : '');
-      const totalMissing = missing.reduce((s, m) => s + m.missing, 0);
-      dom.feasibilityText.textContent = t('feasibilityMissing', totalMissing, listStr);
+          .join(', ') + (feas.missing.length > 4 ? ` (+${feas.missing.length - 4})` : '');
+      dom.feasibilityText.textContent = t('feasibilityMissing', feas.totalMissing, listStr);
     }
   }
 
@@ -2719,8 +3287,8 @@ function renderDeckPanel() {
       leftDiv.appendChild(autoBadge);
     }
 
-    if (!isCol) {
-      const owned = getOwnedStock(card.id);
+    if (!isCol && !shared) {
+      const owned = getEffectiveStock(card.id);
       const used = getUsedInFormat(card.id);
       if (used > owned) {
         const shortChip = document.createElement('span');
@@ -2734,28 +3302,32 @@ function renderDeckPanel() {
     const controls = document.createElement('div');
     controls.className = 'deck-row-controls';
 
-    const btnMinus = document.createElement('button');
-    btnMinus.type = 'button';
-    btnMinus.className = 'mini-btn';
-    btnMinus.appendChild(makeIcon('remove'));
-    btnMinus.disabled = isStarterPreviewActive();
-    btnMinus.setAttribute('aria-label', t('remAria', card.name));
-    btnMinus.addEventListener('click', () => removeCard(card.id));
-
     const qtySpan = document.createElement('span');
-    qtySpan.textContent = `${qty}×`;
+    qtySpan.textContent = `${qty}\u00d7`;
 
-    const btnPlus = document.createElement('button');
-    btnPlus.type = 'button';
-    btnPlus.className = 'mini-btn';
-    btnPlus.appendChild(makeIcon('add'));
-    btnPlus.setAttribute('aria-label', t('addAria', card.name));
-    const addCheck = canAddCard(card);
-    btnPlus.disabled = !addCheck.ok;
-    if (!addCheck.ok) btnPlus.title = addCheck.reason;
-    btnPlus.addEventListener('click', () => addCard(card.id));
+    if (shared) {
+      controls.append(qtySpan);
+    } else {
+      const btnMinus = document.createElement('button');
+      btnMinus.type = 'button';
+      btnMinus.className = 'mini-btn';
+      btnMinus.appendChild(makeIcon('remove'));
+      btnMinus.disabled = isStarterPreviewActive();
+      btnMinus.setAttribute('aria-label', t('remAria', card.name));
+      btnMinus.addEventListener('click', () => removeCard(card.id));
 
-    controls.append(btnMinus, qtySpan, btnPlus);
+      const btnPlus = document.createElement('button');
+      btnPlus.type = 'button';
+      btnPlus.className = 'mini-btn';
+      btnPlus.appendChild(makeIcon('add'));
+      btnPlus.setAttribute('aria-label', t('addAria', card.name));
+      const addCheck = canAddCard(card);
+      btnPlus.disabled = !addCheck.ok;
+      if (!addCheck.ok) btnPlus.title = addCheck.reason;
+      btnPlus.addEventListener('click', () => addCard(card.id));
+
+      controls.append(btnMinus, qtySpan, btnPlus);
+    }
     li.append(leftDiv, controls);
 
     if (isSummon(card)) summonItems.push(li);
@@ -2897,8 +3469,24 @@ function syncCardModal() {
     bo3GlobalLimit(card)
   );
 
-  dom.modalBtnRemove.disabled = inDeck === 0 || isStarterPreviewActive();
-  dom.modalBtnAdd.disabled = !check.ok;
+  const shared = isSharedMode();
+  dom.modalBtnRemove.disabled = inDeck === 0 || isStarterPreviewActive() || shared;
+  dom.modalBtnAdd.disabled = !check.ok || shared;
+
+  if (dom.modalDiyBox) {
+    dom.modalDiyBox.hidden = !isDiyEnabled();
+    const targetCol = getDiyTargetCollection();
+    const diyQty = targetCol.diyCollection?.[card.id] || 0;
+    if (dom.modalDiyQty) dom.modalDiyQty.textContent = String(diyQty);
+    if (dom.modalDiyRemove) {
+      dom.modalDiyRemove.disabled = diyQty <= 0;
+      dom.modalDiyRemove.setAttribute('aria-label', t('modalDiyRemAria', card.name));
+    }
+    if (dom.modalDiyAdd) {
+      dom.modalDiyAdd.disabled = diyQty >= 999;
+      dom.modalDiyAdd.setAttribute('aria-label', t('modalDiyAddAria', card.name));
+    }
+  }
 
   dom.modalBtnPrev.setAttribute('aria-label', t('prevAria'));
   dom.modalBtnNext.setAttribute('aria-label', t('nextAria'));
@@ -2932,7 +3520,7 @@ function renderBo3TriptychView() {
     isLegend,
     rdNum,
     mainDeckFingerprint,
-    getMissingCards: (decks) => getMissingCardsForMaps(decks),
+    getMissingCards: (decks) => (isSharedMode() ? [] : getMissingCardsForMaps(decks)),
     t,
     onInspectCard: (cardId) => openCardModal(cardId),
     onCopyDiscord: async () => {
@@ -2941,31 +3529,734 @@ function renderBo3TriptychView() {
   });
 }
 
+function adjustCardDiyStock(cardId, delta) {
+  if (!isDiyEnabled()) return;
+  const card = state.cardsById.get(String(cardId));
+  if (!card) return;
+  const targetCol = getDiyTargetCollection();
+  if (!isPlainObject(targetCol.diyCollection)) targetCol.diyCollection = {};
+  const prev = targetCol.diyCollection[card.id] || 0;
+  const next = Math.min(999, Math.max(0, prev + delta));
+  if (next <= 0) delete targetCol.diyCollection[card.id];
+  else targetCol.diyCollection[card.id] = next;
+  saveState();
+  renderAll();
+}
+
+function triggerDiyCsvDownload(csvText) {
+  const blob = new Blob([csvText], { type: 'text/csv;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `stcg-ragnarok-diy-plan-${new Date().toISOString().slice(0, 10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function getStandardDeckMapForDiyPlan() {
+  const starter = getActiveStarterPreview();
+  if (starter) return sanitizeCardMap(getStarterMergedCards(starter), 99);
+  return getActiveLibraryDeck().cards;
+}
+
+function renderDiyPlanView() {
+  if (!dom.diyPlanBody) return;
+  renderDiyPlanModal(dom.diyPlanBody, {
+    plan: state.diyPlan,
+    cards: state.cards,
+    cardsById: state.cardsById,
+    maxSlots: DIY_MAX_SLOTS,
+    ignoreOwned: state.diyPlanUi.ignoreOwned,
+    statusFilter: state.diyPlanUi.statusFilter,
+    searchQuery: state.diyPlanUi.searchQuery,
+    proxySize: state.diyPlanUi.proxySize,
+    proxyStyle: state.diyPlanUi.proxyStyle,
+    feedbackMessage: state.diyPlanUi.feedbackMessage,
+    rdNum,
+    t,
+    onGenerate: (source, { ignoreOwned }) => {
+      const mainCol = getMainCollection();
+      const demands = collectSourceCardDemands({
+        source,
+        standardDeckMap: getStandardDeckMapForDiyPlan(),
+        bo3Decks: state.decks.bo3,
+        cards: state.cards,
+        cardsById: state.cardsById,
+        collectionFilter: state.filters.collection,
+        deckCopyLimit,
+        bo3GlobalLimit,
+        isLegend,
+      });
+      const res = generateDiyPlanEntries({
+        plan: [],
+        demands,
+        officialMap: mainCol.cards,
+        diyMap: mainCol.diyCollection,
+        ignoreOwned,
+        maxSlots: DIY_MAX_SLOTS,
+        cardsById: state.cardsById,
+        rdNum,
+      });
+      state.diyPlan = res.nextPlan;
+      state.diyPlanUi.ignoreOwned = ignoreOwned;
+      state.diyPlanUi.feedbackMessage = t(
+        'diyGenFeedback',
+        res.addedCount,
+        res.skippedOwnedCount,
+        res.skippedOverflowCount
+      );
+      saveState();
+      renderAll();
+      return res;
+    },
+    onManualAdd: (cardId) => {
+      const res = addManualDiySlot(state.diyPlan, cardId, state.cardsById, {
+        maxSlots: DIY_MAX_SLOTS,
+      });
+      if (res.error === 'full') {
+        state.diyPlanUi.feedbackMessage = t('diyManualFullMsg');
+        return res;
+      }
+      if (res.error) return res;
+      state.diyPlan = res.nextPlan;
+      state.diyPlanUi.feedbackMessage = '';
+      saveState();
+      renderAll();
+      return res;
+    },
+    onToggleStatus: (slot) => {
+      const mainCol = getMainCollection();
+      const res = toggleDiySlotStatus(state.diyPlan, mainCol.diyCollection, slot);
+      state.diyPlan = res.nextPlan;
+      mainCol.diyCollection = res.nextDiyCollection;
+      syncCollectionsToMain();
+      saveState();
+      renderAll();
+    },
+    onReleaseSlot: (slot) => {
+      const mainCol = getMainCollection();
+      const res = releaseDiySlot(state.diyPlan, mainCol.diyCollection, slot);
+      state.diyPlan = res.nextPlan;
+      mainCol.diyCollection = res.nextDiyCollection;
+      syncCollectionsToMain();
+      saveState();
+      renderAll();
+    },
+    onNoteChange: (slot, cleanNote) => {
+      state.diyPlan = updateDiySlotNote(state.diyPlan, slot, cleanNote);
+      saveState();
+    },
+    onFilterChange: ({ status, search }) => {
+      state.diyPlanUi.statusFilter = status;
+      state.diyPlanUi.searchQuery = search;
+    },
+    onIgnoreOwnedChange: (val) => {
+      state.diyPlanUi.ignoreOwned = Boolean(val);
+    },
+    onProxyOptionsChange: ({ size, style }) => {
+      if (size === '60x86' || size === '63x88') state.diyPlanUi.proxySize = size;
+      if (style === 'marker' || style === 'pure') state.diyPlanUi.proxyStyle = style;
+    },
+    onExportCsv: (csv) => {
+      triggerDiyCsvDownload(csv);
+    },
+    onPrintTech: () => {
+      if (state.diyPlan.length === 0) return { ok: false, reason: 'empty' };
+      return triggerPrintSheet(dom.printSheet, state.diyPlan, state.cardsById, { level: 'tech' });
+    },
+    onPrintProxies: ({ size, style }) => {
+      if (state.diyPlan.length === 0) return { ok: false, reason: 'empty' };
+      return triggerPrintSheet(dom.printSheet, state.diyPlan, state.cardsById, {
+        level: 'proxies',
+        size,
+        style,
+      });
+    },
+    onRequestClear: () => {
+      pendingConfirmAction = 'clear-diy-plan';
+      dom.confirmClearTitle.textContent = t('confirmClearDiyTitle');
+      dom.confirmClearDesc.textContent = t('confirmClearDiyDesc');
+      dom.confirmClearDialog.returnValue = '';
+      dom.confirmClearDialog.showModal();
+    },
+    onInspectCard: (cardId) => openCardModal(cardId),
+  });
+}
+
+function openDiyPlanModal() {
+  if (!isDiyEnabled()) return;
+  state.diyPlanUi.feedbackMessage = '';
+  renderDiyPlanView();
+  if (!dom.diyPlanDialog?.open) {
+    dom.diyPlanDialog?.showModal();
+  }
+}
+
+async function copyTextToClipboard(text) {
+  if (!text) return false;
+  try {
+    await navigator.clipboard.writeText(text);
+    return true;
+  } catch {
+    try {
+      const prevFocus = document.activeElement;
+      const field = document.createElement('textarea');
+      field.value = text;
+      field.setAttribute('readonly', '');
+      field.style.position = 'fixed';
+      field.style.top = '0';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand('copy');
+      field.remove();
+      prevFocus?.focus?.({ preventScroll: true });
+      return Boolean(copied);
+    } catch {
+      return false;
+    }
+  }
+}
+
+function getCurrentViewSharePreset() {
+  return createCurrentViewShareSelection({
+    format: state.format,
+    activeLibraryId: state.activeLibraryId,
+    activeBo3LibraryId: state.activeBo3LibraryId,
+    activeCollectionView: state.activeCollectionView,
+    collections: state.collections,
+    library: state.library,
+    bo3Library: state.bo3Library,
+  });
+}
+
+function renderShareModalView() {
+  if (!dom.shareDialogBody || isSharedMode()) return;
+  if (!state.shareSelection) {
+    state.shareSelection = getCurrentViewSharePreset();
+  } else {
+    state.shareSelection = normalizeShareSelection(state.shareSelection, {
+      collections: state.collections,
+      library: state.library,
+      bo3Library: state.bo3Library,
+    });
+  }
+
+  renderShareModal(dom.shareDialogBody, {
+    selection: state.shareSelection,
+    collections: state.collections,
+    showDiy: isDiyEnabled(),
+    getCollectionSlices: (colId) => getCollectionSlicesForShare(colId),
+    library: state.library,
+    bo3Library: state.bo3Library,
+    getDeckCounts,
+    t,
+    onSelectionChange: (nextSel) => {
+      state.shareSelection = normalizeShareSelection(nextSel, {
+        collections: state.collections,
+        library: state.library,
+        bo3Library: state.bo3Library,
+      });
+      renderShareModalView();
+    },
+    onSelectCurrentView: () => {
+      state.shareSelection = getCurrentViewSharePreset();
+      renderShareModalView();
+    },
+    onCopyLink: async (sel) => {
+      const slices = getCollectionSlicesForShare(sel.collectionId);
+      const encoded = await encodeShareBundleAsync({
+        selection: sel,
+        collectionName: slices.collectionName,
+        ownedMap: slices.ownedMap,
+        missingMap: slices.missingMap,
+        surplusMap: slices.surplusMap,
+        library: state.library,
+        bo3Library: state.bo3Library,
+        cardsById: state.cardsById,
+        rdNum,
+      });
+      if (!encoded) return { ok: false, text: '' };
+      const url = `${location.origin}${location.pathname}#share=${encoded}`;
+      const ok = await copyTextToClipboard(url);
+      return { ok, text: url };
+    },
+    onCopyDiscord: async (sel) => {
+      const slices = getCollectionSlicesForShare(sel.collectionId);
+      const text = buildShareDiscordText({
+        selection: sel,
+        collectionName: slices.collectionName,
+        ownedMap: slices.ownedMap,
+        missingMap: slices.missingMap,
+        surplusMap: slices.surplusMap,
+        library: state.library,
+        bo3Library: state.bo3Library,
+        cardsById: state.cardsById,
+        rdNum,
+        isSummon,
+        isLegend,
+        getDeckCounts,
+        t,
+      });
+      if (!text) return { ok: false, text: '' };
+      const ok = await copyTextToClipboard(text);
+      return { ok, text };
+    },
+  });
+}
+
+function openShareModal() {
+  if (isSharedMode() || !dom.shareDialog) return;
+  state.shareSelection = getCurrentViewSharePreset();
+  renderShareModalView();
+  if (!dom.shareDialog.open) {
+    dom.shareDialog.showModal();
+  }
+}
+
+function enterSharedSession(bundle) {
+  if (!bundle) return false;
+  if (dom.shareDialog?.open) dom.shareDialog.close();
+  if (dom.ioDialog?.open) dom.ioDialog.close();
+  if (dom.diyPlanDialog?.open) dom.diyPlanDialog.close();
+  if (dom.confirmClearDialog?.open) dom.confirmClearDialog.close();
+  if (dom.shareImportDialog?.open) dom.shareImportDialog.close();
+
+  state.sharedSession = bundle;
+  state.pendingSharedPayload = null;
+  state.activeStarterId = null;
+  state.diyPlan = [];
+  state.includeDiyInFeasibility = false;
+
+  state.library = bundle.hasStandard
+    ? bundle.standardDecks.map((d) => ({
+        id: d.id,
+        name: d.name,
+        cards: sanitizeCardMap(d.cards, 99),
+      }))
+    : [{ id: 'shared_std_empty', name: 'Shared Deck', cards: {} }];
+  state.activeLibraryId = state.library[0].id;
+
+  state.bo3Library = bundle.hasBo3
+    ? bundle.bo3Series.map((b) => ({
+        id: b.id,
+        name: b.name,
+        deckNames: [...b.deckNames],
+        decks: b.decks.map((m) => sanitizeCardMap(m, 99)),
+        sourceIds: [null, null, null],
+      }))
+    : [
+        {
+          id: 'shared_bo3_empty',
+          name: 'Shared BO3',
+          deckNames: ['Deck 1', 'Deck 2', 'Deck 3'],
+          decks: [{}, {}, {}],
+          sourceIds: [null, null, null],
+        },
+      ];
+  state.activeBo3LibraryId = state.bo3Library[0].id;
+  state.activeBo3Index = 0;
+
+  state.collections = buildSharedInstanceCollections(bundle, t);
+  state.activeCollectionView = state.collections[0].id;
+
+  syncLibraryToStandard();
+  syncBo3LibraryToActive();
+  syncCollectionsToMain();
+
+  if (bundle.hasStandard) {
+    state.format = 'standard';
+    state.deckFormat = 'standard';
+    state.filters.hideSummon = true;
+  } else if (bundle.hasBo3) {
+    state.format = 'bo3';
+    state.deckFormat = 'bo3';
+    state.filters.hideSummon = true;
+  } else {
+    state.format = 'collection';
+    state.deckFormat = 'standard';
+    state.filters.hideSummon = false;
+  }
+
+  state.deckView = false;
+  state.deckCollapsed = false;
+  state.filters.search = '';
+  state.filters.type = 'all';
+  state.filters.rarity = 'all';
+  state.filters.power = 'all';
+  state.filters.keyword = 'all';
+  state.filters.collection = 'all';
+  state.filters.onlyOwned = false;
+  state.filters.limitCollection = false;
+
+  if (dom.searchInput) dom.searchInput.value = '';
+  if (dom.filterType) dom.filterType.value = 'all';
+  if (dom.filterRarity) dom.filterRarity.value = 'all';
+  if (dom.filterPower) dom.filterPower.value = 'all';
+  if (dom.filterKeyword) dom.filterKeyword.value = 'all';
+  if (dom.filterCollection) dom.filterCollection.value = 'all';
+  if (dom.toggleHideSummon) dom.toggleHideSummon.checked = state.filters.hideSummon;
+  if (dom.toggleOnlyOwned) dom.toggleOnlyOwned.checked = false;
+  if (dom.toggleLimitCollection) dom.toggleLimitCollection.checked = false;
+
+  renderAll();
+  return true;
+}
+
+function exitSharedSession() {
+  if (!state.sharedSession) return;
+  state.sharedSession = null;
+
+  if (location.hash.startsWith('#share=') || location.hash.startsWith('#deck=')) {
+    history.replaceState(null, '', `${location.pathname}${location.search}`);
+  }
+
+  state.activeStarterId = null;
+  state.library = [{ id: 'deck_1', name: 'My Ragnarok Deck', cards: {} }];
+  state.activeLibraryId = 'deck_1';
+  state.bo3Library = [
+    {
+      id: 'bo3_1',
+      name: 'BO3 Series 1',
+      decks: [{}, {}, {}],
+      deckNames: ['Deck 1', 'Deck 2', 'Deck 3'],
+    },
+  ];
+  state.activeBo3LibraryId = 'bo3_1';
+  state.activeBo3Index = 0;
+  state.collections = [{ id: 'main', name: 'My Collection', cards: {}, diyCollection: {} }];
+  state.activeCollectionView = 'main';
+  state.diyPlan = [];
+  state.includeDiyInFeasibility = false;
+
+  loadState();
+  purgeUnknownCardIdsInState();
+
+  state.format = 'standard';
+  state.deckFormat = 'standard';
+  state.deckView = false;
+  state.filters.hideSummon = true;
+  if (dom.toggleHideSummon) dom.toggleHideSummon.checked = true;
+
+  renderAll();
+}
+
+function getCurrentViewExportPreset() {
+  return createCurrentViewExportSelection({
+    format: state.format,
+    activeLibraryId: state.activeLibraryId,
+    activeBo3LibraryId: state.activeBo3LibraryId,
+    activeCollectionView: state.activeCollectionView,
+    collections: state.collections,
+    library: state.library,
+    bo3Library: state.bo3Library,
+    diyPlan: state.diyPlan,
+  });
+}
+
+function buildIoExportJson(sel) {
+  syncLibraryToStandard();
+  syncBo3LibraryToActive();
+  syncCollectionsToMain();
+  const slices = getCollectionSlicesForShare(sel?.collectionId);
+  const payload = buildSelectedExportPayload({
+    selection: sel,
+    collections: state.collections,
+    missingMap: slices.missingMap,
+    surplusMap: slices.surplusMap,
+    library: state.library,
+    bo3Library: state.bo3Library,
+    activeLibraryId: state.activeLibraryId,
+    activeBo3LibraryId: state.activeBo3LibraryId,
+    activeCollectionView: state.activeCollectionView,
+    diyPlan: state.diyPlan,
+    includeDiyInFeasibility: state.includeDiyInFeasibility,
+    deckNames: state.deckNames,
+  });
+  return payload ? JSON.stringify(payload, null, 2) : '';
+}
+
+function applySelectedImport(candidate, selection, mode) {
+  const mergeMode = mode === 'merge';
+  const mainCol = getMainCollection();
+  let importedCount = 0;
+
+  if (selection.official) {
+    const clean = sanitizeCardMap(candidate.officialCards, 999);
+    if (mergeMode) {
+      for (const [id, qty] of Object.entries(clean)) {
+        mainCol.cards[id] = Math.min(999, (mainCol.cards[id] || 0) + qty);
+      }
+    } else {
+      mainCol.cards = clean;
+    }
+    importedCount += 1;
+  }
+
+  if (selection.diyStock) {
+    const cleanDiy = sanitizeCardMap(candidate.diyStockCards, 999);
+    if (!isPlainObject(mainCol.diyCollection)) mainCol.diyCollection = {};
+    if (mergeMode) {
+      for (const [id, qty] of Object.entries(cleanDiy)) {
+        mainCol.diyCollection[id] = Math.min(999, (mainCol.diyCollection[id] || 0) + qty);
+      }
+    } else {
+      mainCol.diyCollection = cleanDiy;
+    }
+    importedCount += 1;
+  }
+
+  if (selection.diyPlan) {
+    const cleanIncoming = sanitizeDiyPlan(candidate.diyPlan, state.cardsById);
+    if (!mergeMode) {
+      state.diyPlan = cleanIncoming;
+    } else {
+      const occupied = new Set(state.diyPlan.map((e) => e.slot));
+      const merged = [...state.diyPlan];
+      for (const entry of cleanIncoming) {
+        if (!occupied.has(entry.slot)) {
+          occupied.add(entry.slot);
+          merged.push(entry);
+        }
+      }
+      state.diyPlan = merged.sort((a, b) => a.slot - b.slot);
+    }
+    if (typeof candidate.includeDiyInFeasibility === 'boolean') {
+      state.includeDiyInFeasibility = candidate.includeDiyInFeasibility;
+    }
+    importedCount += 1;
+  }
+
+  if (selection.standardIds.length > 0) {
+    const stdSet = new Set(selection.standardIds);
+    const chosen = candidate.standardDecks.filter((d) => stdSet.has(d.id));
+    for (const deck of chosen) {
+      const newId = `deck_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      state.library.push({
+        id: newId,
+        name: sanitizeName(deck.name, `${t('newDeckBase')} ${state.library.length + 1}`),
+        cards: sanitizeCardMap(deck.cards, 99),
+      });
+      state.activeLibraryId = newId;
+      importedCount += 1;
+    }
+  }
+
+  if (selection.bo3Ids.length > 0) {
+    const bo3Set = new Set(selection.bo3Ids);
+    const chosen = candidate.bo3Series.filter((b) => bo3Set.has(b.id));
+    for (const series of chosen) {
+      const newId = `bo3_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+      state.bo3Library.push({
+        id: newId,
+        name: sanitizeName(series.name, `${t('newBo3Base')} ${state.bo3Library.length + 1}`),
+        decks: series.decks.map((dm) => sanitizeCardMap(dm, 99)),
+        deckNames: series.deckNames.map((n, i) => sanitizeName(n, `Deck ${i + 1}`)),
+        sourceIds: [null, null, null],
+      });
+      state.activeBo3LibraryId = newId;
+      importedCount += 1;
+    }
+  }
+
+  if (importedCount === 0) return 0;
+
+  syncLibraryToStandard();
+  syncBo3LibraryToActive();
+  syncCollectionsToMain();
+  saveState();
+  return importedCount;
+}
+
+function renderIoModalView() {
+  if (!dom.ioDialogBody || isSharedMode()) return;
+  if (!state.ioUi.exportSelection) {
+    state.ioUi.exportSelection = getCurrentViewExportPreset();
+  } else {
+    state.ioUi.exportSelection = normalizeExportSelection(state.ioUi.exportSelection, {
+      collections: state.collections,
+      library: state.library,
+      bo3Library: state.bo3Library,
+    });
+  }
+
+  const analyzeText = (rawText) => {
+    state.ioUi.importRawText = rawText;
+    if (!rawText || !rawText.trim()) {
+      state.ioUi.importCandidate = null;
+      state.ioUi.importSelection = null;
+      state.ioUi.feedbackMessage = t('fbImportBadSchema');
+      state.ioUi.feedbackIsError = true;
+      renderIoModalView();
+      return;
+    }
+    if (rawText.length > MAX_IMPORT_BYTES) {
+      state.ioUi.importCandidate = null;
+      state.ioUi.importSelection = null;
+      state.ioUi.feedbackMessage = t('fbImportTooLarge');
+      state.ioUi.feedbackIsError = true;
+      renderIoModalView();
+      return;
+    }
+    try {
+      const parsed = JSON.parse(rawText);
+      const candidate = parseImportCandidate(parsed, state.cardsById);
+      if (!candidate) {
+        state.ioUi.importCandidate = null;
+        state.ioUi.importSelection = null;
+        state.ioUi.feedbackMessage = t('fbImportBadSchema');
+        state.ioUi.feedbackIsError = true;
+      } else {
+        state.ioUi.importCandidate = candidate;
+        state.ioUi.importSelection = createDefaultImportSelection(candidate);
+        state.ioUi.feedbackMessage = '';
+        state.ioUi.feedbackIsError = false;
+      }
+    } catch {
+      state.ioUi.importCandidate = null;
+      state.ioUi.importSelection = null;
+      state.ioUi.feedbackMessage = t('fbImportSyntax');
+      state.ioUi.feedbackIsError = true;
+    }
+    renderIoModalView();
+  };
+
+  renderIoModal(dom.ioDialogBody, {
+    activeTab: state.ioUi.activeTab,
+    exportSelection: state.ioUi.exportSelection,
+    importMode: state.ioUi.importMode,
+    importRawText: state.ioUi.importRawText,
+    importCandidate: state.ioUi.importCandidate,
+    importSelection: state.ioUi.importSelection,
+    feedbackMessage: state.ioUi.feedbackMessage,
+    feedbackIsError: state.ioUi.feedbackIsError,
+    collections: state.collections,
+    showDiy: isDiyEnabled(),
+    getCollectionSlices: (colId) => getCollectionSlicesForShare(colId),
+    library: state.library,
+    bo3Library: state.bo3Library,
+    diyPlan: state.diyPlan,
+    getDeckCounts,
+    getExportJsonText: (sel) => buildIoExportJson(sel),
+    t,
+    onTabChange: (tabKey) => {
+      state.ioUi.activeTab = tabKey === 'import' ? 'import' : 'export';
+      state.ioUi.feedbackMessage = '';
+      state.ioUi.feedbackIsError = false;
+      renderIoModalView();
+    },
+    onExportSelectionChange: (nextSel) => {
+      state.ioUi.exportSelection = normalizeExportSelection(nextSel, {
+        collections: state.collections,
+        library: state.library,
+        bo3Library: state.bo3Library,
+      });
+      renderIoModalView();
+    },
+    onSelectCurrentView: () => {
+      state.ioUi.exportSelection = getCurrentViewExportPreset();
+      renderIoModalView();
+    },
+    onDownloadJson: (sel) => {
+      const jsonText = buildIoExportJson(sel);
+      if (!jsonText) return;
+      const isFull = isFullProfileExportSelection(sel, {
+        library: state.library,
+        bo3Library: state.bo3Library,
+      });
+      const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      const suffix = isFull ? 'full' : 'selection';
+      a.download = `stcg-ragnarok-${suffix}-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      if (isFull) recordJsonExportTimestamp();
+    },
+    onCopyJson: async (sel) => {
+      const jsonText = buildIoExportJson(sel);
+      if (!jsonText) return { ok: false, text: '' };
+      const ok = await copyTextToClipboard(jsonText);
+      return { ok, text: jsonText };
+    },
+    onImportModeChange: (mode) => {
+      state.ioUi.importMode = mode === 'replace' ? 'replace' : 'merge';
+      renderIoModalView();
+    },
+    onImportRawTextChange: (text) => {
+      state.ioUi.importRawText = text;
+    },
+    onImportFileSelected: async (file) => {
+      if (file.size > MAX_IMPORT_BYTES) {
+        state.ioUi.importCandidate = null;
+        state.ioUi.importSelection = null;
+        state.ioUi.feedbackMessage = t('fbImportTooLarge');
+        state.ioUi.feedbackIsError = true;
+        renderIoModalView();
+        return;
+      }
+      try {
+        const text = await file.text();
+        analyzeText(text);
+      } catch {
+        state.ioUi.feedbackMessage = t('fbImportSyntax');
+        state.ioUi.feedbackIsError = true;
+        renderIoModalView();
+      }
+    },
+    onParseImportText: analyzeText,
+    onImportSelectionChange: (nextSel) => {
+      state.ioUi.importSelection = normalizeImportSelection(nextSel, state.ioUi.importCandidate);
+      renderIoModalView();
+    },
+    onApplyImport: (candidate, sel, mode) => {
+      const count = applySelectedImport(candidate, sel, mode);
+      if (count > 0) {
+        state.ioUi.feedbackMessage = t('fbImportedSelection', count);
+        state.ioUi.feedbackIsError = false;
+        renderAll();
+      } else {
+        state.ioUi.feedbackMessage = t('fbImportEmptySelection');
+        state.ioUi.feedbackIsError = true;
+        renderIoModalView();
+      }
+    },
+  });
+}
+
+function openIoModal() {
+  if (isSharedMode() || !dom.ioDialog) return;
+  state.ioUi.exportSelection = getCurrentViewExportPreset();
+  state.ioUi.feedbackMessage = '';
+  state.ioUi.feedbackIsError = false;
+  renderIoModalView();
+  if (!dom.ioDialog.open) {
+    dom.ioDialog.showModal();
+  }
+}
+
 function renderAll() {
   applyLanguage();
   renderCatalog();
   renderDeckPanel();
   renderBackupBar();
   if (dom.bo3TriptychDialog?.open) renderBo3TriptychView();
+  if (dom.diyPlanDialog?.open) renderDiyPlanView();
+  if (dom.shareDialog?.open) renderShareModalView();
+  if (dom.ioDialog?.open) renderIoModalView();
   if (dom.cardDialog.open) syncCardModal();
   if (dom.shareImportDialog?.open) syncShareImportModal();
 }
 
 function getMissingCardsForMaps(deckMaps) {
-  const totals = {};
-  for (const dm of deckMaps) {
-    for (const [id, q] of Object.entries(dm)) {
-      if (q > 0) totals[id] = (totals[id] || 0) + q;
-    }
-  }
-  const missing = [];
-  for (const [id, used] of Object.entries(totals)) {
-    const card = state.cardsById.get(String(id));
-    if (!card) continue;
-    const owned = getOwnedStock(id);
-    if (used > owned) missing.push({ card, missing: used - owned });
-  }
-  return missing.sort((a, b) => rdNum(a.card.id) - rdNum(b.card.id));
+  return computeDeckFeasibility(
+    deckMaps,
+    state.cardsById,
+    getMainCollection().cards,
+    getMainCollection().diyCollection,
+    { includeDiy: state.includeDiyInFeasibility, rdNum }
+  ).missing;
 }
 
 function syncShareImportModal() {
@@ -3105,6 +4396,11 @@ function bindEvents() {
   });
   dom.toggleLimitCollection.addEventListener('change', (e) => {
     state.filters.limitCollection = e.target.checked;
+    renderAll();
+  });
+  dom.toggleIncludeDiy?.addEventListener('change', (e) => {
+    state.includeDiyInFeasibility = e.target.checked;
+    saveState();
     renderAll();
   });
   dom.sortBy.addEventListener('change', (e) => {
@@ -3276,7 +4572,6 @@ function bindEvents() {
     else if (state.format === 'bo3') duplicateActiveBo3Series();
     else duplicateActiveDeck();
   });
-  let pendingConfirmAction = 'clear';
 
   dom.btnDelDeck.addEventListener('click', () => {
     if (state.format === 'collection') {
@@ -3322,15 +4617,15 @@ function bindEvents() {
     const series = getActiveBo3Series();
     series.sourceIds = series.sourceIds || [null, null, null];
 
+    const currentSlotFp = mainDeckFingerprint(state.decks.bo3[idx]);
+
     const items = state.library.map((d) => {
       const fp = mainDeckFingerprint(d.cards);
-      const usedOtherIdx = [0, 1, 2].find((otherIdx) => {
-        if (otherIdx === idx) return false;
-        if (series.sourceIds[otherIdx] === d.id) return true;
-        return fp.length > 0 && fp === mainDeckFingerprint(state.decks.bo3[otherIdx]);
-      });
+      const usedOtherIdx = [0, 1, 2].find(
+        (otherIdx) => otherIdx !== idx && fp.length > 0 && fp === mainDeckFingerprint(state.decks.bo3[otherIdx])
+      );
       const isLocked = usedOtherIdx !== undefined;
-      const isCurrent = series.sourceIds[idx] === d.id;
+      const isCurrent = fp.length > 0 && fp === currentSlotFp;
 
       const btn = document.createElement('button');
       btn.type = 'button';
@@ -3363,7 +4658,7 @@ function bindEvents() {
       btn.addEventListener('click', () => {
         state.decks.bo3[idx] = { ...d.cards };
         state.deckNames.bo3[idx] = d.name;
-        series.sourceIds[idx] = d.id;
+        series.sourceIds[idx] = null;
         closeBo3SlotMenu();
         saveState();
         renderAll();
@@ -3376,10 +4671,17 @@ function bindEvents() {
     newBtn.className = 'bo3-slot-option';
     newBtn.textContent = t('newDeckOption');
     newBtn.addEventListener('click', () => {
+      state.decks.bo3[idx] = {};
+      state.deckNames.bo3[idx] = `Deck ${idx + 1}`;
+      series.sourceIds[idx] = null;
+      state.activeBo3Index = idx;
+      state.deckView = false;
       closeBo3SlotMenu();
-      state.deckFormat = 'standard';
-      state.format = 'standard';
-      createNewDeck();
+      saveState();
+      renderAll();
+      if (dom.btnEditBo3Name && !dom.btnEditBo3Name.hidden) {
+        dom.btnEditBo3Name.click();
+      }
     });
     items.push(newBtn);
 
@@ -3392,13 +4694,11 @@ function bindEvents() {
       for (const starter of state.starters) {
         const mergedCards = sanitizeCardMap(getStarterMergedCards(starter), 99);
         const fp = mainDeckFingerprint(mergedCards);
-        const usedOtherIdx = [0, 1, 2].find((otherIdx) => {
-          if (otherIdx === idx) return false;
-          if (series.sourceIds[otherIdx] === starter.id) return true;
-          return fp.length > 0 && fp === mainDeckFingerprint(state.decks.bo3[otherIdx]);
-        });
+        const usedOtherIdx = [0, 1, 2].find(
+          (otherIdx) => otherIdx !== idx && fp.length > 0 && fp === mainDeckFingerprint(state.decks.bo3[otherIdx])
+        );
         const isLocked = usedOtherIdx !== undefined;
-        const isCurrent = series.sourceIds[idx] === starter.id;
+        const isCurrent = fp.length > 0 && fp === currentSlotFp;
 
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -3423,7 +4723,7 @@ function bindEvents() {
         btn.addEventListener('click', () => {
           state.decks.bo3[idx] = { ...mergedCards };
           state.deckNames.bo3[idx] = getStarterName(starter, state.lang);
-          series.sourceIds[idx] = starter.id;
+          series.sourceIds[idx] = null;
           closeBo3SlotMenu();
           saveState();
           renderAll();
@@ -3467,6 +4767,7 @@ function bindEvents() {
   dom.bo3TabButtons.forEach((tabBtn) => {
     tabBtn.addEventListener('keydown', (e) => {
       const idx = Number(tabBtn.dataset.deckIdx);
+      if (isSharedMode()) return;
       if (!state.deckCollapsed && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
         e.preventDefault();
         state.activeBo3Index = idx;
@@ -3498,15 +4799,26 @@ function bindEvents() {
     btn.addEventListener('click', (e) => {
       e.stopPropagation();
       const idx = Number(btn.dataset.deckIdx);
-      if (state.deckCollapsed) {
+      if (state.deckCollapsed && !dom.filtersDrawer?.classList.contains('is-open')) {
         state.activeBo3Index = idx;
         closeBo3SlotMenu();
         renderAll();
         return;
       }
+      if (isSharedMode()) {
+        state.activeBo3Index = idx;
+        closeBo3SlotMenu();
+        renderAll();
+        return;
+      }
+      const wasActive = state.activeBo3Index === idx;
       const wasOpenSame = openBo3SlotIdx === idx && !dom.bo3SlotMenu.hidden;
-      state.activeBo3Index = idx;
-      renderAll();
+      if (!wasActive) {
+        state.activeBo3Index = idx;
+        closeBo3SlotMenu();
+        renderAll();
+        return;
+      }
       if (wasOpenSame) closeBo3SlotMenu();
       else openBo3SlotMenu(idx);
     });
@@ -3518,7 +4830,87 @@ function bindEvents() {
     }
   });
 
+  let deckTitleBeforeEdit = '';
+
+  const finishDeckTitleEdit = (save) => {
+    if (!dom.deckNameInput || dom.deckNameInput.dataset.editing !== 'true') return;
+    dom.deckNameInput.dataset.editing = 'false';
+    dom.deckNameInput.readOnly = true;
+    dom.deckNameInput.tabIndex = -1;
+    const starterActive = Boolean(getActiveStarterPreview());
+    if (dom.btnEditBo3Name && !isSharedMode() && state.format !== 'collection' && !starterActive) {
+      dom.btnEditBo3Name.hidden = false;
+    }
+    if (state.format === 'bo3') {
+      const nextVal = save ? dom.deckNameInput.value.trim().slice(0, 40) : deckTitleBeforeEdit;
+      const finalName = nextVal || deckTitleBeforeEdit || `Deck ${state.activeBo3Index + 1}`;
+      state.deckNames.bo3[state.activeBo3Index] = finalName;
+      dom.deckNameInput.value = finalName;
+      const activeTabBtn = dom.bo3TabButtons[state.activeBo3Index];
+      const nameSpan = activeTabBtn?.querySelector('.bo3-tab-name');
+      if (nameSpan) nameSpan.textContent = finalName;
+      if (dom.btnEditBo3Name) {
+        const renameLbl = t('renameItemAria', finalName);
+        dom.btnEditBo3Name.setAttribute('aria-label', renameLbl);
+        dom.btnEditBo3Name.title = renameLbl;
+      }
+      if (save) saveState();
+    } else if (state.format === 'standard' && !starterActive) {
+      const active = getActiveLibraryDeck();
+      const nextVal = save ? dom.deckNameInput.value.trim().slice(0, 40) : deckTitleBeforeEdit;
+      const finalName = nextVal || deckTitleBeforeEdit || t('defaultDeckName');
+      active.name = finalName;
+      dom.deckNameInput.value = finalName;
+      const { mainCount } = getDeckCounts(active.cards);
+      if (dom.deckSelectorLabel) dom.deckSelectorLabel.textContent = `${finalName} (${mainCount}/16)`;
+      if (dom.btnEditBo3Name) {
+        const renameLbl = t('renameItemAria', finalName);
+        dom.btnEditBo3Name.setAttribute('aria-label', renameLbl);
+        dom.btnEditBo3Name.title = renameLbl;
+      }
+      if (save) saveState();
+    }
+  };
+
+  dom.btnEditBo3Name?.addEventListener('click', () => {
+    if (isSharedMode() || state.format === 'collection' || getActiveStarterPreview() || !dom.deckNameInput) return;
+    deckTitleBeforeEdit = state.format === 'bo3'
+      ? (state.deckNames.bo3[state.activeBo3Index] || `Deck ${state.activeBo3Index + 1}`)
+      : (getActiveLibraryDeck().name || t('defaultDeckName'));
+    dom.deckNameInput.value = deckTitleBeforeEdit;
+    dom.deckNameInput.dataset.editing = 'true';
+    dom.deckNameInput.readOnly = false;
+    dom.deckNameInput.tabIndex = 0;
+    dom.btnEditBo3Name.hidden = true;
+    dom.deckNameInput.focus();
+    dom.deckNameInput.select();
+  });
+
+  dom.deckNameInput.addEventListener('keydown', (e) => {
+    if (dom.deckNameInput.dataset.editing !== 'true') return;
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      e.stopPropagation();
+      finishDeckTitleEdit(true);
+      dom.deckNameInput.blur();
+      dom.btnEditBo3Name?.focus();
+    } else if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      finishDeckTitleEdit(false);
+      dom.deckNameInput.blur();
+      dom.btnEditBo3Name?.focus();
+    }
+  });
+
+  dom.deckNameInput.addEventListener('blur', () => {
+    if (dom.deckNameInput.dataset.editing === 'true') {
+      finishDeckTitleEdit(true);
+    }
+  });
+
   dom.deckNameInput.addEventListener('input', (e) => {
+    if (dom.deckNameInput.readOnly) return;
     const val = e.target.value;
     if (state.format === 'collection') {
       if (!state.activeCollectionView.startsWith('__')) {
@@ -3538,16 +4930,24 @@ function bindEvents() {
         const { mainCount } = getDeckCounts(active.cards);
         opt.textContent = `${val || t('defaultDeckName')} (${mainCount}/16)`;
       }
-    } else state.deckNames.bo3[state.activeBo3Index] = val;
+    } else {
+      state.deckNames.bo3[state.activeBo3Index] = val;
+      const activeTabBtn = dom.bo3TabButtons[state.activeBo3Index];
+      const nameSpan = activeTabBtn?.querySelector('.bo3-tab-name');
+      if (nameSpan) nameSpan.textContent = val || `Deck ${state.activeBo3Index + 1}`;
+    }
     saveState();
   });
 
   dom.btnClearDeck.addEventListener('click', () => {
     if (isStarterPreviewActive()) return;
     const active = getActiveDeckMap();
-    if (Object.keys(active).length === 0) return;
-    pendingConfirmAction = 'clear';
     const isCol = state.format === 'collection';
+    const hasDiy = isCol
+      ? Object.keys((state.activeCollectionView.startsWith('__') ? getMainCollection() : getActiveCollectionObj()).diyCollection || {}).length > 0
+      : false;
+    if (Object.keys(active).length === 0 && !hasDiy) return;
+    pendingConfirmAction = 'clear';
     dom.confirmClearTitle.textContent = isCol ? t('confirmClearTitleCol') : t('confirmClearTitle');
     dom.confirmClearDesc.textContent = isCol ? t('confirmClearDescCol') : t('confirmClearDesc');
     dom.confirmClearDialog.returnValue = '';
@@ -3558,6 +4958,13 @@ function bindEvents() {
     const choice = dom.confirmClearDialog.returnValue;
     dom.confirmClearDialog.returnValue = '';
     if (choice !== 'confirm') return;
+    if (pendingConfirmAction === 'clear-diy-plan') {
+      state.diyPlan = clearDiyPlan();
+      state.diyPlanUi.feedbackMessage = '';
+      saveState();
+      renderAll();
+      return;
+    }
     if (pendingConfirmAction === 'delete-col') {
       deleteActiveCollection();
       return;
@@ -3571,8 +4978,11 @@ function bindEvents() {
       return;
     }
     if (state.format === 'collection') {
-      if (state.activeCollectionView.startsWith('__')) getMainCollection().cards = {};
-      else getActiveCollectionObj().cards = {};
+      const targetCol = state.activeCollectionView.startsWith('__')
+        ? getMainCollection()
+        : getActiveCollectionObj();
+      targetCol.cards = {};
+      targetCol.diyCollection = {};
     } else if (state.format === 'standard') {
       getActiveLibraryDeck().cards = {};
     } else {
@@ -3638,7 +5048,7 @@ function bindEvents() {
   });
 
   dom.headerMenuPanel.addEventListener('click', (e) => {
-    if (e.target.closest('button') && e.target.closest('button').id !== 'btn-share') {
+    if (e.target.closest('button')) {
       closeHeaderMenu();
     }
   });
@@ -3649,16 +5059,20 @@ function bindEvents() {
     }
   });
 
-  dom.btnShare.addEventListener('click', async () => {
-    try {
-      const encoded = encodeSharePayload();
-      const url = `${location.origin}${location.pathname}#deck=${encoded}`;
-      await navigator.clipboard.writeText(url);
-      dom.btnShare.textContent = t('linkCopied');
-      setTimeout(() => { dom.btnShare.textContent = t('btnShare'); }, 1800);
-    } catch {
-      // Clipboard write may be denied in restricted contexts.
-    }
+  dom.btnShare?.addEventListener('click', () => {
+    closeHeaderMenu();
+    setMobileOverlay(null);
+    openShareModal();
+  });
+
+  dom.btnDeckShare?.addEventListener('click', () => {
+    setMobileOverlay(null);
+    openShareModal();
+  });
+
+  dom.btnExitShare?.addEventListener('click', () => {
+    setMobileOverlay(null);
+    exitSharedSession();
   });
 
   dom.btnRules?.addEventListener('click', () => {
@@ -3688,6 +5102,17 @@ function bindEvents() {
     if (!dom.bo3TriptychDialog?.open) {
       dom.bo3TriptychDialog?.showModal();
     }
+  });
+
+  dom.btnDiyPlan?.addEventListener('click', () => {
+    closeHeaderMenu();
+    setMobileOverlay(null);
+    openDiyPlanModal();
+  });
+
+  dom.btnDeckDiyPlan?.addEventListener('click', () => {
+    setMobileOverlay(null);
+    openDiyPlanModal();
   });
 
   const dismissSharedPayload = () => {
@@ -3739,13 +5164,18 @@ function bindEvents() {
     if (dom.shareImportDialog?.open) dom.shareImportDialog.close();
   });
 
-  window.addEventListener('hashchange', () => {
-    if (location.hash.startsWith('#deck=')) {
-      const parsed = parseShareHash(location.hash);
-      if (parsed) {
-        state.pendingSharedPayload = parsed;
-        openShareImportModalIfNeeded();
+  window.addEventListener('hashchange', async () => {
+    if (location.hash.startsWith('#share=') || location.hash.startsWith('#deck=')) {
+      const bundle = await parseShareUrlHashAsync(location.hash, {
+        cardsById: state.cardsById,
+        maxBytes: MAX_IMPORT_BYTES,
+        rdNum,
+      });
+      if (bundle) {
+        enterSharedSession(bundle);
       }
+    } else if (isSharedMode()) {
+      exitSharedSession();
     }
   });
 
@@ -3754,6 +5184,12 @@ function bindEvents() {
   });
   dom.modalBtnRemove.addEventListener('click', () => {
     if (state.modalCardId != null) removeCard(state.modalCardId);
+  });
+  dom.modalDiyAdd?.addEventListener('click', () => {
+    if (state.modalCardId != null) adjustCardDiyStock(state.modalCardId, 1);
+  });
+  dom.modalDiyRemove?.addEventListener('click', () => {
+    if (state.modalCardId != null) adjustCardDiyStock(state.modalCardId, -1);
   });
   dom.modalBtnPrev.addEventListener('click', () => navigateModal(-1));
   dom.modalBtnNext.addEventListener('click', () => navigateModal(1));
@@ -3812,6 +5248,14 @@ function bindEvents() {
     safeStorageSet(SHOW_STARTERS_KEY, String(state.showStarterDecks));
     renderAll();
   });
+  dom.toggleDiyFeatures?.addEventListener('change', (e) => {
+    state.showDiyFeatures = e.target.checked;
+    if (!state.showDiyFeatures && dom.diyPlanDialog?.open) {
+      dom.diyPlanDialog.close();
+    }
+    safeStorageSet(SHOW_DIY_KEY, String(state.showDiyFeatures));
+    renderAll();
+  });
   dom.btnToggleDeck.addEventListener('click', () => {
     state.deckCollapsed = !state.deckCollapsed;
     safeStorageSet(DECK_COLLAPSED_KEY, String(state.deckCollapsed));
@@ -3865,205 +5309,19 @@ function bindEvents() {
   dom.toggleMobileSnap.addEventListener('change', (e) => setMobileSnap(e.target.checked));
   dom.btnMobileGrid.addEventListener('click', () => setMobileSnap(!state.mobileSnap));
 
-  const buildExportPayload = (scope) => {
+  const triggerProfileBackupDownload = () => {
     syncLibraryToStandard();
     syncBo3LibraryToActive();
     syncCollectionsToMain();
-    if (scope === 'active-deck') {
-      if (state.format === 'bo3') {
-        return {
-          schemaVersion: 2,
-          type: 'deck',
-          name: state.deckNames.bo3[state.activeBo3Index],
-          cards: state.decks.bo3[state.activeBo3Index],
-        };
-      }
-      const active = getActiveLibraryDeck();
-      return { schemaVersion: 2, type: 'deck', name: active.name, cards: active.cards };
-    }
-    if (scope === 'all-decks') {
-      return {
-        schemaVersion: 2,
-        type: 'decks',
-        activeLibraryId: state.activeLibraryId,
-        library: state.library,
-        activeBo3LibraryId: state.activeBo3LibraryId,
-        bo3Library: state.bo3Library,
-        bo3: state.decks.bo3,
-        deckNames: state.deckNames,
-      };
-    }
-    if (scope === 'collection') {
-      const colObj =
-        state.activeCollectionView.startsWith('__') ? getMainCollection() : getActiveCollectionObj();
-      return {
-        schemaVersion: 2,
-        type: 'collection',
-        name: colObj.name,
-        collection: colObj.cards,
-      };
-    }
-    return {
-      schemaVersion: 2,
-      exportedAt: new Date().toISOString(),
-      activeLibraryId: state.activeLibraryId,
-      library: state.library,
-      activeBo3LibraryId: state.activeBo3LibraryId,
-      bo3Library: state.bo3Library,
-      activeCollectionView: state.activeCollectionView,
-      collections: state.collections,
-      bo3: state.decks.bo3,
-      collection: state.decks.collection,
-      deckNames: state.deckNames,
+    const fullSel = {
+      collectionId: 'main',
+      official: true,
+      diyStock: true,
+      diyPlan: true,
+      standardIds: state.library.map((d) => d.id),
+      bo3Ids: state.bo3Library.map((b) => b.id),
     };
-  };
-
-  const refreshIoTextarea = () => {
-    const scope = dom.ioScope.value;
-    const fmt = dom.ioFormat.value;
-    dom.ioMergeWrap.hidden = scope !== 'full' && scope !== 'collection';
-    if (fmt === 'discord') {
-      dom.ioTextarea.value = formatDiscordText(scope);
-    } else {
-      dom.ioTextarea.value = JSON.stringify(buildExportPayload(scope), null, 2);
-    }
-  };
-
-  const mergeCollectionMaps = (target, incoming) => {
-    const cleanIncoming = sanitizeCardMap(incoming, 999);
-    for (const [id, qty] of Object.entries(cleanIncoming)) {
-      target[id] = Math.min(999, (target[id] || 0) + qty);
-    }
-  };
-
-  const applyImportedCollectionMap = (incomingMap, mergeCol, optName) => {
-    const mainCol = getMainCollection();
-    const clean = sanitizeCardMap(incomingMap, 999);
-    if (mergeCol) mergeCollectionMaps(mainCol.cards, clean);
-    else mainCol.cards = clean;
-    if (optName) mainCol.name = sanitizeName(optName, mainCol.name);
-    syncCollectionsToMain();
-  };
-
-  const applyImportedJson = (parsed, fromFile = false) => {
-    if (!isPlainObject(parsed)) {
-      dom.ioFeedback.textContent = t('fbImportBadSchema');
-      return;
-    }
-    const mergeCol = dom.ioImportMode.value === 'merge';
-    let applied = false;
-
-    if (parsed.type === 'collection' && isPlainObject(parsed.collection)) {
-      applyImportedCollectionMap(parsed.collection, mergeCol, parsed.name);
-      applied = true;
-    } else if (parsed.type === 'deck' && isPlainObject(parsed.cards)) {
-      const cleanCards = sanitizeCardMap(parsed.cards, 99);
-      if (state.format === 'bo3') {
-        const series = getActiveBo3Series();
-        series.decks[state.activeBo3Index] = cleanCards;
-        if (parsed.name) {
-          series.deckNames[state.activeBo3Index] = sanitizeName(
-            parsed.name,
-            series.deckNames[state.activeBo3Index]
-          );
-        }
-        syncBo3LibraryToActive();
-      } else {
-        const newId = `deck_${Date.now()}`;
-        state.library.push({
-          id: newId,
-          name: sanitizeName(parsed.name, `${t('newDeckBase')} ${state.library.length + 1}`),
-          cards: cleanCards,
-        });
-        state.activeLibraryId = newId;
-        syncLibraryToStandard();
-      }
-      applied = true;
-    } else if (Array.isArray(parsed.library) && parsed.library.length > 0) {
-      const cleanLib = sanitizeLibraryArray(parsed.library);
-      if (cleanLib) {
-        state.library = cleanLib;
-        state.activeLibraryId =
-          typeof parsed.activeLibraryId === 'string' && cleanLib.some((d) => d.id === parsed.activeLibraryId)
-            ? parsed.activeLibraryId
-            : cleanLib[0].id;
-
-        const cleanBo3 = sanitizeBo3LibraryArray(parsed.bo3Library);
-        if (cleanBo3) {
-          state.bo3Library = cleanBo3;
-          state.activeBo3LibraryId =
-            typeof parsed.activeBo3LibraryId === 'string' && cleanBo3.some((b) => b.id === parsed.activeBo3LibraryId)
-              ? parsed.activeBo3LibraryId
-              : cleanBo3[0].id;
-        } else if (Array.isArray(parsed.bo3) && parsed.bo3.length === 3) {
-          state.bo3Library[0].decks = parsed.bo3.map((m) => sanitizeCardMap(m, 99));
-          if (Array.isArray(parsed.deckNames?.bo3)) {
-            state.bo3Library[0].deckNames = [0, 1, 2].map((i) =>
-              sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
-            );
-          }
-        }
-
-        const cleanCols = sanitizeCollectionsArray(parsed.collections);
-        if (cleanCols && !mergeCol) {
-          state.collections = cleanCols;
-          state.activeCollectionView = 'main';
-        } else if (isPlainObject(parsed.collection)) {
-          applyImportedCollectionMap(parsed.collection, mergeCol, parsed.deckNames?.collection);
-        } else if (cleanCols && mergeCol) {
-          const incomingMain = cleanCols.find((c) => c.id === 'main') || cleanCols[0];
-          if (incomingMain) applyImportedCollectionMap(incomingMain.cards, true);
-        }
-
-        syncLibraryToStandard();
-        syncBo3LibraryToActive();
-        syncCollectionsToMain();
-        applied = true;
-      }
-    } else {
-      const decksObj = isPlainObject(parsed.decks) ? parsed.decks : parsed;
-      const hasStd = isPlainObject(decksObj.standard);
-      const hasBo3 = Array.isArray(decksObj.bo3) && decksObj.bo3.length === 3;
-      const hasCol = isPlainObject(decksObj.collection);
-
-      if (hasStd || hasBo3 || hasCol) {
-        if (hasStd) {
-          state.library[0].cards = sanitizeCardMap(decksObj.standard, 99);
-          state.activeLibraryId = state.library[0].id;
-          if (parsed.deckNames?.standard) {
-            state.library[0].name = sanitizeName(parsed.deckNames.standard, state.library[0].name);
-          }
-        }
-        if (hasBo3) {
-          const series = getActiveBo3Series();
-          series.decks = decksObj.bo3.map((m) => sanitizeCardMap(m, 99));
-          if (Array.isArray(parsed.deckNames?.bo3)) {
-            series.deckNames = [0, 1, 2].map((i) =>
-              sanitizeName(parsed.deckNames.bo3[i], `Deck ${i + 1}`)
-            );
-          }
-        }
-        if (hasCol) {
-          applyImportedCollectionMap(decksObj.collection, mergeCol, parsed.deckNames?.collection);
-        }
-        syncLibraryToStandard();
-        syncBo3LibraryToActive();
-        syncCollectionsToMain();
-        applied = true;
-      }
-    }
-
-    if (applied) {
-      saveState();
-      renderAll();
-      dom.ioFeedback.textContent = fromFile ? t('fbImportedFile') : t('fbImportOk');
-    } else {
-      dom.ioFeedback.textContent = t('fbImportBadSchema');
-    }
-  };
-
-  const triggerProfileBackupDownload = () => {
-    const jsonText = JSON.stringify(buildExportPayload('full'), null, 2);
+    const jsonText = buildIoExportJson(fullSel);
     const blob = new Blob([jsonText], { type: 'application/json;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -4077,74 +5335,9 @@ function bindEvents() {
   dom.btnQuickBackup?.addEventListener('click', triggerProfileBackupDownload);
 
   dom.btnIo.addEventListener('click', () => {
-    refreshIoTextarea();
-    dom.ioFeedback.textContent = '';
-    if (!('commandForElement' in HTMLButtonElement.prototype)) {
-      dom.ioDialog.showModal();
-    }
-  });
-
-  dom.ioScope.addEventListener('change', refreshIoTextarea);
-  dom.ioFormat.addEventListener('change', refreshIoTextarea);
-
-  dom.btnCopyIo.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(dom.ioTextarea.value);
-      dom.ioFeedback.textContent = t('fbCopied');
-    } catch {
-      // Clipboard write may be denied in restricted contexts.
-    }
-  });
-
-  dom.btnDownloadJson.addEventListener('click', () => {
-    const isDiscord = dom.ioFormat.value === 'discord';
-    const ext = isDiscord ? 'txt' : 'json';
-    const mime = isDiscord ? 'text/plain;charset=utf-8' : 'application/json;charset=utf-8';
-    const blob = new Blob([dom.ioTextarea.value], { type: mime });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `stcg-ragnarok-${dom.ioScope.value}-${new Date().toISOString().slice(0, 10)}.${ext}`;
-    a.click();
-    URL.revokeObjectURL(url);
-    if (!isDiscord) recordJsonExportTimestamp();
-  });
-
-  dom.inputImportFile.addEventListener('change', async (e) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (file.size > MAX_IMPORT_BYTES) {
-      dom.ioFeedback.textContent = t('fbImportTooLarge');
-      e.target.value = '';
-      return;
-    }
-    try {
-      const text = await file.text();
-      if (text.length > MAX_IMPORT_BYTES) {
-        dom.ioFeedback.textContent = t('fbImportTooLarge');
-        return;
-      }
-      dom.ioFormat.value = 'json';
-      dom.ioTextarea.value = text;
-      applyImportedJson(JSON.parse(text), true);
-    } catch {
-      dom.ioFeedback.textContent = t('fbImportSyntax');
-    } finally {
-      e.target.value = '';
-    }
-  });
-
-  dom.btnImportJson.addEventListener('click', () => {
-    const rawText = dom.ioTextarea.value;
-    if (rawText.length > MAX_IMPORT_BYTES) {
-      dom.ioFeedback.textContent = t('fbImportTooLarge');
-      return;
-    }
-    try {
-      applyImportedJson(JSON.parse(rawText), false);
-    } catch {
-      dom.ioFeedback.textContent = t('fbImportSyntax');
-    }
+    closeHeaderMenu();
+    setMobileOverlay(null);
+    openIoModal();
   });
 
   if (!('closedBy' in HTMLDialogElement.prototype)) {
@@ -4253,20 +5446,43 @@ async function init() {
   initOnboarding();
   bindEvents();
   applyLanguage();
+  renderCatalog();
   try {
     const res = await fetch(CARDS_URL);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     state.cards = await res.json();
     state.cardsById = new Map(state.cards.map((c) => [String(c.id), c]));
-    try {
-      state.starters = await loadStarters(STARTERS_URL, state.cardsById);
-    } catch {
-      state.starters = [];
-    }
+    state.cardsLoaded = true;
     purgeUnknownCardIdsInState();
-    renderAll();
-    openShareImportModalIfNeeded();
-    if (!state.pendingSharedPayload && onboardingCtrl?.shouldAutoStart()) {
+
+    const initialSharedBundle =
+      location.hash.startsWith('#share=') || location.hash.startsWith('#deck=')
+        ? await parseShareUrlHashAsync(location.hash, {
+            cardsById: state.cardsById,
+            maxBytes: MAX_IMPORT_BYTES,
+            rdNum,
+          })
+        : null;
+    if (initialSharedBundle) {
+      enterSharedSession(initialSharedBundle);
+    } else {
+      renderAll();
+    }
+
+    // Load starters without blocking initial catalog rendering
+    loadStarters(STARTERS_URL, state.cardsById)
+      .then((starters) => {
+        state.starters = starters;
+        if (!isSharedMode()) {
+          renderDeckPanel();
+          if (dom.bo3TriptychDialog?.open) renderBo3TriptychView();
+        }
+      })
+      .catch(() => {
+        state.starters = [];
+      });
+
+    if (!initialSharedBundle && onboardingCtrl?.shouldAutoStart()) {
       onboardingCtrl.start();
     }
   } catch (err) {
